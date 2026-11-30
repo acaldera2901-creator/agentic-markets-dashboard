@@ -12,8 +12,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import ClassicChrome from "@/components/classic/ClassicChrome";
 
 export const metadata: Metadata = {
-  title: "AI Football Predictions: How the Model Reaches a Number | BetRedge",
-  description: "How BetRedge combines goals-based estimates with available market prices, and the limits of those numbers.",
+  title: "AI Football Predictions: Match Probabilities | BetRedge",
+  description: "Learn how a football prediction model estimates home-win, draw and away-win probabilities from goals data, expected goals and market odds.",
   alternates: { canonical: "/ai-football-predictions" },
 };
 
@@ -45,19 +45,29 @@ export default function AiFootballPredictionsPage() {
       <main className="mx-auto max-w-3xl px-6 py-12" style={{ lineHeight: 1.7 }}>
         <p className="text-xs uppercase tracking-widest" style={{ color: "var(--am-coral, #f97316)" }}>Football</p>
         <h1 className="text-3xl font-bold mt-2 mb-6" style={{ color: "var(--am-text)" }}>
-          AI football predictions: how a model actually reaches a number
+          AI football predictions: how match probabilities work
         </h1>
 
         <p className="mb-4">
           The board distinguishes our estimates from market-only readings. For club football, the standard priced estimate combines 30% of a temperature-adjusted goals model with 70% of the margin-adjusted market. Without usable odds, the pipeline may provide a model-only estimate or omit the fixture, depending on its competition. Other football pipelines can use different methods.
         </p>
         <p className="mb-4">
-          The current fixtures are on the{" "}
-          <Link href="/predictions?sport=football" style={{ color: "var(--am-text)", textDecoration: "underline" }}>
-            live football predictions board
+          For current matches, see{" "}
+          <Link href="/football-predictions-today" style={{ color: "var(--am-text)", textDecoration: "underline" }}>
+            today’s football predictions and fixtures
           </Link>
           . This page explains what happens before a number appears there, in enough detail that
           you can judge the method instead of taking our word for it.
+        </p>
+
+        <h2 className="text-xl font-bold mt-10 mb-4" style={{ color: "var(--am-text)" }}>
+          How to read home, draw and away probabilities
+        </h2>
+        <p className="mb-4">
+          A football match prediction can show three probabilities for the result after regular time: home win,
+          draw and away win. For example, 50% home, 28% draw and 22% away means the home team is the
+          most likely single outcome, while a draw or away win together are equally likely. These example
+          percentages illustrate how to read a 1X2 prediction.
         </p>
 
         <h2 className="text-xl font-bold mt-10 mb-4" style={{ color: "var(--am-text)" }}>
