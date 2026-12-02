@@ -15,6 +15,7 @@ export type ClassicLang = (typeof CLASSIC_LANGS)[number];
 
 export type ClassicCopy = {
   boardTitle: string;
+  boardIntro: string;
   bannersLabel: string;
   b1Title: string; b1Sub: string; b1Cta: string;
   b2Title: string; b2Sub: string; b2Cta: string;
@@ -48,6 +49,7 @@ export type ClassicCopy = {
 
 const en: ClassicCopy = {
   boardTitle: "Football and tennis match analysis",
+  boardIntro: "Understand the reasoning behind a prediction, its probability and its limits. Choose a match below; a free account includes up to 3 readings per sport each day.",
   bannersLabel: "Where to start",
   b1Title: "Today’s football board",
   b1Sub: "Today’s matches, with our estimate.",
@@ -56,7 +58,7 @@ const en: ClassicCopy = {
   b2Sub: "Live scores and our estimate.",
   b2Cta: "See live matches",
   b3Title: "Our track record",
-  b3Sub: "Won or lost, every reading is public.",
+  b3Sub: "Review the public record, including losses.",
   b3Cta: "See the record",
   b3Tools: "Free tools",
   tabsLabel: "Browse matches",
@@ -103,6 +105,7 @@ const en: ClassicCopy = {
 
 const it: ClassicCopy = {
   boardTitle: "Analisi delle partite di calcio e tennis",
+  boardIntro: "Capisci il ragionamento dietro un pronostico, la probabilità e i suoi limiti. Scegli una partita qui sotto: un account gratuito include fino a 3 letture per sport al giorno.",
   bannersLabel: "Da dove partire",
   b1Title: "Il board del calcio oggi",
   b1Sub: "Le partite di oggi, con la nostra stima.",
@@ -111,7 +114,7 @@ const it: ClassicCopy = {
   b2Sub: "Punteggi live e la nostra stima.",
   b2Cta: "Vedi le partite live",
   b3Title: "Il nostro storico",
-  b3Sub: "Vinta o persa, ogni lettura è pubblica.",
+  b3Sub: "Consulta lo storico pubblico, incluse le sconfitte.",
   b3Cta: "Vedi lo storico",
   b3Tools: "Strumenti gratuiti",
   tabsLabel: "Sfoglia le partite",
@@ -158,6 +161,7 @@ const it: ClassicCopy = {
 
 const es: ClassicCopy = {
   boardTitle: "Análisis de partidos de fútbol y tenis",
+  boardIntro: "Entiende el razonamiento de un pronóstico, su probabilidad y sus límites. Elige un partido: una cuenta gratuita incluye hasta 3 análisis por deporte al día.",
   bannersLabel: "Por dónde empezar",
   b1Title: "El board de fútbol de hoy",
   b1Sub: "Los partidos de hoy, con estimación.",
@@ -166,7 +170,7 @@ const es: ClassicCopy = {
   b2Sub: "Marcadores en vivo y estimación.",
   b2Cta: "Ver en vivo",
   b3Title: "Nuestro historial",
-  b3Sub: "Ganada o perdida, todo es público.",
+  b3Sub: "Consulta el registro público, incluidas las pérdidas.",
   b3Cta: "Ver el historial",
   b3Tools: "Herramientas",
   tabsLabel: "Explorar partidos",
@@ -213,6 +217,7 @@ const es: ClassicCopy = {
 
 const fr: ClassicCopy = {
   boardTitle: "Analyse des matchs de football et de tennis",
+  boardIntro: "Comprenez le raisonnement derrière un pronostic, sa probabilité et ses limites. Choisissez un match : un compte gratuit inclut jusqu’à 3 analyses par sport et par jour.",
   bannersLabel: "Par où commencer",
   b1Title: "Le board football du jour",
   b1Sub: "Les matchs du jour, avec estimation.",
@@ -221,7 +226,7 @@ const fr: ClassicCopy = {
   b2Sub: "Scores en direct et notre estimation.",
   b2Cta: "Voir le direct",
   b3Title: "Notre historique",
-  b3Sub: "Gagnée ou perdue, tout est public.",
+  b3Sub: "Consultez le registre public, pertes comprises.",
   b3Cta: "Voir l’historique",
   b3Tools: "Outils gratuits",
   tabsLabel: "Parcourir les matchs",
@@ -268,6 +273,7 @@ const fr: ClassicCopy = {
 
 const de: ClassicCopy = {
   boardTitle: "Spielanalysen für Fußball und Tennis",
+  boardIntro: "Verstehe die Begründung einer Prognose, ihre Wahrscheinlichkeit und Grenzen. Wähle ein Spiel: Ein kostenloses Konto enthält bis zu 3 Analysen pro Sport und Tag.",
   bannersLabel: "Wo du anfängst",
   b1Title: "Das Fußball-Board von heute",
   b1Sub: "Die Spiele von heute, mit Schätzung.",
@@ -276,7 +282,7 @@ const de: ClassicCopy = {
   b2Sub: "Live-Spielstände und unsere Schätzung.",
   b2Cta: "Live-Spiele ansehen",
   b3Title: "Unsere Bilanz",
-  b3Sub: "Gewonnen oder verloren: alles öffentlich.",
+  b3Sub: "Öffentliche Ergebnisse ansehen, inklusive Verlusten.",
   b3Cta: "Bilanz ansehen",
   b3Tools: "Kostenlose Tools",
   tabsLabel: "Spiele durchsuchen",
@@ -323,6 +329,7 @@ const de: ClassicCopy = {
 
 const pt: ClassicCopy = {
   boardTitle: "Análise de jogos de futebol e ténis",
+  boardIntro: "Compreende o raciocínio de um prognóstico, a probabilidade e os seus limites. Escolhe um jogo: uma conta gratuita inclui até 3 análises por desporto por dia.",
   bannersLabel: "Por onde começar",
   b1Title: "O board de futebol de hoje",
   b1Sub: "Os jogos de hoje, com estimativa.",
@@ -331,7 +338,7 @@ const pt: ClassicCopy = {
   b2Sub: "Resultados ao vivo e a nossa estimativa.",
   b2Cta: "Ver jogos ao vivo",
   b3Title: "O nosso histórico",
-  b3Sub: "Ganha ou perdida, cada leitura é pública.",
+  b3Sub: "Consulta o histórico público, incluindo perdas.",
   b3Cta: "Ver o histórico",
   b3Tools: "Ferramentas grátis",
   tabsLabel: "Explorar jogos",
@@ -378,6 +385,7 @@ const pt: ClassicCopy = {
 
 const nl: ClassicCopy = {
   boardTitle: "Wedstrijdanalyses voor voetbal en tennis",
+  boardIntro: "Begrijp de onderbouwing van een voorspelling, de kans en de beperkingen. Kies een wedstrijd: een gratis account biedt tot 3 analyses per sport per dag.",
   bannersLabel: "Waar je begint",
   b1Title: "Het voetbalboard van vandaag",
   b1Sub: "De wedstrijden van vandaag, met schatting.",
@@ -386,7 +394,7 @@ const nl: ClassicCopy = {
   b2Sub: "Livescores en onze schatting per wedstrijd.",
   b2Cta: "Bekijk live wedstrijden",
   b3Title: "Ons trackrecord",
-  b3Sub: "Gewonnen of verloren: alles openbaar.",
+  b3Sub: "Bekijk de openbare resultaten, inclusief verliezen.",
   b3Cta: "Bekijk het record",
   b3Tools: "Gratis tools",
   tabsLabel: "Wedstrijden bekijken",
@@ -433,6 +441,7 @@ const nl: ClassicCopy = {
 
 const pl: ClassicCopy = {
   boardTitle: "Analizy meczów piłki nożnej i tenisa",
+  boardIntro: "Poznaj uzasadnienie prognozy, jej prawdopodobieństwo i ograniczenia. Wybierz mecz: bezpłatne konto obejmuje do 3 analiz na dyscyplinę dziennie.",
   bannersLabel: "Od czego zacząć",
   b1Title: "Dzisiejszy board piłkarski",
   b1Sub: "Dzisiejsze mecze, z oceną.",
@@ -441,7 +450,7 @@ const pl: ClassicCopy = {
   b2Sub: "Wyniki na żywo i nasza ocena.",
   b2Cta: "Zobacz mecze na żywo",
   b3Title: "Nasza historia wyników",
-  b3Sub: "Wygrane i przegrane: wszystko publicznie.",
+  b3Sub: "Sprawdź publiczne wyniki, także przegrane.",
   b3Cta: "Zobacz historię",
   b3Tools: "Darmowe narzędzia",
   tabsLabel: "Przeglądaj mecze",
@@ -488,6 +497,7 @@ const pl: ClassicCopy = {
 
 const tr: ClassicCopy = {
   boardTitle: "Futbol ve tenis maç analizleri",
+  boardIntro: "Bir tahminin gerekçesini, olasılığını ve sınırlarını anlayın. Bir maç seçin: ücretsiz hesap her spor için günde en fazla 3 analiz içerir.",
   bannersLabel: "Nereden başlamalı",
   b1Title: "Bugünün futbol board’u",
   b1Sub: "Bugünün maçları, tahminimizle.",
@@ -496,7 +506,7 @@ const tr: ClassicCopy = {
   b2Sub: "Canlı skorlar ve tahminimiz.",
   b2Cta: "Canlı maçları gör",
   b3Title: "Geçmiş sonuçlarımız",
-  b3Sub: "Kazanan da kaybeden de herkese açık.",
+  b3Sub: "Kayıplar dahil herkese açık sonuçları incele.",
   b3Cta: "Sonuçları gör",
   b3Tools: "Ücretsiz araçlar",
   tabsLabel: "Maçlara göz at",
@@ -543,6 +553,7 @@ const tr: ClassicCopy = {
 
 const sv: ClassicCopy = {
   boardTitle: "Matchanalyser för fotboll och tennis",
+  boardIntro: "Förstå resonemanget bakom en prognos, sannolikheten och begränsningarna. Välj en match: ett gratis konto ger upp till 3 analyser per sport och dag.",
   bannersLabel: "Var du börjar",
   b1Title: "Dagens fotbollsboard",
   b1Sub: "Dagens matcher, med uppskattning.",
@@ -551,7 +562,7 @@ const sv: ClassicCopy = {
   b2Sub: "Liveställningar och vår uppskattning.",
   b2Cta: "Se livematcher",
   b3Title: "Vår historik",
-  b3Sub: "Vunnet eller förlorat: allt är öppet.",
+  b3Sub: "Se de offentliga resultaten, även förluster.",
   b3Cta: "Se historiken",
   b3Tools: "Gratis verktyg",
   tabsLabel: "Bläddra bland matcher",
@@ -598,6 +609,7 @@ const sv: ClassicCopy = {
 
 const ru: ClassicCopy = {
   boardTitle: "Анализ футбольных и теннисных матчей",
+  boardIntro: "Разберитесь в обосновании прогноза, вероятности и ограничениях. Выберите матч: бесплатный аккаунт включает до 3 разборов на вид спорта в день.",
   bannersLabel: "С чего начать",
   b1Title: "Футбольный борд на сегодня",
   b1Sub: "Наши матчи дня — с нашей оценкой.",
@@ -606,7 +618,7 @@ const ru: ClassicCopy = {
   b2Sub: "Счёт в игре и наша оценка.",
   b2Cta: "Смотреть лайв",
   b3Title: "Наша история",
-  b3Sub: "Открыто всё, и проигрыши.",
+  b3Sub: "Изучите открытые результаты, включая проигрыши.",
   b3Cta: "К истории",
   b3Tools: "Инструменты",
   tabsLabel: "Просмотр матчей",

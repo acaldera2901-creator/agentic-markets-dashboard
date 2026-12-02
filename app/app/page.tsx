@@ -46,6 +46,8 @@ import { MenuIcon, NavIcon, BottomNavIcon, type NavName, type BottomNavName } fr
 import { IconSearch, IconArrow, IconCheck, IconSignIn, IconRegister } from "@/components/ui/icons";
 import { FORTUNEPLAY_BET_URL, landingPartnersFor } from "@/lib/affiliate";
 // #PARTNER-CLICK-TRACK-1: analytics spostate in lib (le usa anche MatchDetailSheet).
+import { checkoutRequest } from "@/lib/checkout-tracking";
+import { syncAnalyticsConsent } from "@/lib/track-event";
 import { getGa4SignupSession } from "@/lib/ga4-session";
 import { consentedSessionId, getSessionId, trackEvent, viewerPlan } from "@/lib/track-event";
 // #FORTUNEPLAY-LIVE-ODDS-1: quote live + deep-link partita sulle card.
@@ -3830,13 +3832,13 @@ function CheckoutModal({
       // markPayPending() qui — su Shopify il piano lo concede il webhook.
       // Il crypto salta interamente questo blocco: si paga dove si clicca.
       if (rail === "card") try {
-        const sres = await fetch("/api/shopify/checkout", {
+        const sres = await checkoutRequest("/api/shopify/checkout", {
           method: "POST",
           headers: { "content-type": "application/json" },
           // `lang` decide la lingua del checkout Shopify: senza, esce sempre
           // nella lingua di default dello store (spagnolo).
           body: JSON.stringify({ requested_plan: plan, period, lang }),
-        });
+        }, {plan,period,rail:"shopify"});
         if (sres.ok) {
           const { url: shopUrl } = (await sres.json()) as { url?: string };
           if (shopUrl) { window.location.href = shopUrl; return; }
@@ -3857,11 +3859,11 @@ function CheckoutModal({
       } catch (e) {
         console.error("shopify checkout unavailable, fallback paygate", e);
       }
-      const res = await fetch("/api/paygate/checkout", {
+      const res = await checkoutRequest("/api/paygate/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ requested_plan: plan, period }),
-      });
+      }, {plan,period,rail:"paygate"});
       if (!res.ok) {
         console.error("paygate checkout failed", res.status);
         setError((t as Record<string, string>).checkout_error || "Pagamento non disponibile, riprova.");
@@ -4736,6 +4738,7 @@ function ClientAuthModal({
     if (!canSubmit || busy) return;
     setBusy(true); setError(""); setInfo(""); setShowResend(false);
     try {
+      await syncAnalyticsConsent();
       const resp = await fetch("/api/auth", {
         method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin",
         body: JSON.stringify({
@@ -8751,16 +8754,16 @@ function HomeLobby({
           })
         : view === "tennis"
         ? pick5(lang, {
-            it: "Tennis Live V4 research ed edge su tutto.", en: "Tennis Live V4 research and edge on everything.",
-            es: "Tennis Live V4 research y edge en todo.", fr: "Tennis Live V4 research et edge sur tout.",
-            ru: "Tennis Live V4 research и edge по всему.",
+            it: "Analisi tennis e confronto con le quote disponibili.", en: "Tennis analysis and comparison with available odds.",
+            es: "Análisis de tenis y comparación con las cuotas disponibles.", fr: "Analyses tennis et comparaison aux cotes disponibles.",
+            ru: "Анализ тенниса и сравнение с доступными коэффициентами.",
           })
         : pick5(lang, {
-            it: "Deep Analysis, edge su tutto e prediction illimitate.",
-            en: "Deep Analysis, edge on everything and unlimited predictions.",
-            es: "Deep Analysis, edge en todo y predicciones ilimitadas.",
-            fr: "Deep Analysis, edge sur tout et prédictions illimitées.",
-            ru: "Deep Analysis, edge по всему и прогнозы без лимита.",
+            it: "Analisi dettagliate disponibili, board completo e Weekly Model Case.",
+            en: "Available detailed analysis, the full board and Weekly Model Case.",
+            es: "Análisis detallados disponibles, todo el tablero y Weekly Model Case.",
+            fr: "Analyses détaillées disponibles, tous les matchs et Weekly Model Case.",
+            ru: "Доступный подробный анализ, все матчи и Weekly Model Case.",
           })}
       cta={{
         label: view === "home"
@@ -11076,26 +11079,25 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                 un'etichetta sbagliata è peggio di un numero mancante.
                 Su "bets" (il board) restano quelli del board, che è il loro posto. */}
             {tab === "history" && (
-            <div className="am-statbar">
+            <div className="am-statbar am-history-statbar">
               <div className="am-kpi chamfer-sm">
                 <span className="v">{historyV2Stats?.total ?? "—"}</span>
                 <span className="l">{tNav.kpi_settled_lbl}</span>
               </div>
               {/* La copertura: quante delle pick mostrate abbiamo potuto verificare.
                   Sta accanto alla percentuale perché è il suo denominatore. */}
-              {typeof historyV2Stats?.coverage === "number" && (
-                <div className="am-kpi chamfer-sm">
-                  <span className="v sig">{(historyV2Stats.coverage * 100).toFixed(1)}%</span>
-                  <span className="l">{tNav.kpi_coverage}</span>
-                </div>
-              )}
+              <div className="am-kpi chamfer-sm">
+                <span className="v sig">{typeof historyV2Stats?.coverage === "number" ? `${(historyV2Stats.coverage * 100).toFixed(1)}%` : "—"}</span>
+                <span className="l">{tNav.kpi_coverage}</span>
+              </div>
               {/* #HITRATE-GUARD-1: the rate is a claim — hidden below the sample
                   threshold. #SETTLE-0909: e l'etichetta si GENERA dal dato
                   (`n` picks), non è più la stringa fissa "Hit · 100g" — che
                   diceva «ultime 100 partite» mentre la percentuale era all-time
                   su 1.606. Un'etichetta che È il dato non può invecchiare. */}
-              {historyV2Stats && isRateMeaningful(v2Head.n) && v2Head.winRate && (
-                <div className="am-kpi chamfer-sm" title={
+              <div className="am-kpi am-history-rate chamfer-sm">
+                {historyV2Stats && isRateMeaningful(v2Head.n) && v2Head.winRate ? (
+                  <div className="am-history-rate-content" title={
                   v2Head.interval95
                     ? `95%: ${(v2Head.interval95.low * 100).toFixed(1)}–${(v2Head.interval95.high * 100).toFixed(1)}%`
                     : undefined
@@ -11110,8 +11112,14 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                   )}
                   {historyPopulationLimitNote(uiLanguage, historyV2Stats) && <span className="note">{historyPopulationLimitNote(uiLanguage, historyV2Stats)}</span>}
                   {v2SealedNote && <span className="note">{v2SealedNote}</span>}
-                </div>
-              )}
+                  </div>
+                ) : (
+                  <div className="am-history-rate-content">
+                    <span className="v">—</span>
+                    <span className="l">{tNav.kpi_hit}</span>
+                  </div>
+                )}
+              </div>
             </div>
             )}
             {/* #BOARD-HEAD-0910 — i due KPI del board sono stati rimossi.

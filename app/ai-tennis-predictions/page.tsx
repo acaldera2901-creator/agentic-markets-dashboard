@@ -11,8 +11,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import ClassicChrome from "@/components/classic/ClassicChrome";
 
 export const metadata: Metadata = {
-  title: "AI Tennis Predictions: Probabilities, Not Tips | BetRedge",
-  description: "How BetRedge distinguishes tennis market probabilities from Elo-based estimates, with data limits and clear source labels.",
+  title: "AI Tennis Predictions: Elo and Match Odds | BetRedge",
+  description: "Learn how to read tennis match win probabilities and when surface-specific Elo ratings can supplement the market odds.",
   alternates: { canonical: "/ai-tennis-predictions" },
 };
 
@@ -44,20 +44,30 @@ export default function AiTennisPredictionsPage() {
       <main className="mx-auto max-w-3xl px-6 py-12" style={{ lineHeight: 1.7 }}>
         <p className="text-xs uppercase tracking-widest" style={{ color: "var(--am-coral, #f97316)" }}>Tennis</p>
         <h1 className="text-3xl font-bold mt-2 mb-6" style={{ color: "var(--am-text)" }}>
-          AI tennis predictions: what the model outputs, and how to read it
+          AI tennis predictions: how to read match win probabilities
         </h1>
 
         <p className="mb-4">
           Tennis cards distinguish market-only readings from Elo-based estimates. When recent main-tour Elo data and usable market prices are available, the displayed estimate combines 10% Elo and 90% market. It is labelled “Elo-based, not sealed”. Other matches may show only a market probability, or no number when the required data is absent. No statistical confidence interval is published.
         </p>
         <p className="mb-4">
-          You can see the current board on the{" "}
-          <Link href="/predictions?sport=tennis" style={{ color: "var(--am-text)", textDecoration: "underline" }}>
-            live tennis predictions page
+          For upcoming matches, see{" "}
+          <Link href="/tennis-predictions-today" style={{ color: "var(--am-text)", textDecoration: "underline" }}>
+            today’s tennis predictions and fixtures
           </Link>
           . The rest of this page explains how those numbers are produced, why tennis suits this
           kind of modelling unusually well, and where the model struggles. We think you should
           read the failure modes before you read anything else.
+        </p>
+
+        <h2 className="text-xl font-bold mt-10 mb-4" style={{ color: "var(--am-text)" }}>
+          What an Elo tennis prediction adds to the odds
+        </h2>
+        <p className="mb-4">
+          Elo is a rating of relative player strength that updates with match results. A surface-specific
+          rating uses results on that surface. For example, if the market implies a 60% chance after
+          removing its margin and Elo estimates 70%, the 90% market and 10% Elo blend gives 61%.
+          This is an illustrative calculation. A card labelled market-only shows the market reading.
         </p>
 
         <h2 className="text-xl font-bold mt-10 mb-4" style={{ color: "var(--am-text)" }}>
