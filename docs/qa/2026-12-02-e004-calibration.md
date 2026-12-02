@@ -1,6 +1,6 @@
 # BETREDGE — evidenze tecniche per HEAD TECH e SEO
 
-Data: 2026-12-02. Base PR #630: c55e3d8b. Solo lavoro locale, nessun push/deploy.
+Data: 2026-12-02. Base PR #630: c55e3d8b. Patch 13009da7 pubblicata sul branch della PR con APPROVE #E004-QA-1202; nessun rilascio in produzione.
 
 ## P1 — E004 / attribuzione registrazioni
 
@@ -23,6 +23,15 @@ Accettazione ancora aperta: registrazione reale riuscita sulla versione corretta
 Sequenza proposta per il prossimo test QA: nuova sessione pulita; ingresso con campagna e referral controllati; consenso e page_view osservati; acquisizione client/session ID; registrazione QA unica; verifica risposta e riga profilo; verifica un solo sign_up con gli stessi ID; attesa report processato con intervallo esplicito. Non forzare source/medium organic. Il test organico richiede un ingresso effettivo da SERP alla produzione indicizzata e autorizzata.
 
 Documentazione tecnica: https://developers.google.com/analytics/devguides/collection/protocol/ga4/use-cases e https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference . Il collegamento alla sessione online richiede ID coerenti e vincoli temporali rispettati.
+
+## Aggiornamento QA dopo APPROVE #E004-QA-1202
+
+- Push riuscito su codex/e004-ga4-signup: c55e3d8b → 13009da7.
+- Deployment dpl_Ehbc8yip2rxEWttiS5Bi2aWRwQHe, target preview, stato Ready verificato il 2 dicembre intorno alle 13:15 UTC. Build riferita al commit 13009da7.
+- URL: https://betredge-742wstcva-betredge.vercel.app/ . GET autenticata tramite Vercel CLI: HTTP 200.
+- Le sette variabili QA risultano associate al branch preview; sono sensitive e non esportabili. Il valore vuoto nell'export CLI non prova che siano assenti nel deployment. Nessuna variabile modificata.
+- Blocco browser: la sessione Vercel iniziale apparteneva a un account senza accesso alla preview. Il login GitHub richiede autenticazione; il tentativo Google non ha completato il login. Occorre una sessione browser autorizzata per proseguire il test end-to-end con page_view e signup della stessa sessione.
+- Nessuna nuova registrazione eseguita, nessuna attribuzione dichiarata verificata. La produzione non è stata rilasciata né modificata.
 
 ## P3 — calibrazione: numeri riprodotti
 
