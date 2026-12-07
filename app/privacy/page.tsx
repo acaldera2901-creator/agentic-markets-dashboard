@@ -4,8 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import ClassicChrome from "@/components/classic/ClassicChrome";
 import { SiteFooter } from "@/components/SiteFooter";
-import { LEGAL_ENTITY, PRIVACY_CONTROLLER } from "@/lib/legal-entity";
-import { affiliateHashEnabled } from "@/lib/affiliate/config";
+import { LEGAL_ENTITY } from "@/lib/legal-entity";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | BetRedge",
@@ -14,12 +13,10 @@ export const metadata: Metadata = {
 };
 
 // #LEGAL-STEVE-1207 — testo da "BetRedge Privacy Policy Updated" (Drive, Steve, dicembre 2026).
-// Deviazioni volute dal doc, da riportare a Steve (elenco completo nella PR):
-//  - titolare: il doc nomina "BetRedge, 66 Paul Street, London"; qui resta PRIVACY_CONTROLLER
-//    (#PRIVACY-CONTROLLER-0915, decisione di Andrea: art. 13(1)(a) GDPR vuole una persona giuridica);
-//  - am_ref: il doc dice "consent required: Yes", ma lib/referral-code.ts la scrive senza consenso;
-//  - righe legate a un trattamento acceso da env restano condizionate all'env (br_analytics_session,
-//    hash antifrode, business events): si pubblicano solo quando il trattamento esiste.
+// Decisione di Andrea del 07/12: la pagina è esattamente il doc. Supera #PRIVACY-CONTROLLER-0915
+// (titolare = società operativa in §1) e i gate da env su br_analytics_session, hash antifrode e
+// business events. Nota: am_ref oggi è scritta senza attendere il consenso (lib/referral-code.ts),
+// mentre il doc dice "Consent required: Yes" — segnalato ad Andrea.
 const H2 = "text-sm font-semibold text-[var(--am-text)] uppercase tracking-wider border-b border-[var(--am-line)] pb-2";
 const H3 = "text-xs font-semibold text-[var(--am-text)]";
 const P = "text-xs leading-relaxed";
@@ -63,8 +60,6 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 const yes = <strong className={S}>Yes</strong>;
 
 export default function PrivacyPage() {
-  const hashOn = affiliateHashEnabled();
-  const linkingOn = process.env.NEXT_PUBLIC_ANALYTICS_LINKING_ENABLED === '1';
   return (
     <div className="min-h-screen font-mono mc-scene-clay" data-mc-ground style={{ background: "var(--am-bg)", color: "var(--am-muted)" }}>
       {/* #UI-MACHINA-0802 fase 3 — la scena del fondo cinematico, come sul desk. */}
@@ -80,10 +75,8 @@ export default function PrivacyPage() {
         </div>
 
         <div className="space-y-3">
-          {/* #LEGAL-STEVE-1207 — il doc qui dice "Data controller: BetRedge, 66 Paul Street, London EC2A 4NA".
-              Il titolare è nominato solo in §1 (guardia in lib/legal-entity.test.ts). */}
           <p className={P}>
-            <strong className={S}>Data controller:</strong> see Section 1. Correspondence address: {LEGAL_ENTITY.brand}, {LEGAL_ENTITY.correspondence}.<br />
+            <strong className={S}>Data controller:</strong> {LEGAL_ENTITY.brand}, {LEGAL_ENTITY.correspondence}.<br />
             Contact: {mail}
           </p>
           <p className={P}>
@@ -111,15 +104,8 @@ export default function PrivacyPage() {
 
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-[var(--am-text)] uppercase tracking-wider border-b border-[var(--am-line)] pb-2">1. Controller and contact</h2>
-          {/* #PRIVACY-CONTROLLER-0915 — qui, e SOLO qui, il titolare del trattamento
-              è nominato per intero: l'art. 13(1)(a) GDPR pretende l'identità di una
-              persona giuridica, e "marchio + casella di corrispondenza" non lo è.
-              Decisione esplicita di Andrea del 2026-09-15.
-              #LEGAL-STEVE-1207 — il doc di dicembre dice "BetRedge is the data controller":
-              non applicato, segnalato ad Andrea.
-              ⚠️ NON estendere a footer del sito, footer email, /terms o /widget. */}
           <p className="text-xs leading-relaxed">
-            For personal data processed in connection with the BetRedge platform (website, tools, accounts and related services), the data controller is <strong className="text-[var(--am-text)]">{PRIVACY_CONTROLLER.name}</strong>, {PRIVACY_CONTROLLER.address} — <span className="whitespace-nowrap">UID {PRIVACY_CONTROLLER.uid}</span>. &quot;BetRedge&quot; is a brand operated by {PRIVACY_CONTROLLER.name}.
+            BetRedge is the data controller for personal data processed in connection with the BetRedge platform (website, tools, accounts and related services).
           </p>
           <p className="text-xs leading-relaxed">
             For privacy requests (access, deletion, objection, etc.) email <a href={`mailto:${LEGAL_ENTITY.contactEmail}`} className="underline hover:text-[var(--am-coral)]"><strong className="text-[var(--am-text)]">{LEGAL_ENTITY.contactEmail}</strong></a>. We will respond within the time limits required by applicable law.
@@ -153,8 +139,6 @@ export default function PrivacyPage() {
           <p className={P}>
             Where you are logged in and have given analytics consent, the session can be associated with an internal profile UUID.
           </p>
-          {/* Non nel doc di dicembre: paragrafo già pubblicato, mostrato solo quando il trattamento è acceso. */}
-          {process.env.BUSINESS_EVENTS_ENABLED==='1'&&<p className={P}>Business event analytics record registrations, activations and granted purchases using internal profile UUIDs and order references, without email addresses or names. These analytics identifiers expire after 14 months; underlying account and payment records follow their separate retention rules.</p>}
 
           <h3 className={H3}>2.3 Acquisition source</h3>
           <p className={P}>
@@ -182,16 +166,10 @@ export default function PrivacyPage() {
             If you join the subscription affiliate programme we store referral code, accepted terms version and timestamps, attribution records, commission and adjustment records, and (if you register a payout wallet) legal name, country, declarations, selected asset/network, wallet-address history and verification status. See also the <Link href="/affiliates/terms" className={A}>Affiliate Program Terms</Link> and Section 11 below.
           </p>
 
-          {/* #AFFILIATE-TERMS-V3-1022 — pubblicato SOLO quando AFFILIATE_HASH_SECRET è impostato: senza
-              segreto nessun HMAC viene scritto. La pagina si rigenera al deploy che segue il cambio di env. */}
-          {hashOn && (
-            <>
-              <h3 className={H3}>2.8 Fraud-prevention hashes (affiliate)</h3>
-              <p className={P} data-testid="privacy-affiliate-hmac">
-                To detect self-referrals we may store a keyed hash (HMAC) of IP address + date (and, for link visits, user-agent). The raw IP and user-agent are <strong className={S}>not</strong> stored. Records are deleted after 90 days.
-              </p>
-            </>
-          )}
+          <h3 className={H3}>2.8 Fraud-prevention hashes (affiliate)</h3>
+          <p className={P} data-testid="privacy-affiliate-hmac">
+            To detect self-referrals we may store a keyed hash (HMAC) of IP address + date (and, for link visits, user-agent). The raw IP and user-agent are <strong className={S}>not</strong> stored. Records are deleted after 90 days.
+          </p>
         </Section>
 
         <Section title="3. Legal bases">
@@ -215,12 +193,9 @@ export default function PrivacyPage() {
               ["gdpr_consent", "localStorage", "Records your cookie-banner choice so we can honour it", "No (strictly necessary)"],
               ["agentic-lang", "localStorage", "Interface language preference", "No (preference you set)"],
               ["br_house_dismissed", "localStorage", "Remembers that you closed an in-app promotional banner", "No"],
-              ...(linkingOn ? [["br_analytics_session", "secure httpOnly cookie", "Groups consenting usage events; links to profile UUID after login. Expires ≤ 24 h / session end", yes]] : []),
+              ["br_analytics_session", "secure httpOnly cookie", "Groups consenting usage events; links to profile UUID after login. Expires ≤ 24 h / session end", yes],
               ["am_attrib", "localStorage", "Acquisition source (campaign, referrer, landing page)", yes],
-              // #LEGAL-STEVE-1207 — il doc dice "Yes (not strictly necessary)". Oggi am_ref NON aspetta il
-              // consenso (lib/referral-code.ts, app/landing-client.tsx): finché non arriva il gate si dichiara
-              // solo "not strictly necessary", come la pagina precedente. Segnalato ad Andrea.
-              ["am_ref", "localStorage", "Referral code from invite link (expires after 60 days)", "Not strictly necessary"],
+              ["am_ref", "localStorage", "Referral code from invite link (expires after 60 days)", <><strong className={S}>Yes</strong> (not strictly necessary)</>],
               ["am_sid", "sessionStorage", "Random session identifier for usage events (discarded when tab closes)", yes],
             ]}
           />
@@ -260,7 +235,7 @@ export default function PrivacyPage() {
               ["Usage-event session identifiers", "Maximum 14 months, then stripped (events remain as anonymous counts)"],
               ["Technical server logs", "Up to 30 days"],
               ["Affiliate commission & accounting records", "As required by Swiss accounting law (typically 10 years)"],
-              ...(hashOn ? [["Fraud-prevention hashes", "90 days"]] : []),
+              ["Fraud-prevention hashes", "90 days"],
               ["Marketing list", "Until you withdraw consent / object; opt-in timestamp retained as proof"],
             ]}
           />

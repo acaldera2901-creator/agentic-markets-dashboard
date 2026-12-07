@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 // #LEGAL-STEVE-1207 — testo da "BetRedge Terms of Service Updated" (Drive, Steve, dicembre 2026).
-// Unica deviazione voluta: §4, piani "Free e Pro" invece di "Base e Pro" (decisione di Andrea del
-// 07/12: il piano Base non esiste più). Da riportare a Steve.
+// Unica deviazione voluta: §4 senza il piano Base (decisione di Andrea del 07/12: Base non esiste più).
+// Da riportare a Steve.
 const H2 = "text-sm font-semibold text-[var(--am-text)] uppercase tracking-wider border-b border-[var(--am-line)] pb-2";
 const P = "text-xs leading-relaxed";
 const UL = "text-xs space-y-2 list-disc list-inside";
@@ -99,7 +99,7 @@ export default function TermsPage() {
         <Section title="4. Accounts & Plans">
           {/* #LEGAL-STEVE-1207 — il doc dice "a free tier and paid subscription plans (currently Base and Pro)". */}
           <p className={P}>
-            BetRedge offers a free tier and a paid subscription plan (currently Free and Pro). The features included in each plan and the current prices are those displayed on the <Link href="/plans" className={A}>Plans page</Link> at the time of purchase or renewal.
+            BetRedge offers a free tier and a paid subscription plan (currently Pro). The features included in each plan and the current prices are those displayed on the <Link href="/plans" className={A}>Plans page</Link> at the time of purchase or renewal.
           </p>
           <p className={P}>You are responsible for:</p>
           <ul className={UL}>

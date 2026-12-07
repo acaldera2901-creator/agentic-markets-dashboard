@@ -3,19 +3,15 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import ClassicChrome from '@/components/classic/ClassicChrome';
 import { SiteFooter } from '@/components/SiteFooter';
-import { PRIVACY_CONTROLLER, LEGAL_ENTITY } from '@/lib/legal-entity';
+import { LEGAL_ENTITY } from "@/lib/legal-entity";
 import { AFFILIATE_TERMS_PUBLISHED_VERSION } from '@/lib/affiliate/config';
 
 export const metadata: Metadata = { title: 'Affiliate Program Terms | BetRedge', alternates: { canonical: '/affiliates/terms' } };
 
 // #LEGAL-STEVE-1207 — testo da "BetRedge Affiliate Program Terms Updated" (Drive, Steve, dicembre 2026),
 // versione aff-2026-12-improved (lib/affiliate/config.ts: testo e versione cambiano nello stesso commit).
-// Deviazioni volute dal doc, da riportare a Steve:
-//  - controparte e pagatore: il doc dice "BetRedge, 66 Paul Street, London"; qui resta PRIVACY_CONTROLLER,
-//    come nella versione v3 (il marchio + una casella di corrispondenza non sono una persona giuridica);
-//  - la nota finale del doc ("These improved Terms are intended to clarify…") è una nota di redazione:
-//    non pubblicata.
-// Tolte con il doc: il paragrafo di transizione della v3 e la traduzione di cortesia IT (il doc non le ha).
+// Decisione di Andrea del 07/12: la pagina è esattamente il doc (controparte "BetRedge", nota finale compresa).
+// Tolti con il doc: il paragrafo di transizione della v3 e la traduzione di cortesia IT (il doc non li ha).
 const S = 'text-[var(--am-text)]';
 const P = 'text-sm leading-relaxed';
 const UL = 'text-sm leading-relaxed space-y-1 list-disc list-inside';
@@ -31,13 +27,12 @@ export default function AffiliateTermsPage() {
     <main className="legal-sheet max-w-2xl mx-auto my-10 px-7 py-11 space-y-8">
       <Link href="/invite" className="underline">← Invite / Invita</Link>
       <h1 className="text-xl font-bold text-[var(--am-text)]">Affiliate Program Terms</h1>
-      <p className="text-xs">Version {AFFILIATE_TERMS_PUBLISHED_VERSION} · Effective date: December 2026</p>
+      <p className="text-xs"><strong className={S}>Version:</strong> {AFFILIATE_TERMS_PUBLISHED_VERSION}<br /><strong className={S}>Effective date:</strong> December 2026</p>
       <p className="text-xs border-l-2 pl-3" style={{ borderColor: 'var(--am-amber)' }}>
         <strong className={S}>Binding language: English.</strong> These Terms are published in English; the English text prevails, whatever language the rest of the site is shown in, except where mandatory law requires otherwise.
       </p>
-      {/* #LEGAL-STEVE-1207 — il doc dice "Contracting party and payer: BetRedge, 66 Paul Street, London EC2A 4NA". */}
       <p className={P}>
-        <strong className={S}>Contracting party and payer:</strong> {PRIVACY_CONTROLLER.name}, {PRIVACY_CONTROLLER.address}, {PRIVACY_CONTROLLER.uid}. Contact: {mail}. &quot;BetRedge&quot; is a brand operated by {PRIVACY_CONTROLLER.name}. The London address shown elsewhere on the site ({LEGAL_ENTITY.correspondence}) is a correspondence address only and does not identify a different contracting party.
+        <strong className={S}>Contracting party and payer:</strong> {LEGAL_ENTITY.brand}, {LEGAL_ENTITY.correspondence}. Contact: {mail}.
       </p>
       <p className={P}>These Terms supplement the <Link href="/terms" className="underline">Terms of Service</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>. For the affiliate programme, these specific conditions take precedence in case of conflict.</p>
 
@@ -132,6 +127,10 @@ export default function AffiliateTermsPage() {
         <p className={P}>See the <Link href="/privacy" className="underline">Privacy Policy</Link> for the controller, processing purposes, retention periods and your data-protection rights.</p>
         <p className={P}>For questions, corrections, complaints or closing your affiliate account: <strong className={S}>{mail}</strong>.</p>
       </Section>
+
+      <p className="text-xs italic leading-relaxed border-t pt-6" style={{ borderColor: 'var(--am-border, currentColor)' }}>
+        These improved Terms are intended to clarify and strengthen the original Affiliate Program Terms while preserving the commercial structure (gross-based commission, volume tiers, crypto payouts on Polygon, 60/120-day verification windows, and the strong promotion rules in Section 7A).
+      </p>
     </main>
     {/* #INVITE-AFFILIATE-UX-1022 (L3): il footer standard del sito (18+, gioco responsabile, Termini, Privacy),
         in inglese come il documento. */}
