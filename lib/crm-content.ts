@@ -132,17 +132,22 @@ export const CRM_TOUCHPOINTS: CrmTouchpoint[] = [
   // il checkout avrebbe rifiutato — ed era già uscita a clienti reali. Ora dice
   // l'offerta VERA, con la data reale di fine campagna, e non parte affatto se la
   // promo è spenta o se chi la riceve non ne ha diritto.
+  // #PROMO50-BLAST-1207: copy riscritto per la campagna promo50_202612 (stesso
+  // testo anche nella sequenza). Solo Pro, prezzo pieno dichiarato, rinnovo carta
+  // a prezzo pieno dichiarato: niente Base, niente CLV, niente "tutto sbloccato".
   { key: "acq_day14_welcome_offer", flow: "acquisition", day: 10, requiresLaunchPromo: true,
     subject: {
-      it: "Offerta di lancio: −50% sul primo acquisto", en: "Launch offer: −50% on your first purchase",
-      es: "Oferta de lanzamiento: −50% en tu primera compra",
-      fr: "Offre de lancement : −50% sur votre premier achat", ru: "Стартовое предложение: −50% на первую покупку" },
+      it: "Regalo di Natale: 50% di sconto su BetRedge Pro", en: "Christmas gift: 50% discount on BetRedge Pro",
+      es: "Regalo de Navidad: 50% de descuento en BetRedge Pro",
+      fr: "Cadeau de Noël : 50 % de réduction sur BetRedge Pro", ru: "Подарок к Рождеству: скидка 50% на BetRedge Pro" },
     body: {
-      it: "Per il lancio, il primo acquisto è a metà prezzo — mensile o annuale, lo sconto si applica da solo al checkout. Probabilità calibrate e track record verificabile, tutto sbloccato. L'offerta vale fino al {deadline}.",
-      en: "For launch, your first purchase is half price — monthly or annual, and the discount applies automatically at checkout. Calibrated probabilities and a verifiable track record, all unlocked. The offer runs until {deadline}.",
-      es: "Por el lanzamiento, tu primera compra está a mitad de precio — mensual o anual, y el descuento se aplica solo al pagar. Probabilidades calibradas y track record verificable, todo desbloqueado. La oferta es válida hasta el {deadline}.",
-      fr: "Pour le lancement, votre premier achat est à moitié prix — mensuel ou annuel, et la remise s'applique automatiquement au paiement. Probabilités calibrées et track record vérifiable, tout est débloqué. L'offre est valable jusqu'au {deadline}.",
-      ru: "В честь запуска первая покупка — за полцены: месячная или годовая, скидка применяется автоматически при оплате. Откалиброванные вероятности и проверяемый трек-рекорд — всё открыто. Предложение действует до {deadline}." } },
+      it: "BetRedge Pro costa $29.99 al mese o $329.99 l'anno. Fino al {deadline} il primo pagamento, mensile o annuale, costa la metà. Pro apre le partite del giorno di calcio e tennis, l'analisi completa dove disponibile, il Weekly Model Case e le probabilità del modello accanto alle quote di mercato. Lo sconto si applica da solo al checkout. Se paghi con carta, l'abbonamento si rinnova a prezzo pieno finché non lo disdici.",
+      en: "BetRedge Pro is $29.99 a month or $329.99 a year. Until {deadline}, your first payment, monthly or annual, is half price. Pro opens the day's football and tennis matches, the full analysis where available, the Weekly Model Case, and the model's probabilities next to the market odds. The discount applies automatically at checkout. If you pay by card, the subscription renews at full price until you cancel.",
+      es: "BetRedge Pro cuesta $29.99 al mes o $329.99 al año. Hasta el {deadline}, tu primer pago, mensual o anual, cuesta la mitad. Pro abre los partidos del día de fútbol y tenis, el análisis completo donde esté disponible, el Weekly Model Case y las probabilidades del modelo junto a las cuotas del mercado. El descuento se aplica solo al pagar. Si pagas con tarjeta, la suscripción se renueva a precio completo hasta que la canceles.",
+      fr: "BetRedge Pro coûte $29.99 par mois ou $329.99 par an. Jusqu'au {deadline}, votre premier paiement, mensuel ou annuel, coûte moitié moins. Pro ouvre les matchs du jour en football et en tennis, l'analyse complète quand elle est disponible, le Weekly Model Case et les probabilités du modèle à côté des cotes du marché. La remise s'applique automatiquement au paiement. Si vous payez par carte, l'abonnement se renouvelle au plein tarif jusqu'à ce que vous le résiliiez.",
+      ru: "BetRedge Pro стоит $29.99 в месяц или $329.99 в год. До {deadline} первый платёж, месячный или годовой, стоит вдвое меньше. Pro открывает матчи дня по футболу и теннису, полный анализ там, где он доступен, Weekly Model Case и вероятности модели рядом с рыночными коэффициентами. Скидка применяется автоматически при оплате. При оплате картой подписка продлевается по полной цене, пока вы её не отмените." },
+    cta: { path: "/plans", label: {
+      it: "Passa a Pro", en: "Go Pro", es: "Pásate a Pro", fr: "Passer à Pro", ru: "Перейти на Pro" } } },
   { key: "acq_day14_reminder", flow: "acquisition", day: 14,
     subject: {
       it: "Ultimo promemoria: l'upgrade ti aspetta", en: "Last reminder: your upgrade is waiting",

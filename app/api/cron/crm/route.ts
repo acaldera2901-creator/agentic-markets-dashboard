@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyBearer } from "@/lib/admin-auth";
-import { dbQuery, dbExecute } from "@/lib/db";
+import { dbQuery, dbQueryStrict, dbExecute } from "@/lib/db";
+import { buildSegmentQuery } from "@/lib/segments";
 import { resolveFlow, dueTriggers, isEligible, flowAllowed, type CrmProfile } from "@/lib/crm";
 import { CRM_TOUCHPOINTS, renderCrm, resolveCrmLang, promoGatedKeys } from "@/lib/crm-content";
 import { sendTransactional } from "@/lib/notify";
@@ -43,6 +44,15 @@ export async function GET(req: Request) {
   }
 
   const live = url.searchParams.get("send") === "1" && process.env.CRM_SEND_ENABLED === "1";
+
+  // #PROMO50-BLAST-1207 — invio una tantum, separato dal giro giornaliero (che per
+  // l'acquisition resta spento: flowAllowed("acquisition") = false).
+  const campaign = url.searchParams.get("campaign");
+  if (campaign !== null) {
+    if (campaign !== PROMO50_CAMPAIGN) return NextResponse.json({ error: `unknown campaign '${campaign}'` }, { status: 400 });
+    return NextResponse.json(await runPromo50(live));
+  }
+
   const nowISO = new Date().toISOString();
 
   const profiles = (await dbQuery<CrmProfile>(
@@ -138,4 +148,70 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ ok: true, live, profiles: profiles.length, planned, sent, failed, skipped, preview });
+}
+
+const PROMO50_CAMPAIGN = "promo50_202612";
+const PROMO50_KEY = "acq_day14_welcome_offer";
+const PROMO50_PACE_MS = 600;
+
+async function runPromo50(live: boolean) {
+  // Sconto spento o scaduto: l'email prometterebbe un prezzo che il checkout rifiuta.
+  if (!launchPromoActive()) {
+    return { ok: true, campaign: PROMO50_CAMPAIGN, live, promoActive: false, planned: 0, sent: 0, reason: "launch promo not active: nothing sent" };
+  }
+  // Stesso predicato dell'Audience (eligibilitySql): free attivato con opt-in
+  // esplicito, nessun opt-out, niente admin né interni. isEligible è la copia TS
+  // dello stesso predicato e scarta anche gli identifier senza "@".
+  const seg = buildSegmentQuery({ all: [{ field: "plan", op: "eq", value: "free" }] }, { select: "contacts" });
+  // Strict: un errore di lettura NON deve sembrare "nessuno ha già ricevuto"
+  // (dbQuery lo maschererebbe come [] e il giro reinvierebbe a tutti).
+  const candidates = await dbQueryStrict<CrmProfile>(seg.sql, seg.params);
+  const already = new Set(
+    (await dbQueryStrict<{ identifier: string }>(
+      "SELECT identifier FROM crm_trigger_sends WHERE trigger_key = $1", [PROMO50_CAMPAIGN]
+    )).map((r) => r.identifier)
+  );
+
+  let planned = 0, sent = 0, failed = 0, skipped = 0, notFirstOrder = 0, alreadySent = 0;
+  const preview: string[] = [];
+  for (const p of candidates) {
+    if (p.plan !== "free" || !p.activated_at || !isEligible(p)) continue;
+    if (already.has(p.identifier)) { alreadySent++; continue; }
+    let first = false;
+    try {
+      first = (await promoEligibility(p.identifier)).firstPaidOrder;
+    } catch (e) {
+      console.error("[cron/crm] promo50 eligibility failed:", p.identifier, String(e)); // fail-closed
+    }
+    if (!first) { notFirstOrder++; continue; }
+    planned++;
+    if (preview.length < 50) preview.push(p.identifier);
+    if (!live) continue;
+    const mail = renderCrm(PROMO50_KEY, resolveCrmLang(p.language), p.identifier);
+    if (!mail) { skipped++; continue; }
+    if (sent + failed > 0) await new Promise((r) => setTimeout(r, PROMO50_PACE_MS));
+    let res: { sent: boolean; error?: string };
+    try {
+      res = await sendTransactional({
+        type: "acquisition",
+        to: p.identifier,
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+        headers: { "List-Unsubscribe": `<${mail.unsubUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+        meta: { crm: PROMO50_KEY, campaign: PROMO50_CAMPAIGN },
+      });
+    } catch (e) {
+      console.error("[cron/crm] promo50 send error:", p.identifier, String(e));
+      failed++;
+      continue;
+    }
+    if (!res.sent) { failed++; continue; }
+    sent++;
+    // Dedup solo DOPO l'invio confermato, come il giro giornaliero.
+    try {
+      await dbExecute("INSERT INTO crm_trigger_sends (trigger_key, identifier) VALUES ($1,$2) ON CONFLICT DO NOTHING", [PROMO50_CAMPAIGN, p.identifier]);
+    } catch (e) { console.error("[cron/crm] promo50 dedup insert failed:", p.identifier, String(e)); }
+  }
+  return { ok: true, campaign: PROMO50_CAMPAIGN, live, promoActive: true, candidates: candidates.length, alreadySent, notFirstOrder, planned, sent, failed, skipped, preview };
 }
