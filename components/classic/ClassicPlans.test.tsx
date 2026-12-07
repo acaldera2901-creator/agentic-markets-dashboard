@@ -1,6 +1,6 @@
 // #CLASSIC-PLANS-1014 — la pagina piani a flag acceso: due piani, una CTA
 // primaria, e gli stati per chi è già su Free / Base / Pro / in verifica.
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ClassicPlans, type ClassicPlansProfile } from "./ClassicPlans";
 
@@ -20,7 +20,12 @@ describe("ClassicPlans", () => {
     expect(screen.getByRole("heading", { level: 2 }).textContent).toMatch(/Understand a match first\. Go deeper with Pro\./);
     expect(screen.getByText("$29.99")).toBeTruthy();
     expect(screen.getByText("/ month")).toBeTruthy();
-    expect(screen.getByText(/Or \$329\.99 a year: 11 months paid, one free/)).toBeTruthy();
+    // 29.99×12 − 329.99 = 29.89: il risparmio vero, non «11 mesi pagati»
+    expect(screen.getByText(/Or \$329\.99 a year: \$29\.89 less than 12 monthly payments/)).toBeTruthy();
+    expect(screen.queryByText(/11 months/)).toBeNull();
+    // promo spenta (nessuna env): niente prezzo barrato fantasma
+    expect(document.querySelector("s")).toBeNull();
+    expect(screen.queryByText(/Christmas|half price/i)).toBeNull();
     // nessuna terza colonna: Base non si vende più da qui
     expect(screen.queryByText(/BetRedge Base/)).toBeNull();
     expect(screen.queryByText(/\$14\.99/)).toBeNull();
@@ -69,8 +74,66 @@ describe("ClassicPlans", () => {
     expect(b.disabled).toBe(true);
   });
 
-  it("promo slot renders what the desk passes (the launch banner, when its env is on)", () => {
-    render(<ClassicPlans profile={null} lang="en" onPaymentSubmit={() => {}} onActivateFree={() => {}} onOpenDesk={() => {}} footnote="x" promo={<div data-testid="promo" />} />);
-    expect(screen.getByTestId("promo")).toBeTruthy();
+
+  describe("#PROMO50-PLANS-1207 — promo Xmas −50% sul primo pagamento", () => {
+    const DEADLINE = "2026-12-31T23:59:00Z";
+    function promoOn(deadline: string | null = DEADLINE, now = "2026-12-07T12:00:00Z") {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(now));
+      vi.stubEnv("NEXT_PUBLIC_LAUNCH_PROMO_ENABLED", "true");
+      if (deadline) vi.stubEnv("NEXT_PUBLIC_LAUNCH_PROMO_DEADLINE", deadline);
+    }
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    });
+
+    it("anonymous: badge with the deadline, offer headline, list price struck through, first-payment price, annual, CTA, rule and countdown", () => {
+      promoOn();
+      const h = mount(null);
+      expect(screen.getByText("−50%")).toBeTruthy();
+      expect(screen.getByText("Christmas offer · until 31 December")).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Your first Pro payment is half price.");
+      expect(document.querySelector(".clp-price s")?.textContent).toBe("$29.99");
+      expect(screen.getByText("$15.00")).toBeTruthy();
+      expect(screen.getByText("the first month, then $29.99 / month until you cancel")).toBeTruthy();
+      expect(screen.getByText(/Or \$165\.00 for the first year instead of \$329\.99, then \$329\.99 a year/)).toBeTruthy();
+      const cta = screen.getByRole("button", { name: /Start with Pro · \$15\.00 the first month/ });
+      fireEvent.click(cta);
+      expect(h.onPaymentSubmit).toHaveBeenCalledWith("premium");
+      const rule = document.querySelector(".clp-rule")?.textContent ?? "";
+      expect(rule).toMatch(/first BetRedge payment, monthly or annual, made by 31 December, 23:59 UTC/);
+      expect(rule).toMatch(/renewals are at full price/);
+      expect(rule).toMatch(/Ends in 24d 11h\./);
+    });
+
+    it("free user in Italian: same offer, Italian copy and date", () => {
+      promoOn();
+      mount({ plan: "free" }, "it");
+      expect(screen.getByText("Offerta di Natale · fino al 31 dicembre")).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Il tuo primo pagamento Pro costa la metà.");
+      expect(screen.getByRole("button", { name: /Attiva Pro · \$15\.00 il primo mese/ })).toBeTruthy();
+    });
+
+    it.each(["premium", "base", "pending_payment"])("%s has already paid: no offer, list price only", (plan) => {
+      promoOn();
+      mount({ plan });
+      expect(document.querySelector("s")).toBeNull();
+      expect(screen.queryByText("−50%")).toBeNull();
+      expect(screen.getByText("$29.99")).toBeTruthy();
+    });
+
+    it("past the deadline, or without a deadline, the page falls back to the list price", () => {
+      promoOn(DEADLINE, "2027-01-01T00:00:00Z");
+      const { unmount } = render(<ClassicPlans profile={null} lang="en" onPaymentSubmit={() => {}} onActivateFree={() => {}} onOpenDesk={() => {}} footnote="x" />);
+      expect(document.querySelector("s")).toBeNull();
+      expect(screen.getByRole("button", { name: /Start with Pro · \$29\.99 \/ month/ })).toBeTruthy();
+      unmount();
+      vi.unstubAllEnvs();
+      promoOn(null);
+      mount(null);
+      expect(document.querySelector("s")).toBeNull();
+      expect(screen.queryByText(/Christmas/)).toBeNull();
+    });
   });
 });
