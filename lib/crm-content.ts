@@ -137,9 +137,9 @@ export const CRM_TOUCHPOINTS: CrmTouchpoint[] = [
   // a prezzo pieno dichiarato: niente Base, niente CLV, niente "tutto sbloccato".
   { key: "acq_day14_welcome_offer", flow: "acquisition", day: 10, requiresLaunchPromo: true,
     subject: {
-      it: "BetRedge Pro: il primo pagamento costa la metà", en: "BetRedge Pro: your first payment is half price",
-      es: "BetRedge Pro: tu primer pago cuesta la mitad",
-      fr: "BetRedge Pro : votre premier paiement à moitié prix", ru: "BetRedge Pro: первый платёж за полцены" },
+      it: "Regalo di Natale: 50% di sconto su BetRedge Pro", en: "Christmas gift: 50% discount on BetRedge Pro",
+      es: "Regalo de Navidad: 50% de descuento en BetRedge Pro",
+      fr: "Cadeau de Noël : 50 % de réduction sur BetRedge Pro", ru: "Подарок к Рождеству: скидка 50% на BetRedge Pro" },
     body: {
       it: "BetRedge Pro costa $29.99 al mese o $329.99 l'anno. Fino al {deadline} il primo pagamento, mensile o annuale, costa la metà. Pro apre le partite del giorno di calcio e tennis, l'analisi completa dove disponibile, il Weekly Model Case e le probabilità del modello accanto alle quote di mercato. Lo sconto si applica da solo al checkout. Se paghi con carta, l'abbonamento si rinnova a prezzo pieno finché non lo disdici.",
       en: "BetRedge Pro is $29.99 a month or $329.99 a year. Until {deadline}, your first payment, monthly or annual, is half price. Pro opens the day's football and tennis matches, the full analysis where available, the Weekly Model Case, and the model's probabilities next to the market odds. The discount applies automatically at checkout. If you pay by card, the subscription renews at full price until you cancel.",
