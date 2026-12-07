@@ -4,7 +4,7 @@ import {useState} from 'react';
 export default function CookiePreferences(){
  const [withdrawn,setWithdrawn]=useState(false);
  const withdraw=()=>{
-  try{localStorage.setItem('gdpr_consent','declined');sessionStorage.removeItem('am_sid');sessionStorage.removeItem('br_session_anchor');localStorage.removeItem('am_attrib');}catch{/* storage may be blocked */}
+  try{localStorage.setItem('gdpr_consent','declined');sessionStorage.removeItem('am_sid');sessionStorage.removeItem('br_session_anchor');localStorage.removeItem('am_attrib');localStorage.removeItem('am_ref');}catch{/* storage may be blocked */}
   window.dispatchEvent(new Event('betredge:gdpr-consent'));setWithdrawn(true);
  };
  return <div className="flex flex-wrap gap-3 py-2">

@@ -58,7 +58,9 @@ const IT = {
     age: "Ho almeno 18 anni.",
     terms: "Ho letto e accetto i {link}.",
     termsLink: "Termini del programma affiliati",
-    onerous: "Approvo specificamente le sezioni 4 (verifiche e storni), 6 (trasferimenti crypto) e 8 (sospensione e modifiche) dei Termini.",
+    // #LEGAL-STEVE-1207 — Termini §1: «separate acceptance of the promotion rules, conduct rules
+    // and suspension provisions (Sections 7, 7A and 8)». Titoli dalle sezioni pubblicate.
+    onerous: "Approvo specificamente le sezioni 7 (condotta e dati del beneficiario), 7A (regole di promozione) e 8 (sospensione, uscita e modifiche) dei Termini.",
     required: "Obbligatoria",
     warn: "I pagamenti sono in USDT o USDC sulla rete Polygon. Un invio fatto a un indirizzo o su una rete sbagliati non si recupera: lo spieghiamo di nuovo quando aggiungi il wallet.",
     cta: "Iscrivimi al programma",
@@ -435,7 +437,8 @@ const EN: AffCopy = {
     age: "I am at least 18 years old.",
     terms: "I have read and accept the {link}.",
     termsLink: "Affiliate program Terms",
-    onerous: "I specifically accept sections 4 (verification and reversals), 6 (crypto transfers) and 8 (suspension and changes) of the Terms.",
+    // #LEGAL-STEVE-1207 — Terms §1; section titles as published on /affiliates/terms.
+    onerous: "I specifically accept sections 7 (conduct and beneficiary information), 7A (promotion rules) and 8 (suspension, leaving and changes) of the Terms.",
     required: "Required",
     warn: "Payouts are in USDT or USDC on the Polygon network. A transfer sent to a wrong address or network can't be recovered: we explain it again when you add the wallet.",
     cta: "Join the program",
