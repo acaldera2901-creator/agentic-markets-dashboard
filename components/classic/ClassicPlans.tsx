@@ -13,10 +13,24 @@
 // i gestori di pagamento/attivazione sono quelli del desk (submitCryptoPayment,
 // activateFreePlan), identici a PlansTab. Il periodo mensile/annuale si sceglie
 // nel CheckoutModal, come prima: qui lo si dichiara, non lo si imposta.
-import type { ReactNode } from "react";
+//
+// #PROMO50-PLANS-1207 — a promo viva (flag + deadline, lib/launch-promo-client)
+// e per chi è al primo pagamento, la pagina intera parla dell'offerta: badge
+// con la scadenza, titolo, prezzo pieno barrato accanto a quello del primo
+// pagamento, annuale, CTA, regola e countdown. Il prezzo scontato è
+// launchPromoPrice() sul listino, lo stesso calcolo del server. A promo spenta
+// (env mancanti, deadline passata, già cliente) la pagina è quella di prima.
 import { ClassicIcon } from "@/components/classic/ClassicIcon";
 import { planAmountUsdt, type PublicPlanKey } from "@/lib/commercial-plan";
 import { PRO_ANNUAL_USD, fillPlans, plansCopy } from "@/lib/classic/plans-copy";
+import {
+  LAUNCH_PROMO_DISCOUNT_DISPLAY,
+  launchPromoCountdown,
+  launchPromoDeadline,
+  launchPromoOfferFor,
+  launchPromoPrice,
+  useLaunchPromoNow,
+} from "@/lib/launch-promo-client";
 import "./classic-plans.css";
 
 export type ClassicPlansProfile = { plan: string; planExpiresAt?: string | null } | null;
@@ -29,8 +43,6 @@ export type ClassicPlansProps = {
   onOpenDesk: () => void;
   /** la riga di chiusura del desk (t.plans_footnote): 18+, non consulenza, niente denaro */
   footnote: string;
-  /** il banner di lancio del desk, quando la sua env lo accende (altrimenti null) */
-  promo?: ReactNode;
 };
 
 const LOCALE: Record<string, string> = { en: "en-GB", it: "it-IT", es: "es-ES", fr: "fr-FR", ru: "ru-RU" };
@@ -47,14 +59,30 @@ function Check() {
   );
 }
 
-export function ClassicPlans({ profile, lang, onPaymentSubmit, onActivateFree, onOpenDesk, footnote, promo }: ClassicPlansProps) {
+export function ClassicPlans({ profile, lang, onPaymentSubmit, onActivateFree, onOpenDesk, footnote }: ClassicPlansProps) {
   const c = plansCopy(lang);
   const plan = profile?.plan ?? null;
   const isPro = plan === "premium" || plan === "admin_full";
   const isBase = plan === "base";
   const isPending = plan === "pending_payment";
-  const monthly = usd(planAmountUsdt("premium"));
+  const monthlyUsd = planAmountUsdt("premium");
+  const monthly = usd(monthlyUsd);
   const monthlyLine = `${monthly} ${c.perMonth}`;
+  // risparmio vero dell'annuale su 12 mensilità (29.99×12 − 329.99 = 29.89):
+  // la vecchia frase «11 mesi pagati, uno gratis» era 10 centesimi falsa
+  const annualSaving = usd(Math.round((monthlyUsd * 12 - PRO_ANNUAL_USD) * 100) / 100);
+
+  const now = useLaunchPromoNow();
+  const deadline = launchPromoOfferFor(plan, now) ? launchPromoDeadline(now) : null;
+  const locale = LOCALE[lang] ?? "en-GB";
+  const offer = deadline && {
+    d: deadline.toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" }),
+    h: deadline.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }),
+    t: launchPromoCountdown(deadline, now),
+    mp: usd(launchPromoPrice(monthlyUsd)),
+    yp: usd(launchPromoPrice(PRO_ANNUAL_USD)),
+    off: `−${Math.round(LAUNCH_PROMO_DISCOUNT_DISPLAY * 100)}%`,
+  };
 
   let until: string | null = null;
   if (isPro && profile?.planExpiresAt) {
@@ -69,27 +97,44 @@ export function ClassicPlans({ profile, lang, onPaymentSubmit, onActivateFree, o
   return (
     <div className="clp" id="client-plans">
       <header className="clp-head">
-        <h2 className="clp-headline">{c.headline}</h2>
+        {offer && (
+          <p className="clp-offer">
+            <span className="clp-offer__off">{offer.off}</span>
+            <span>{fillPlans(c.offerBadge, offer)}</span>
+          </p>
+        )}
+        <h2 className="clp-headline">{offer ? c.offerHeadline : c.headline}</h2>
         <p className="clp-lede">{c.lede}</p>
       </header>
-
-      {promo}
 
       <div className="clp-grid">
         <section className="clp-pro" aria-labelledby="clp-pro-name">
           <div className="clp-pro__top">
             <ClassicIcon name="menu-plans" size={44} className="clp-pro__ico" />
             <div>
-              <p className="clp-tag">{c.proTag}</p>
+              <p className={offer ? "clp-tag clp-tag--offer" : "clp-tag"}>{offer ? c.offerTag : c.proTag}</p>
               <h3 id="clp-pro-name" className="clp-name">{c.proName}</h3>
             </div>
           </div>
 
-          <p className="clp-price">
-            <span className="clp-price__n">{monthly}</span>
-            <span className="clp-price__per">{c.perMonth}</span>
-          </p>
-          <p className="clp-annual">{fillPlans(c.annualLine, { y: usd(PRO_ANNUAL_USD) })}</p>
+          {offer ? (
+            <>
+              <p className="clp-price">
+                <s className="clp-price__was">{monthly}</s>
+                <span className="clp-price__n">{offer.mp}</span>
+                <span className="clp-price__per">{fillPlans(c.offerFirst, { m: monthly })}</span>
+              </p>
+              <p className="clp-annual">{fillPlans(c.offerAnnual, { yp: offer.yp, y: usd(PRO_ANNUAL_USD) })}</p>
+            </>
+          ) : (
+            <>
+              <p className="clp-price">
+                <span className="clp-price__n">{monthly}</span>
+                <span className="clp-price__per">{c.perMonth}</span>
+              </p>
+              <p className="clp-annual">{fillPlans(c.annualLine, { y: usd(PRO_ANNUAL_USD), s: annualSaving })}</p>
+            </>
+          )}
 
           <ul className="clp-rows">
             {([["r1", "f1"], ["r2", "f2"], ["r3", "f3"], ["r4", "f4"]] as const).map(([r, f]) => (
@@ -110,11 +155,18 @@ export function ClassicPlans({ profile, lang, onPaymentSubmit, onActivateFree, o
           ) : (
             <div className="clp-buy">
               {isBase && <p className="clp-note">{c.onBase}</p>}
-              <button type="button" className="clp-cta" disabled={isPending} onClick={() => onPaymentSubmit("premium")}>
+              <button type="button" className={offer ? "clp-cta clp-cta--offer" : "clp-cta"} disabled={isPending} onClick={() => onPaymentSubmit("premium")}>
                 {proCta}
-                <span className="clp-cta__price">· {monthlyLine}</span>
+                <span className="clp-cta__price">
+                  <span className="clp-cta__dot">· </span>{offer ? fillPlans(c.offerCtaPrice, offer) : monthlyLine}
+                </span>
               </button>
               {!plan && <p className="clp-next">{c.nextStep}</p>}
+              {offer && (
+                <p className="clp-rule">
+                  {fillPlans(c.offerRule, offer)} <strong>{fillPlans(c.offerEnds, offer)}</strong>
+                </p>
+              )}
               <p className="clp-billing">{c.billing}</p>
             </div>
           )}
