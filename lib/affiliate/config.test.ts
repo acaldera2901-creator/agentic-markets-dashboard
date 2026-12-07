@@ -174,7 +174,7 @@ describe("affiliateTermsVersion (PR-5)", () => {
   });
   it("la pagina dei termini mostra la stessa versione che si registra", () => {
     const page = readFileSync(path.join(__dirname, "../../app/affiliates/terms/page.tsx"), "utf8");
-    expect(page).toContain("Version {AFFILIATE_TERMS_PUBLISHED_VERSION}");
+    expect(page).toContain("Version:</strong> {AFFILIATE_TERMS_PUBLISHED_VERSION}");
     expect(page).not.toMatch(/Version aff-\d/);
   });
   it("valore malformato → null, non un testo arbitrario nel registro dei consensi", () => {

@@ -1,54 +1,136 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import ClassicChrome from '@/components/classic/ClassicChrome';
 import { SiteFooter } from '@/components/SiteFooter';
-import { PRIVACY_CONTROLLER, LEGAL_ENTITY } from '@/lib/legal-entity';
+import { LEGAL_ENTITY } from "@/lib/legal-entity";
 import { AFFILIATE_TERMS_PUBLISHED_VERSION } from '@/lib/affiliate/config';
 
 export const metadata: Metadata = { title: 'Affiliate Program Terms | BetRedge', alternates: { canonical: '/affiliates/terms' } };
-const sections = [
-  ['1. Participation', 'Participation is free and limited to adults with a valid BetRedge account. Enrollment requires acceptance of these terms, confirmation of age and separate acceptance of sections 4, 6 and 8. You act independently and cannot enter into contracts or collect money on behalf of BetRedge. The program concerns BetRedge subscriptions only, not wagers or transactions with bookmakers.'],
-  ['2. Referral attribution', 'Use the personal code and link shown in your account. Existing codes remain valid. Attribution relies on the referral recorded at registration; browser consent, deleted storage or use of another device may prevent attribution. The first eligible purchase must occur within 60 days of registration. Attribution is then fixed for subsequent eligible renewals. Self-referrals, false accounts, internal promotional codes and fraudulent purchases do not qualify. Contact support to report an attribution error.'],
-  ['3. Commission', 'The affiliate receives 20% of the first eligible paid subscription purchase and 7% of subsequent eligible renewals, including monthly renewals, without a renewal-count limit while the affiliate account remains active. The renewal rate rises with volume tiers shown in your account: 10% once five referred users have made a paid purchase, 15% from fifteen. A tier counts referred users with at least one non-refunded purchase, applies to every renewal from the moment it is reached and never lowers the base rate; the rate applied is recorded on each commission. The percentage applies to the gross amount: the price actually paid by the referred customer for the eligible purchase, in USD, after any discount or promotional code and including any taxes charged, as recorded by the payment provider. Payment-processing and network fees are not deducted. If a purchase is refunded, charged back or otherwise reversed, in whole or in part, within 120 days of the original payment, the corresponding commission is reduced or reversed in the same proportion, as set out in section 4. Free access, manual complimentary activations, fully discounted purchases, purchases not paid in USD and purchases whose amount cannot be verified do not qualify. No earnings are guaranteed. Pending figures are provisional until reconciliation against payment records; they are not an available wallet balance.'],
-  ['4. Verification and reversals', 'Commissions remain pending for at least 60 days from payment and until payment amounts, refunds and attribution have been verified. Refunds or disputes received within 120 days of the original payment reduce or reverse the corresponding commission proportionally. If already paid, the adjustment is offset against future commissions. A negative balance does not authorize a debit from your wallet. We notify you of material adjustments, and you may dispute them through support.'],
-  ['5. Receiving payment', 'Register a public wallet address in Invite → Wallet, selecting USDT or USDC on Polygon. Never provide a private key or recovery phrase. Confirm that the address accepts the selected token on that network. Changing the address triggers a 72-hour safety hold. Payments require beneficiary and address checks, an active account and a verified payable balance of at least USD 50. Smaller balances carry forward. Payments are processed manually in monthly batches once the payout service is enabled; the account displays their status and transaction reference. During setup, transfers are disabled and saving a wallet does not mean a payment has been sent.'],
-  ['6. Crypto transfer conditions', 'Amounts are accounted for in USD and transferred at a nominal one token per USD in the selected stablecoin. BetRedge pays the network fee; exchange, conversion and withdrawal charges imposed by your own provider remain yours. The future market value of a stablecoin is not guaranteed. Blockchain transfers and addresses are public and transfers generally cannot be reversed. You are responsible for the accuracy of the address and selected network. These terms do not exclude liability that cannot lawfully be excluded.'],
-  ['7. Conduct and beneficiary information', 'Provide accurate legal name, country and payment information and comply with applicable tax obligations. Additional information may be requested where needed to verify eligibility or a payment. Disclose the commercial relationship clearly before a reader clicks a promotional link. Do not promise winnings or earnings, target minors, spam, impersonate BetRedge, manipulate referral attribution or promote gambling operators through this program. Follow the rules applicable to your audience. We screen beneficiaries and wallet addresses against applicable sanctions lists and may refuse or delay a payment where required by law.'],
-  ['7A. Promotion rules', '(a) Promote BetRedge only with your personal link (betredge.com/r/CODE or a betredge.com link containing ?ref=CODE). Do not share links to bookmakers or casinos, including BetRedge partner links (/go/…), and do not show or mention betting-operator brands, bonuses or odds offers in content that carries your link. (b) Comply with the advertising and consumer-protection rules that apply to you and to your audience, and do not buy promotion targeted at audiences where promoting this content is not allowed. (c) Label every promotional post clearly and before any link as advertising — "#ad", "#adv" or the platform\'s paid-partnership tool — and say that you earn a commission. (d) Address adults only: use the platform\'s 18+ or age-restriction settings where available and do not use content that appeals mainly to people under 18. (e) Do not claim or imply earnings, profits, win rates or guaranteed results; you may quote only figures published on betredge.com, with their date and a link. (f) We may ask you to edit or remove non-compliant content. Commissions generated by promotion that breaches this section do not qualify, and repeated or serious breaches allow suspension under section 8.'],
-  ['8. Suspension, leaving and changes', 'You may leave by contacting info@betredge.com. We may suspend enrollment or payments while investigating fraud, inaccurate beneficiary details or a legal restriction, and explain the reason where permitted. Legitimately earned amounts are not forfeited simply because you leave; their payment remains subject to verification. Future rates or program conditions may change with at least 30 days’ notice, without retroactively reducing earned commissions. These terms are governed by Swiss law. The exclusive place of jurisdiction is Zug, Switzerland, without limiting any mandatory rights or rules of jurisdiction that apply to you.'],
-  ['9. Data and support', 'We store consent versions and timestamps, the referral code, attribution and commission records, beneficiary details, wallet history and payment transaction references. These records support administration, fraud prevention and payment verification. Affiliates see only masked referral information and must not try to identify referred users from it. Public blockchain records cannot be erased by BetRedge. See the Privacy Policy for the controller, processing, retention and your rights. For questions, corrections, complaints or closing your affiliate account contact info@betredge.com.'],
-];
-const itV3 = [
-  ['Versione aff-2026-10-22-v3.', 'La sezione 3 modificata si applica a tutti gli affiliati, compresi quelli iscritti con versioni precedenti, e a tutte le commissioni registrate dall\'avvio del programma. Per chi si è iscritto con una versione precedente, la sezione 7A si applica 30 giorni dopo la notifica di questa versione, o prima se la accetta. La modifica della sezione 3 è a favore degli affiliati.'],
-  ['3. Commissione.', 'L\'affiliato riceve il 20% del primo acquisto idoneo di un abbonamento a pagamento e il 7% dei rinnovi idonei successivi, compresi i rinnovi mensili, senza limite al numero di rinnovi finché l\'account affiliato resta attivo. L\'aliquota sui rinnovi sale con gli scaglioni di volume indicati nel tuo account: 10% quando cinque utenti referiti hanno effettuato un acquisto a pagamento, 15% da quindici. Lo scaglione conta gli utenti referiti con almeno un acquisto non rimborsato, si applica a ogni rinnovo dal momento in cui è raggiunto e non abbassa mai l\'aliquota base; l\'aliquota applicata è registrata su ogni commissione. La percentuale si applica all\'importo lordo: il prezzo effettivamente pagato dal cliente referito per l\'acquisto idoneo, in USD, al netto di eventuali sconti o codici promozionali e comprensivo delle imposte addebitate, come registrato dal fornitore di pagamento. Le commissioni del processore di pagamento e di rete non vengono dedotte. Se un acquisto viene rimborsato, contestato (chargeback) o comunque annullato, in tutto o in parte, entro 120 giorni dal pagamento originario, la commissione corrispondente è ridotta o stornata nella stessa proporzione, come previsto dalla sezione 4. Non sono idonei gli accessi gratuiti, le attivazioni omaggio manuali, gli acquisti interamente scontati, gli acquisti non pagati in USD e gli acquisti il cui importo non può essere verificato. Nessun guadagno è garantito. Gli importi in attesa sono provvisori fino alla riconciliazione con le registrazioni dei pagamenti; non sono un saldo disponibile.'],
-  ['4.', 'Le commissioni restano in attesa fino alla verifica degli importi pagati, dei rimborsi e dell\'attribuzione.'],
-  ['7.', 'Verifichiamo beneficiari e indirizzi wallet rispetto alle liste di sanzioni applicabili e possiamo rifiutare o differire un pagamento quando la legge lo richiede.'],
-  ['7A. Regole di promozione.', '(a) Promuovi BetRedge solo con il tuo link personale (betredge.com/r/CODICE o un link betredge.com con ?ref=CODICE). Non condividere link a bookmaker o casinò, compresi i link partner di BetRedge (/go/…), e non mostrare né citare marchi di operatori di scommesse, bonus o offerte di quote nei contenuti che contengono il tuo link. (b) Rispetta le regole sulla pubblicità e sulla tutela dei consumatori che valgono per te e per il tuo pubblico, e non acquistare promozione indirizzata a un pubblico presso cui promuovere questi contenuti non è consentito. (c) Indica ogni contenuto promozionale in modo chiaro, prima di qualsiasi link, come pubblicità — «#adv», «#pubblicità» o lo strumento di partnership a pagamento della piattaforma — e dichiara che ricevi una commissione. (d) Rivolgiti solo a maggiorenni: usa le impostazioni 18+ o di limite d\'età della piattaforma dove disponibili e non usare contenuti che attraggano principalmente minori di 18 anni. (e) Non dichiarare né lasciare intendere guadagni, profitti, percentuali di successo o risultati garantiti; puoi citare solo dati pubblicati su betredge.com, con data e link. (f) Possiamo chiederti di modificare o rimuovere contenuti non conformi. Le commissioni generate da promozione in violazione di questa sezione non sono idonee; violazioni gravi o ripetute consentono la sospensione ai sensi della sezione 8.'],
-  ['8.', 'I presenti termini sono regolati dal diritto svizzero. Foro esclusivo: Zugo (Svizzera), fatti salvi i diritti e le regole di competenza inderogabili a te applicabili.'],
-  ['Controparte.', '«BetRedge» è un marchio gestito da Maven Agency AG. L\'indirizzo di Londra indicato altrove nel sito è solo un indirizzo di corrispondenza e non identifica una diversa controparte contrattuale.'],
-];
+
+// #LEGAL-STEVE-1207 — testo da "BetRedge Affiliate Program Terms Updated" (Drive, Steve, dicembre 2026),
+// versione aff-2026-12-improved (lib/affiliate/config.ts: testo e versione cambiano nello stesso commit).
+// Decisione di Andrea del 07/12: la pagina è esattamente il doc (controparte "BetRedge", nota finale compresa).
+// Tolti con il doc: il paragrafo di transizione della v3 e la traduzione di cortesia IT (il doc non li ha).
+const S = 'text-[var(--am-text)]';
+const P = 'text-sm leading-relaxed';
+const UL = 'text-sm leading-relaxed space-y-1 list-disc list-inside';
+const mail = <a href={`mailto:${LEGAL_ENTITY.contactEmail}`} className="underline">{LEGAL_ENTITY.contactEmail}</a>;
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="space-y-3"><h2 className="text-sm font-semibold text-[var(--am-text)]">{title}</h2>{children}</section>;
+}
+
 export default function AffiliateTermsPage() {
   return <div className="min-h-screen font-mono mc-scene-clay" style={{ background: 'var(--am-bg)', color: 'var(--am-muted)' }}>
     <ClassicChrome />
     <main className="legal-sheet max-w-2xl mx-auto my-10 px-7 py-11 space-y-8">
       <Link href="/invite" className="underline">← Invite / Invita</Link>
       <h1 className="text-xl font-bold text-[var(--am-text)]">Affiliate Program Terms</h1>
-      {/* #AFFILIATE-TERMS-V3-1022 — testi dal parere di legale-compliance (22/10), da rivedere da legale-compliance prima del merge. */}
-      <p className="text-xs">Version {AFFILIATE_TERMS_PUBLISHED_VERSION} · 22 October 2026 (section 3: commission calculated on the gross amount paid by the customer instead of the net amount — a change in favour of affiliates; adds section 7A; supersedes aff-2026-10-21-v2). Section 3 as amended applies to all affiliates, including those who enrolled under earlier versions, and to all commissions recorded since the start of the program. For affiliates who enrolled under an earlier version, section 7A applies 30 days after we notify them of this version, or earlier if they accept it.</p>
-      {/* #INVITE-AFFILIATE-UX-1022 (M4): il testo legale resta solo in inglese (non si traduce qui: legale-compliance).
-          Dichiarato in chiaro, in inglese e in italiano, quale versione vincola. */}
+      <p className="text-xs"><strong className={S}>Version:</strong> {AFFILIATE_TERMS_PUBLISHED_VERSION}<br /><strong className={S}>Effective date:</strong> December 2026</p>
       <p className="text-xs border-l-2 pl-3" style={{ borderColor: 'var(--am-amber)' }}>
-        <strong className="text-[var(--am-text)]">Binding version: English.</strong> These Terms are published in English; the English text is the one that applies, whatever language the rest of the site is shown in, except where mandatory law requires otherwise. An Italian courtesy translation of the changes in this version follows the Terms.
-        <span lang="it" className="block mt-1">Versione vincolante: inglese. I Termini sono pubblicati in inglese; fa fede il testo inglese, qualunque sia la lingua del resto del sito, salvo diversa disposizione di legge inderogabile. In fondo trovi una traduzione di cortesia delle modifiche di questa versione.</span>
+        <strong className={S}>Binding language: English.</strong> These Terms are published in English; the English text prevails, whatever language the rest of the site is shown in, except where mandatory law requires otherwise.
       </p>
-      <p className="text-sm">The contracting party and payer for this program is {PRIVACY_CONTROLLER.name}, {PRIVACY_CONTROLLER.address}, {PRIVACY_CONTROLLER.uid}. Contact: {LEGAL_ENTITY.contactEmail}. &quot;BetRedge&quot; is a brand operated by {PRIVACY_CONTROLLER.name}. The London address shown elsewhere on the site is a correspondence address only and does not identify a different contracting party.</p>
-      <p className="text-sm">These terms supplement the <Link href="/terms" className="underline">Terms of Service</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>. For the affiliate program, these specific conditions take precedence.</p>
-      {sections.map(([title, body]) => <section key={title} className="space-y-3"><h2 className="text-sm font-semibold text-[var(--am-text)]">{title}</h2><p className="text-sm leading-relaxed">{body}</p></section>)}
-      {/* Traduzione di cortesia delle sole parti cambiate in v3 (il testo vincolante resta l'inglese, nota sopra). */}
-      <section lang="it" className="space-y-3 border-t pt-6" style={{ borderColor: 'var(--am-border, currentColor)' }}>
-        <h2 className="text-sm font-semibold text-[var(--am-text)]">Traduzione di cortesia (IT) delle modifiche della versione v3</h2>
-        {itV3.map(([title, body]) => <p key={title} className="text-sm leading-relaxed"><strong className="text-[var(--am-text)]">{title}</strong> {body}</p>)}
-      </section>
+      <p className={P}>
+        <strong className={S}>Contracting party and payer:</strong> {LEGAL_ENTITY.brand}, {LEGAL_ENTITY.correspondence}. Contact: {mail}.
+      </p>
+      <p className={P}>These Terms supplement the <Link href="/terms" className="underline">Terms of Service</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>. For the affiliate programme, these specific conditions take precedence in case of conflict.</p>
+
+      <Section title="1. Participation">
+        <p className={P}>Participation is free and limited to adults (18+) who hold a valid BetRedge account.</p>
+        <p className={P}>Enrolment requires acceptance of these Terms, confirmation of age, and separate acceptance of the promotion rules, conduct rules and suspension provisions (Sections 7, 7A and 8).</p>
+        <p className={P}>You act as an <strong className={S}>independent</strong> promoter. You cannot enter into contracts, collect money, or make binding statements on behalf of BetRedge.</p>
+        <p className={P}>The programme concerns <strong className={S}>BetRedge subscription sales only</strong>. It does <strong className={S}>not</strong> cover wagers, deposits or transactions with bookmakers or casinos.</p>
+      </Section>
+
+      <Section title="2. Referral attribution">
+        <p className={P}>Use only the personal referral code and link shown in your account (betredge.com/r/CODE or a betredge.com URL containing the ref parameter). Existing codes remain valid.</p>
+        <p className={P}>Attribution is based on the referral recorded at the moment of the referred user&rsquo;s registration. Browser consent settings, deleted storage, private browsing, or use of a different device may prevent attribution.</p>
+        <p className={P}>The first eligible paid purchase must occur within <strong className={S}>60 days</strong> of registration. Once attributed, subsequent eligible renewals remain attributed to you while your affiliate account remains active.</p>
+        <p className={P}>Self-referrals, false or duplicate accounts, internal promotional codes, and fraudulent or abusive purchases do not qualify. Contact support promptly to report a suspected attribution error.</p>
+      </Section>
+
+      <Section title="3. Commission">
+        <p className={P}>You receive:</p>
+        <ul className={UL}>
+          <li><strong className={S}>20 %</strong> of the first eligible paid subscription purchase, and</li>
+          <li><strong className={S}>7 %</strong> of subsequent eligible renewals (including monthly renewals), with no renewal-count limit while your affiliate account remains active.</li>
+        </ul>
+        <p className={P}><strong className={S}>Volume tiers</strong> (shown in your account):</p>
+        <ul className={UL}>
+          <li>10 % renewal rate once five referred users have each made at least one non-refunded paid purchase;</li>
+          <li>15 % renewal rate from fifteen such users.</li>
+        </ul>
+        <p className={P}>A tier counts referred users with at least one non-refunded purchase, applies to every renewal from the moment it is reached, and never lowers the base rate. The rate applied is recorded on each commission line.</p>
+        <p className={P}><strong className={S}>Calculation base:</strong> The percentage is applied to the <strong className={S}>gross amount</strong> actually paid by the referred customer for the eligible purchase, in USD, after any discount or promotional code and including any taxes charged, as recorded by the payment provider. Payment-processing and network fees are <strong className={S}>not</strong> deducted.</p>
+        <p className={P}><strong className={S}>Non-qualifying purchases:</strong> Free access, manual complimentary activations, fully discounted purchases, purchases not paid in USD, and purchases whose amount cannot be verified do not qualify.</p>
+        <p className={P}><strong className={S}>No earnings are guaranteed.</strong> Pending figures are provisional until reconciliation against payment records; they do not constitute an available wallet balance.</p>
+      </Section>
+
+      <Section title="4. Verification, holding period and reversals">
+        <p className={P}>Commissions remain pending for at least <strong className={S}>60 days</strong> from the original payment and until payment amounts, refunds and attribution have been verified.</p>
+        <p className={P}>If a purchase is refunded, charged back or otherwise reversed (in whole or in part) within <strong className={S}>120 days</strong> of the original payment, the corresponding commission is reduced or reversed in the same proportion. If the commission has already been paid, the adjustment is offset against future commissions. A negative balance does <strong className={S}>not</strong> authorise a debit from any external wallet or bank account of yours.</p>
+        <p className={P}>We will notify you of material adjustments. You may dispute them through support.</p>
+      </Section>
+
+      <Section title="5. Receiving payment">
+        <p className={P}>Register a public wallet address in Invite → Wallet, selecting USDT or USDC on the Polygon network (or such other network as we may support and display).</p>
+        <p className={P}><strong className={S}>Never</strong> provide a private key or recovery phrase. Confirm that the address accepts the selected token on the chosen network. Changing a registered address triggers a 72-hour safety hold.</p>
+        <p className={P}>Payments require:</p>
+        <ul className={UL}>
+          <li>successful beneficiary and address checks;</li>
+          <li>an active affiliate account;</li>
+          <li>a verified payable balance of at least <strong className={S}>USD 50</strong>. Smaller balances carry forward.</li>
+        </ul>
+        <p className={P}>Payments are processed manually in monthly batches once the payout service is enabled. Your account displays status and, where available, the transaction reference. During initial setup, transfers may be disabled; saving a wallet does not mean a payment has been sent.</p>
+      </Section>
+
+      <Section title="6. Crypto transfer conditions">
+        <p className={P}>Amounts are accounted for in USD and transferred at a nominal rate of one token per USD in the selected stablecoin. BetRedge pays the network fee on the outgoing transfer. Any exchange, conversion or withdrawal charges imposed by your own provider remain your responsibility.</p>
+        <p className={P}>The future market value of a stablecoin is not guaranteed. Blockchain transfers and addresses are public; transfers generally cannot be reversed. You are solely responsible for the accuracy of the address and selected network.</p>
+        <p className={P}>These Terms do not exclude liability that cannot lawfully be excluded under applicable mandatory law.</p>
+      </Section>
+
+      <Section title="7. Conduct and beneficiary information">
+        <p className={P}>You must:</p>
+        <ul className={UL}>
+          <li>provide accurate legal name, country of residence and payment information;</li>
+          <li>comply with all applicable tax and reporting obligations in your jurisdiction (you are an independent contractor; BetRedge does not withhold tax on your behalf unless required by law);</li>
+          <li>disclose the commercial relationship clearly <strong className={S}>before</strong> a reader clicks a promotional link;</li>
+          <li>not promise winnings, earnings or guaranteed results;</li>
+          <li>not target minors;</li>
+          <li>not spam, impersonate BetRedge, manipulate referral attribution, or promote third-party gambling operators through this programme;</li>
+          <li>follow the advertising and consumer-protection rules applicable to you and to your audience.</li>
+        </ul>
+        <p className={P}>We screen beneficiaries and wallet addresses against applicable sanctions lists and may refuse or delay a payment where required by law. Additional information may be requested to verify eligibility or a payment.</p>
+      </Section>
+
+      <Section title="7A. Promotion rules">
+        <p className={P}>(a) Promote BetRedge <strong className={S}>only</strong> with your personal referral link (betredge.com/r/CODE or a betredge.com link containing ?ref=CODE). Do <strong className={S}>not</strong> share links to bookmakers or casinos, including BetRedge partner links (/go/…), and do not show or mention betting-operator brands, bonuses or odds offers in content that carries your affiliate link.</p>
+        <p className={P}>(b) Comply with the advertising and consumer-protection rules that apply to you and to your audience. Do not buy or target promotion at audiences or jurisdictions where promoting this content is not allowed.</p>
+        <p className={P}>(c) Label every promotional post clearly and <strong className={S}>before</strong> any link as advertising (e.g. &ldquo;#ad&rdquo;, &ldquo;#adv&rdquo;, &ldquo;#pubblicità&rdquo; or the platform&rsquo;s paid-partnership tool) and state that you earn a commission.</p>
+        <p className={P}>(d) Address adults only. Use the platform&rsquo;s 18+ or age-restriction settings where available. Do not use content that appeals mainly to people under 18.</p>
+        <p className={P}>(e) Do not claim or imply earnings, profits, win rates or guaranteed results. You may quote only figures that are published on betredge.com, together with their date and a link to the source.</p>
+        <p className={P}>(f) We may ask you to edit or remove non-compliant content. Commissions generated by promotion that breaches this Section 7A do not qualify. Repeated or serious breaches allow suspension under Section 8.</p>
+      </Section>
+
+      <Section title="8. Suspension, leaving and changes">
+        <p className={P}>You may leave the programme at any time by contacting {mail}.</p>
+        <p className={P}>We may suspend enrolment or payments while investigating suspected fraud, inaccurate beneficiary details, sanctions issues or a legal restriction, and will explain the reason where permitted by law. Legitimately earned and verified amounts are not forfeited solely because you leave; their payment remains subject to the verification and holding rules in these Terms.</p>
+        <p className={P}>Future commission rates or programme conditions may change with at least <strong className={S}>30 days&rsquo; notice</strong>. Changes will not retroactively reduce commissions already earned and recorded.</p>
+        <p className={P}>These Terms are governed by the substantive laws of <strong className={S}>Switzerland</strong>. The exclusive place of jurisdiction is the courts of <strong className={S}>Zug, Switzerland</strong>, without limiting any mandatory rights or rules of jurisdiction that apply to you under the law of your country of residence.</p>
+      </Section>
+
+      <Section title="9. Data and support">
+        <p className={P}>We store consent versions and timestamps, the referral code, attribution and commission records, beneficiary details, wallet history and payment transaction references. These records support administration, fraud prevention, sanctions screening and payment verification.</p>
+        <p className={P}>Affiliates see only <strong className={S}>masked</strong> referral information and must not attempt to identify referred users from it. Public blockchain records cannot be erased by BetRedge.</p>
+        <p className={P}>See the <Link href="/privacy" className="underline">Privacy Policy</Link> for the controller, processing purposes, retention periods and your data-protection rights.</p>
+        <p className={P}>For questions, corrections, complaints or closing your affiliate account: <strong className={S}>{mail}</strong>.</p>
+      </Section>
+
+      <p className="text-xs italic leading-relaxed border-t pt-6" style={{ borderColor: 'var(--am-border, currentColor)' }}>
+        These improved Terms are intended to clarify and strengthen the original Affiliate Program Terms while preserving the commercial structure (gross-based commission, volume tiers, crypto payouts on Polygon, 60/120-day verification windows, and the strong promotion rules in Section 7A).
+      </p>
     </main>
     {/* #INVITE-AFFILIATE-UX-1022 (L3): il footer standard del sito (18+, gioco responsabile, Termini, Privacy),
         in inglese come il documento. */}
