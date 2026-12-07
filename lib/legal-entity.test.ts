@@ -88,7 +88,7 @@ describe("nessuna superficie pubblica nomina la societa' operativa", () => {
   // invece di togliere il file dalla guardia. Se qualcuno rinomina l'intestazione
   // il ritaglio non trova piu' niente e il test fallisce: la protezione non puo'
   // sparire in silenzio.
-  const INIZIO_TITOLARE = ">1. Controller</h2>";
+  const INIZIO_TITOLARE = ">1. Controller and contact</h2>";
   function senzaSezioneTitolare(src: string): string {
     const inizio = src.indexOf(INIZIO_TITOLARE);
     expect(inizio, "app/privacy/page.tsx: sezione '1. Controller' non trovata").toBeGreaterThan(-1);
@@ -131,7 +131,7 @@ describe("nessuna superficie pubblica nomina la societa' operativa", () => {
 describe("/privacy §1 nomina il titolare del trattamento", () => {
   const src = leggi("app/privacy/page.tsx");
   const sezione = (() => {
-    const inizio = src.indexOf(">1. Controller</h2>");
+    const inizio = src.indexOf(">1. Controller and contact</h2>");
     return src.slice(inizio, src.indexOf("</section>", inizio));
   })();
 
