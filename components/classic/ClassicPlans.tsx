@@ -31,6 +31,7 @@ import {
   launchPromoPrice,
   useLaunchPromoNow,
 } from "@/lib/launch-promo-client";
+import { WEEKLY_FREE_UNTIL, weeklyFreeActive } from "@/lib/weekly-free";
 import "./classic-plans.css";
 
 export type ClassicPlansProfile = { plan: string; planExpiresAt?: string | null } | null;
@@ -83,6 +84,14 @@ export function ClassicPlans({ profile, lang, onPaymentSubmit, onActivateFree, o
     yp: usd(launchPromoPrice(PRO_ANNUAL_USD)),
     off: `−${Math.round(LAUNCH_PROMO_DISCOUNT_DISPLAY * 100)}%`,
   };
+
+  // #WEEKLY-FREE-1208 — finché la Weekly è gratis con un account, la riga Free
+  // della Weekly lo dice al posto di «acquisto singolo». Limite accettato: si
+  // aggiorna col `now` qui sopra, che ticca ogni 60 s solo a promo Pro accesa
+  // (oggi lo è, stessa scadenza); a promo spenta cambia al prossimo render.
+  const weeklyFreeLine = weeklyFreeActive(now)
+    ? fillPlans(c.f4Free, { d: new Date(WEEKLY_FREE_UNTIL).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" }) })
+    : null;
 
   let until: string | null = null;
   if (isPro && profile?.planExpiresAt) {
@@ -141,7 +150,7 @@ export function ClassicPlans({ profile, lang, onPaymentSubmit, onActivateFree, o
               <li key={r}>
                 <Check />
                 <strong>{c[r]}</strong>
-                <span>{c[f]}</span>
+                <span>{f === "f4" && weeklyFreeLine ? weeklyFreeLine : c[f]}</span>
               </li>
             ))}
           </ul>

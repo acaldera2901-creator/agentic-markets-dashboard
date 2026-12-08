@@ -1,4 +1,4 @@
-import { it, expect, vi, beforeEach } from "vitest";
+import { it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const getSessionPlan = vi.fn();
 const dbExecute = vi.fn();
@@ -46,7 +46,14 @@ function req(body: unknown) {
   });
 }
 
+// #WEEKLY-FREE-1208 — the paid flow is tested after the free window (fake
+// Date only); the window has its own test, where no checkout may start.
+const AFTER_FREE = new Date("2027-01-15T12:00:00Z");
+const IN_FREE = new Date("2026-12-10T12:00:00Z");
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(AFTER_FREE);
   vi.clearAllMocks();
   process.env.PAYGATE_PAYOUT_WALLET = "0x72e348d948e984c7d57d8ccb93fdd52710e47fa2";
   process.env.CRYPTO_COINS_ENABLED = "polygon-usdc,polygon-usdt";
@@ -348,4 +355,14 @@ it("due checkout concorrenti sullo stesso indirizzo: ne passa uno solo", async (
   const winner = (await (a.status === 200 ? a : b).json()).order;
   expect(registry.get("0xdeposit")?.order_id).toBe(winner);
   err.mockRestore();
+});
+
+it("weekly, free window: 409, no PayGate quote, no deposit, no order", async () => {
+  vi.setSystemTime(IN_FREE);
+  const { POST } = await import("./route");
+  const res = await POST(req({ requested_plan: "weekly", coin: "polygon-usdc" }));
+  expect(res.status).toBe(409);
+  expect(convertUsdToCoin).not.toHaveBeenCalled();
+  expect(createCryptoDeposit).not.toHaveBeenCalled();
+  expect(dbExecute).not.toHaveBeenCalled();
 });

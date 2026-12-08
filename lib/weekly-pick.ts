@@ -9,9 +9,6 @@
 // WEEKLY_PICK_ENABLED non è "true" (attivazione al gate, dopo allineamento Michele
 // + APPROVE ch_deploy_gate).
 
-import { launchPromoActive, LAUNCH_PROMO_DISCOUNT } from "./paygate";
-import { shopifyCanCarryLaunchDiscount } from "./shopify";
-
 export const WEEKLY_PICK_PRICE_USD = 12.99;
 // Gambe massime nella multipla della casa (min 2 per essere una multipla).
 //
@@ -57,27 +54,14 @@ export const WEEKLY_PICK_TRACK_RECORD_FROM = "2026-09-07";
 export const WEEKLY_PICK_MIN_LEG_PROB = 0.55;
 
 // Importo effettivo al checkout della weekly pick (USD, one-off flat: nessun
-// piano/periodo). Riusa lo STESSO meccanismo di sconto dei piani — la stessa
-// funzione gate launchPromoActive (flag LAUNCH_PROMO_ENABLED + deadline reale) e
-// la stessa costante LAUNCH_PROMO_DISCOUNT — così NON esiste un secondo punto di
-// verità sullo sconto. A lancio attivo: -50%. Il prezzo lo decide SEMPRE il
-// server (mai dal client). PURA/testabile.
-// NB: a differenza dei piani, la weekly pick NON gatta sull'"primo ordine
-// pagato" (firstPaidOrder): lo sconto vale finché il lancio è attivo, per tutti,
-// come da spec. Per limitarlo al primo acquisto basterebbe intersecare con
-// promoEligibility() (lib/creator-promo) — one-liner nel checkout.
-// #WEEKLY-FULLPRICE-1208 — lo sconto esiste solo se il rail carta lo sa
-// incassare, cioè se su Shopify c'è la variante weekly a metà prezzo. Senza,
-// la Weekly Pick si comporta come a promo spenta su TUTTI i rail (API, carta,
-// PayGate, crypto): prima l'API annunciava 6,50, la carta rispondeva 503 e il
-// cliente finiva su PayGate.
-export function weeklyPickAmount(now?: Date): { amount: number; fullAmount: number; discounted: boolean } {
-  const full = WEEKLY_PICK_PRICE_USD;
-  if (!launchPromoActive(now) || !shopifyCanCarryLaunchDiscount("weekly")) {
-    return { amount: full, fullAmount: full, discounted: false };
-  }
-  const amount = Math.round(full * (1 - LAUNCH_PROMO_DISCOUNT) * 100) / 100;
-  return { amount, fullAmount: full, discounted: true };
+// piano/periodo). Il prezzo lo decide SEMPRE il server (mai dal client). PURA.
+// #WEEKLY-FREE-1208 — niente più sconto di lancio sulla Weekly (Andrea,
+// 08/12/2026). Prima era −50% con la promo dei piani (e da #656 solo se Shopify
+// aveva la variante a metà prezzo); ora fino al 31/12 la Weekly è gratis con un
+// account (lib/weekly-free, i checkout non vendono) e da lì costa $12,99 pieni.
+// La forma del ritorno resta quella di prima, così API e rail non cambiano.
+export function weeklyPickAmount(): { amount: number; fullAmount: number; discounted: boolean } {
+  return { amount: WEEKLY_PICK_PRICE_USD, fullAmount: WEEKLY_PICK_PRICE_USD, discounted: false };
 }
 
 // Feature spenta di default: col flag OFF il prodotto è inerte (nessun checkout,

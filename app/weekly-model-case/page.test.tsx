@@ -103,4 +103,24 @@ describe("Weekly Model Case states", () => {
     expect(screen.queryByRole("button", { name: "Pay by card" })).toBeNull();
   });
 
+  // #WEEKLY-FREE-1208
+  it("free window, anonymous: account CTA instead of price and pay buttons", async () => {
+    mockData({ ...base, price_usd: 12.99, free_until: "2026-12-31T23:59:00Z" }); render(<Page />);
+    expect(await screen.findByText("Free with an account until 31 December")).toBeTruthy();
+    expect(screen.getByText("Free until 31 December")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Create a free account" }).getAttribute("href")).toBe("/app?auth=register");
+    expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/app?auth=login");
+    expect(screen.queryByRole("button", { name: "Pay by card" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pay with crypto" })).toBeNull();
+    expect(screen.queryByText("$12.99")).toBeNull();
+  });
+  it("free window, account: unlocked case with the free badge and no checkout", async () => {
+    mockData({ ...base, unlocked: true, free_until: "2026-12-31T23:59:00Z", combined_prob: 0.5, outcome: "live",
+      selections: [{ label: "A vs B", sport: "football", market: "Home", prob: 0.8, status: "upcoming", id: "a" }] });
+    render(<Page />);
+    expect(await screen.findByText("Home")).toBeTruthy();
+    expect(screen.getByText("Free until 31 December")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pay by card" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Create a free account" })).toBeNull();
+  });
 });
