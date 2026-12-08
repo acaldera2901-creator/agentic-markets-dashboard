@@ -10,6 +10,7 @@
 // + APPROVE ch_deploy_gate).
 
 import { launchPromoActive, LAUNCH_PROMO_DISCOUNT } from "./paygate";
+import { shopifyCanCarryLaunchDiscount } from "./shopify";
 
 export const WEEKLY_PICK_PRICE_USD = 12.99;
 // Gambe massime nella multipla della casa (min 2 per essere una multipla).
@@ -65,9 +66,16 @@ export const WEEKLY_PICK_MIN_LEG_PROB = 0.55;
 // pagato" (firstPaidOrder): lo sconto vale finché il lancio è attivo, per tutti,
 // come da spec. Per limitarlo al primo acquisto basterebbe intersecare con
 // promoEligibility() (lib/creator-promo) — one-liner nel checkout.
+// #WEEKLY-FULLPRICE-1208 — lo sconto esiste solo se il rail carta lo sa
+// incassare, cioè se su Shopify c'è la variante weekly a metà prezzo. Senza,
+// la Weekly Pick si comporta come a promo spenta su TUTTI i rail (API, carta,
+// PayGate, crypto): prima l'API annunciava 6,50, la carta rispondeva 503 e il
+// cliente finiva su PayGate.
 export function weeklyPickAmount(now?: Date): { amount: number; fullAmount: number; discounted: boolean } {
   const full = WEEKLY_PICK_PRICE_USD;
-  if (!launchPromoActive(now)) return { amount: full, fullAmount: full, discounted: false };
+  if (!launchPromoActive(now) || !shopifyCanCarryLaunchDiscount("weekly")) {
+    return { amount: full, fullAmount: full, discounted: false };
+  }
   const amount = Math.round(full * (1 - LAUNCH_PROMO_DISCOUNT) * 100) / 100;
   return { amount, fullAmount: full, discounted: true };
 }

@@ -29,6 +29,7 @@ beforeEach(() => {
   process.env.SHOPIFY_VARIANT_BASE = "54401918337361";
   process.env.SHOPIFY_VARIANT_PREMIUM = "54401929904465";
   process.env.SHOPIFY_VARIANT_WEEKLY = "54404245815633";
+  delete process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH;
   delete process.env.SHOPIFY_VARIANT_BASE_ANNUAL;
   delete process.env.SHOPIFY_VARIANT_PREMIUM_ANNUAL;
   delete process.env.SHOPIFY_SELLING_PLAN_ANNUAL;
@@ -211,11 +212,32 @@ it("weekly: 500 fail-closed se non riusciamo a sapere se l'ha già comprata", as
   expect((await POST(req({ requested_plan: "weekly" }))).status).toBe(500);
 });
 
-it("weekly: 503 con promo di lancio attiva (prezzo Shopify fisso a 12.99)", async () => {
+// #WEEKLY-FULLPRICE-1208 — promo on but no half-price weekly variant: the
+// Weekly Pick is sold at full price, so the card rail opens Shopify with the
+// NORMAL variant. It used to answer 503 and push the buyer to PayGate.
+function innerAdd(url: string) {
+  return new URLSearchParams(new URL(url).searchParams.get("return_to")!.split("?")[1]);
+}
+
+it("weekly: promo attiva senza variante di lancio → Shopify a prezzo pieno (variante normale)", async () => {
   process.env.LAUNCH_PROMO_ENABLED = "true";
   process.env.LAUNCH_PROMO_DEADLINE = new Date(Date.now() + 86400_000).toISOString();
   const { POST } = await import("./route");
-  expect((await POST(req({ requested_plan: "weekly" }))).status).toBe(503);
+  const res = await POST(req({ requested_plan: "weekly" }));
+  expect(res.status).toBe(200);
+  const add = innerAdd(((await res.json()) as { url: string }).url);
+  expect(add.get("id")).toBe("54404245815633");
+  expect(add.get("selling_plan")).toBe(null);
+});
+
+it("weekly: promo attiva CON variante di lancio → Shopify con la variante scontata", async () => {
+  process.env.LAUNCH_PROMO_ENABLED = "true";
+  process.env.LAUNCH_PROMO_DEADLINE = new Date(Date.now() + 86400_000).toISOString();
+  process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH = "54404245815699";
+  const { POST } = await import("./route");
+  const res = await POST(req({ requested_plan: "weekly" }));
+  expect(res.status).toBe(200);
+  expect(innerAdd(((await res.json()) as { url: string }).url).get("id")).toBe("54404245815699");
 });
 
 it("403 su richiesta cross-site", async () => {

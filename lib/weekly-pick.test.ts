@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import {
   appendWeeklyLegs,
   currentWeekStart,
@@ -157,9 +157,16 @@ describe("weeklyPickIncludedInPlan", () => {
 describe("weeklyPickAmount", () => {
   // launchPromoActive legge process.env (LAUNCH_PROMO_ENABLED + _DEADLINE).
   const saved = { ...process.env };
+  // The discount exists only if a card rail can charge it: a launch variant
+  // on Shopify. Default for these tests: configured.
+  beforeEach(() => {
+    process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH = "500L";
+  });
   afterEach(() => {
     process.env.LAUNCH_PROMO_ENABLED = saved.LAUNCH_PROMO_ENABLED;
     process.env.LAUNCH_PROMO_DEADLINE = saved.LAUNCH_PROMO_DEADLINE;
+    if (saved.SHOPIFY_VARIANT_WEEKLY_LAUNCH === undefined) delete process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH;
+    else process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH = saved.SHOPIFY_VARIANT_WEEKLY_LAUNCH;
   });
 
   it("is the full price ($12.99) when the launch promo is off", () => {
@@ -180,6 +187,17 @@ describe("weeklyPickAmount", () => {
     expect(r.discounted).toBe(true);
     expect(r.amount).toBe(6.5);
     expect(r.fullAmount).toBe(12.99);
+  });
+
+  // #WEEKLY-FULLPRICE-1208 — promo on, but no half-price variant on Shopify:
+  // the card rail can only charge 12.99, so the Weekly Pick must not announce
+  // or apply -50% anywhere (API, card, PayGate, crypto). Same as promo off.
+  it("stays full price when launch is active but no weekly launch variant exists", () => {
+    process.env.LAUNCH_PROMO_ENABLED = "true";
+    process.env.LAUNCH_PROMO_DEADLINE = "2999-01-01T00:00:00Z";
+    delete process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH;
+    const r = weeklyPickAmount(new Date("2026-12-08T00:00:00Z"));
+    expect(r).toEqual({ amount: 12.99, fullAmount: 12.99, discounted: false });
   });
 
   it("stays full price when launch is enabled but the deadline has passed", () => {
