@@ -64,6 +64,9 @@ describe("lo sconto vale SOLO sul primo ordine", () => {
 
   it("la Weekly Pick segue la stessa costante, non una sua", () => {
     promoOn();
+    // #WEEKLY-FULLPRICE-1208: the weekly discount also needs a card rail that
+    // can charge it (the half-price Shopify variant).
+    process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH = "500L";
     const wp = weeklyPickAmount(NOW);
     expect(wp.discounted).toBe(true);
     expect(wp.amount).toBe(Math.round(wp.fullAmount * (1 - LAUNCH_PROMO_DISCOUNT) * 100) / 100);
