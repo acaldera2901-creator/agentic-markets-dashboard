@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const getSessionPlan = vi.fn();
 const dbQueryStrict = vi.fn();
@@ -22,7 +22,14 @@ function req(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
+// #WEEKLY-FREE-1208 — the paid flow is tested after the free window (fake
+// Date only); the window has its own test, where no checkout may start.
+const AFTER_FREE = new Date("2027-01-15T12:00:00Z");
+const IN_FREE = new Date("2026-12-10T12:00:00Z");
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(AFTER_FREE);
   vi.clearAllMocks();
   process.env.SHOPIFY_SHOP_DOMAIN = "gvfgra-sp.myshopify.com";
   process.env.SHOPIFY_WEBHOOK_SECRET = "whsec_test";
@@ -230,14 +237,16 @@ it("weekly: promo attiva senza variante di lancio → Shopify a prezzo pieno (va
   expect(add.get("selling_plan")).toBe(null);
 });
 
-it("weekly: promo attiva CON variante di lancio → Shopify con la variante scontata", async () => {
+// #WEEKLY-FREE-1208 — the Weekly has no launch discount any more: even with a
+// half-price variant configured, the card rail uses the full-price variant.
+it("weekly: promo attiva CON variante di lancio → Shopify a prezzo pieno (variante normale)", async () => {
   process.env.LAUNCH_PROMO_ENABLED = "true";
   process.env.LAUNCH_PROMO_DEADLINE = new Date(Date.now() + 86400_000).toISOString();
   process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH = "54404245815699";
   const { POST } = await import("./route");
   const res = await POST(req({ requested_plan: "weekly" }));
   expect(res.status).toBe(200);
-  expect(innerAdd(((await res.json()) as { url: string }).url).get("id")).toBe("54404245815699");
+  expect(innerAdd(((await res.json()) as { url: string }).url).get("id")).toBe("54404245815633");
 });
 
 it("403 su richiesta cross-site", async () => {
@@ -308,4 +317,20 @@ it('weekly: rejects incomplete, legacy or started cases', async () => {
   weekState.mockResolvedValue({ exists: true, legs: 3, remaining: 3, purchasable: false });
   const { POST } = await import('./route');
   expect((await POST(req({ requested_plan: 'weekly' }))).status).toBe(409);
+});
+
+it("weekly, free window: 409 and no Shopify URL for an account", async () => {
+  vi.setSystemTime(IN_FREE);
+  const { POST } = await import("./route");
+  const res = await POST(req({ requested_plan: "weekly" }));
+  expect(res.status).toBe(409);
+  expect(JSON.stringify(await res.json())).not.toContain("myshopify");
+  expect(hasWeeklyPick).not.toHaveBeenCalled();
+  expect(weekState).not.toHaveBeenCalled();
+});
+
+it("plans are untouched by the weekly free window", async () => {
+  vi.setSystemTime(IN_FREE);
+  const { POST } = await import("./route");
+  expect((await POST(req({ requested_plan: "premium", period: "monthly" }))).status).toBe(200);
 });

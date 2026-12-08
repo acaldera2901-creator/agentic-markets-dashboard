@@ -177,16 +177,15 @@ describe("weeklyPickAmount", () => {
     expect(r.discounted).toBe(false);
   });
 
-  it("applies -50% via the SAME mechanism as plans when launch is active", () => {
+  // #WEEKLY-FREE-1208 — the Weekly launch discount is gone for good (Andrea,
+  // 08/12): until 31/12 the case is free with an account, then it sells at
+  // $12.99. Even with the promo live AND a half-price variant configured,
+  // nothing announces or charges $6.50 any more.
+  it("never discounts, even with the promo live and a launch variant configured", () => {
     process.env.LAUNCH_PROMO_ENABLED = "true";
     process.env.LAUNCH_PROMO_DEADLINE = "2999-01-01T00:00:00Z";
-    const r = weeklyPickAmount(new Date("2026-07-07T00:00:00Z"));
-    // 12.99 * 0.5 = 6.495 → Math.round (come discountedAmountFor) → 6.50.
-    // NB: la spec citava 6.49; il meccanismo esatto (round half-up) dà 6.50,
-    // coerente coi piani (14.99→7.50). Delta 1 cent flaggato al gate.
-    expect(r.discounted).toBe(true);
-    expect(r.amount).toBe(6.5);
-    expect(r.fullAmount).toBe(12.99);
+    const r = weeklyPickAmount();
+    expect(r).toEqual({ amount: 12.99, fullAmount: 12.99, discounted: false });
   });
 
   // #WEEKLY-FULLPRICE-1208 — promo on, but no half-price variant on Shopify:
@@ -196,14 +195,14 @@ describe("weeklyPickAmount", () => {
     process.env.LAUNCH_PROMO_ENABLED = "true";
     process.env.LAUNCH_PROMO_DEADLINE = "2999-01-01T00:00:00Z";
     delete process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH;
-    const r = weeklyPickAmount(new Date("2026-12-08T00:00:00Z"));
+    const r = weeklyPickAmount();
     expect(r).toEqual({ amount: 12.99, fullAmount: 12.99, discounted: false });
   });
 
   it("stays full price when launch is enabled but the deadline has passed", () => {
     process.env.LAUNCH_PROMO_ENABLED = "true";
     process.env.LAUNCH_PROMO_DEADLINE = "2020-01-01T00:00:00Z";
-    const r = weeklyPickAmount(new Date("2026-07-07T00:00:00Z"));
+    const r = weeklyPickAmount();
     expect(r.discounted).toBe(false);
     expect(r.amount).toBe(12.99);
   });

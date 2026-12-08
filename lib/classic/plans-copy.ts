@@ -36,6 +36,8 @@ export type PlansCopy = {
   r2: string; f2: string;
   r3: string; f3: string;
   r4: string; f4: string;
+  /** #WEEKLY-FREE-1208 — al posto di f4 finché la Weekly è gratis con un account (lib/weekly-free) */
+  f4Free: string;
   shared: string;
   ctaStart: string;
   ctaActivate: string;
@@ -83,6 +85,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: kick-off time only",
     r4: "Weekly Model Case included",
     f4: "Free: one-off purchase",
+    f4Free: "Free: unlocked until {d}",
     shared: "Review eligible pre-match predictions in the public record, including losses. Coverage and available analysis vary by match.",
     ctaStart: "Start with Pro",
     ctaActivate: "Activate Pro",
@@ -127,6 +130,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: solo l’ora del calcio d’inizio",
     r4: "Weekly Model Case inclusa",
     f4: "Free: acquisto singolo",
+    f4Free: "Free: sbloccata fino al {d}",
     shared: "Consulta nello storico le previsioni pre-partita ammissibili, incluse quelle perse. Copertura e analisi disponibili variano per partita.",
     ctaStart: "Inizia con Pro",
     ctaActivate: "Attiva Pro",
@@ -171,6 +175,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: solo la hora de inicio",
     r4: "Weekly Model Case incluida",
     f4: "Free: compra única",
+    f4Free: "Free: desbloqueada hasta el {d}",
     shared: "Consulta los pronósticos previos al partido elegibles en el registro, incluidas las pérdidas. La cobertura y el análisis disponible varían por partido.",
     ctaStart: "Empieza con Pro",
     ctaActivate: "Activar Pro",
@@ -215,6 +220,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free : l’heure du coup d’envoi seulement",
     r4: "Weekly Model Case inclus",
     f4: "Free : achat à l’unité",
+    f4Free: "Free : débloqué jusqu’au {d}",
     shared: "Consultez les pronostics avant-match admissibles dans le registre, y compris les pertes. La couverture et les analyses disponibles varient selon le match.",
     ctaStart: "Commencer avec Pro",
     ctaActivate: "Activer Pro",
@@ -259,6 +265,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: только время начала",
     r4: "Weekly Model Case включён",
     f4: "Free: разовая покупка",
+    f4Free: "Free: открыт до {d}",
     shared: "Изучайте подходящие предматчевые прогнозы в публичном реестре, включая проигрыши. Покрытие и доступный анализ зависят от матча.",
     ctaStart: "Начать с Pro",
     ctaActivate: "Активировать Pro",

@@ -9314,6 +9314,11 @@ button:disabled {
 .wp-slip-badge.live { color: var(--am-coral); background: var(--am-coral-dim); }
 .wp-slip-badge.won  { color: var(--am-coral); background: var(--am-coral-dim); }
 .wp-slip-badge.lost { color: var(--am-negative); background: var(--am-negative-dim); }  /* #PRO-AA-0822: terzo punto con #ef4444 cablato (dopo .wp-hist-out.lost e --v-red): 3.18:1 in chiaro, 4.28:1 in scuro. */
+/* #WEEKLY-FREE-1208 — «Free until 31 December» sotto l'intro, non nella testata
+   della schedina: là, accanto allo stato, su 390 px andava a capo su tre righe. */
+.wp-free-pill { display: inline-flex; align-items: center; margin: 14px 0 0; padding: 5px 12px;
+  font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  font-weight: 700; border-radius: 999px; color: var(--am-coral); background: var(--am-coral-dim); }
 
 .wp-legs { list-style: none; margin: 0; padding: 0; }
 .wp-leg { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center;

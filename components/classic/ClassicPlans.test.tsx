@@ -1,7 +1,7 @@
 // #CLASSIC-PLANS-1014 — la pagina piani a flag acceso: due piani, una CTA
 // primaria, e gli stati per chi è già su Free / Base / Pro / in verifica.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup as cleanupAll, fireEvent, render, screen } from "@testing-library/react";
 import { ClassicPlans, type ClassicPlansProfile } from "./ClassicPlans";
 
 function mount(profile: ClassicPlansProfile, lang = "en") {
@@ -134,6 +134,31 @@ describe("ClassicPlans", () => {
       mount(null);
       expect(document.querySelector("s")).toBeNull();
       expect(screen.queryByText(/Christmas/)).toBeNull();
+    });
+  });
+
+  // #WEEKLY-FREE-1208 — the Weekly row says it is free until 31/12, then goes
+  // back to the one-off purchase line. Independent of the Pro promo env.
+  describe("#WEEKLY-FREE-1208 — Weekly Model Case free until 31 December", () => {
+    afterEach(() => { vi.useRealTimers(); });
+    const at = (now: string) => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(now)); };
+
+    it("inside the window the Free line of the Weekly row says unlocked until 31 December (en, it)", () => {
+      at("2026-12-10T12:00:00Z");
+      mount(null);
+      expect(screen.getByText("Weekly Model Case included")).toBeTruthy();
+      expect(screen.getByText("Free: unlocked until 31 December")).toBeTruthy();
+      expect(screen.queryByText("Free: one-off purchase")).toBeNull();
+      cleanupAll();
+      mount({ plan: "free" }, "it");
+      expect(screen.getByText("Free: sbloccata fino al 31 dicembre")).toBeTruthy();
+    });
+
+    it("from 31/12 23:59 UTC the row is back to the one-off purchase", () => {
+      at("2026-12-31T23:59:00Z");
+      mount(null);
+      expect(screen.getByText("Free: one-off purchase")).toBeTruthy();
+      expect(screen.queryByText(/unlocked until/)).toBeNull();
     });
   });
 });

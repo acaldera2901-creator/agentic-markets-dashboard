@@ -14,6 +14,7 @@ import {
   weeklyPickAmount,
 } from "@/lib/weekly-pick";
 import { hasWeeklyPickStrict } from "@/lib/weekly-pick-server";
+import { WEEKLY_FREE_UNTIL, weeklyFreeActive } from "@/lib/weekly-free";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -82,6 +83,12 @@ export async function POST(req: Request) {
     // app/api/shopify/checkout): chi la ha inclusa nel Pro o l'ha già comprata
     // questa settimana non deve poter pagare due volte.
     if (!weeklyPickEnabled()) return NextResponse.json({ error: "not available" }, { status: 404 });
+    // #WEEKLY-FREE-1208 — fino al 31/12/2026 23:59Z la Weekly è gratis per ogni
+    // account (/api/weekly-pick la sblocca): non si vende, quindi nessun ordine e
+    // nessuna chiamata al provider. Prima di ogni altra guardia di acquisto.
+    if (weeklyFreeActive()) {
+      return NextResponse.json({ error: "free until", free_until: WEEKLY_FREE_UNTIL }, { status: 409 });
+    }
     if (weeklyPickIncludedInPlan(ctx.plan)) {
       return NextResponse.json({ error: "already included" }, { status: 409 });
     }
