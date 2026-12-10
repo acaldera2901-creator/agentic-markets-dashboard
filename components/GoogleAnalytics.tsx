@@ -25,7 +25,8 @@ export default function GoogleAnalytics() {
       const ok = hasConsent();
       setConsented(ok);
       const w = window as unknown as { gtag?: (...a: unknown[]) => void };
-      if (!ok && w.gtag) w.gtag("consent", "update", { analytics_storage: "denied", ad_storage: "denied" });
+      // Next loads each Script only once: reacceptance must update the existing tag.
+      if (w.gtag) w.gtag("consent", "update", { analytics_storage: ok ? "granted" : "denied", ad_storage: "denied" });
     };
     const onStorage = (e: StorageEvent) => { if (e.key === "gdpr_consent" || e.key === null) onConsent(); };
     window.addEventListener("betredge:gdpr-consent", onConsent);
@@ -36,7 +37,7 @@ export default function GoogleAnalytics() {
     };
   }, []);
 
-  if (!consented) return null;
+  if (!consented || !GA_MEASUREMENT_ID) return null;
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
