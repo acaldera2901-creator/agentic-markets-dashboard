@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within, fireEvent, cleanup } from "@testing-library/react";
+import { HOUSE_CAMPAIGNS } from "@/lib/house-banners";
 import { ClassicLobby } from "./ClassicLobby";
 import { ClassicPricesProvider } from "./ClassicContext";
 import { trackEvent } from "@/lib/track-event";
@@ -226,3 +227,23 @@ describe("ClassicLobby", () => {
  expect(screen.getByRole('heading',{name:/Serie A/})).toBeInTheDocument();
  expect(within(featured).getAllByRole('article').length).toBeGreaterThan(3);
  });
+
+
+describe("Christmas campaign on the current homepage", () => {
+  it("replaces only the first top banner with uncropped campaign artwork and a plans link", () => {
+    setup({ firstBannerCampaign: HOUSE_CAMPAIGNS.find(c => c.id === "feed-xmas-pro50") });
+    const nav = screen.getByRole("navigation", { name: "Where to start" });
+    const slots = within(nav).getAllByRole("listitem");
+    expect(slots).toHaveLength(3);
+    const offer = within(slots[0]).getByRole("link", { name: /Christmas offer.*First payment at half price/ });
+    expect(offer.getAttribute("href")).toMatch(/^\/plans\?campaign=promo50_202612/);
+    expect(within(offer).getByRole("img")).toHaveAttribute("src", "/banners/andrea-picks/xmas-pro50-en.jpg");
+    expect(within(slots[0]).queryByRole("heading")).toBeNull();
+    expect(within(slots[1]).getByRole("link")).toHaveAttribute("href", "/predictions?view=live");
+    expect(within(slots[2]).getByRole("link", { name: /see the record/i })).toHaveAttribute("href", "/history");
+    cleanup();
+    setup();
+    expect(screen.queryByRole("img", { name: /Christmas offer/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /open the board/i })).toHaveAttribute("href", "/predictions?sport=football");
+  });
+});

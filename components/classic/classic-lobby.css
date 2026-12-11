@@ -823,3 +823,9 @@ html[data-frames="off"] .brc-banner:has(.brc-banner__more) .brc-banner__more { l
 
 /* First reading: compact explanation, no extra panel or purchase gate. */
 .brc-board-intro { margin: 0 0 1rem; max-width: 76ch; font-size: .95rem; line-height: 1.5; color: inherit; opacity: .85; }
+
+/* Finished Christmas artwork includes its own text: preserve the entire image. */
+.brc-banner--creative::before { display: none; }
+.brc-banner__creative-link { position: absolute; inset: 0; display: block; background: #071329; }
+.brc-banner__creative-link img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brc-banner__creative-link:focus-visible { outline: 2px solid var(--am-royal-t); outline-offset: -3px; }

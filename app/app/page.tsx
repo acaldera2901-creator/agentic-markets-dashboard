@@ -9269,6 +9269,7 @@ function HomeLobby({
   if (process.env.NEXT_PUBLIC_CLASSIC === "1" && ClassicLobby && view === "home") {
     return (
       <ClassicLobby
+        firstBannerCampaign={campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan }).find(c => c.id === "feed-xmas-pro50")}
         lang={lang}
         tz={tz}
         football={footballItems}
