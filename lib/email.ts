@@ -118,18 +118,18 @@ export async function sendEmail(opts: {
 // ── Branded shell (#EMAIL-BRAND-0701) ────────────────────────────────────────
 // Porta nel codice il design del template Resend "Welcome to BETREDGE": header
 // col logo su fondo scuro, container 600px table-based (email-safe, regge Outlook),
-// accento verde. Le immagini sono nostre, servite da betredge.com/banners/email/.
-// `hero:true` mostra in più il banner "Your first edge is ready" (mail welcome).
-const BRAND = { bg: "#060708", card: "#0e1417", green: "#23A559", head: "#ffffff", text: "#cdd6dd", muted: "#8b98a4" };
+// accento blu. Le immagini originali sono servite da betredge.com/banners/.
+// Il banner accompagna la scoperta del prodotto o la consultazione dello storico.
+const BRAND = { bg: "#060708", card: "#0e1417", accent: "#246BFD", head: "#ffffff", text: "#cdd6dd", muted: "#8b98a4" };
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 function logoUrl(): string { return `${siteUrl()}/banners/email/logo.jpg`; }
-function heroUrl(): string { return `${siteUrl()}/banners/email/hero.jpg`; }
+function heroUrl(): string { return `${siteUrl()}/banners/andrea-picks/deep-analysis-pro.jpg`; }
 
-// CTA verde, leggibile su fondo scuro. Sostituisce i vecchi bottoni #0f172a
+// CTA blu, leggibile su fondo scuro. Sostituisce i vecchi bottoni #0f172a
 // (invisibili su sfondo scuro).
 export function brandCta(label: string, href: string): string {
-  return `<a href="${href}" style="display:inline-block;margin-top:18px;padding:13px 24px;border-radius:8px;background:${BRAND.green};color:#04140b;text-decoration:none;font-size:14px;font-weight:700;font-family:${FONT}">${label}</a>`;
+  return `<a href="${href}" style="display:inline-block;margin-top:18px;padding:13px 24px;border-radius:8px;background:${BRAND.accent};color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;font-family:${FONT}">${label}</a>`;
 }
 // Helper testo/titolo dentro la card (colori chiari su scuro).
 export function brandHeading(t: string): string {
@@ -141,7 +141,7 @@ export function brandText(t: string): string {
 
 function defaultFooter(lang: "it" | "en"): string {
   const it = lang !== "en";
-  const tagline = it ? "Il tuo vantaggio in ogni scommessa" : "Your edge in every bet";
+  const tagline = it ? "Leggi la partita. Scegli con consapevolezza." : "Read the match. Make your own decision.";
   const year = new Date().getFullYear();
   // #EMAIL-SENDER-IDENTITY-0824 — la riga di identità arriva dalla stessa fonte
   // del footer CRM (lib/legal-entity.ts). Prima le transazionali non ne avevano
@@ -158,9 +158,11 @@ function defaultFooter(lang: "it" | "en"): string {
 // footer transazionale minimale (le mail account non sono marketing).
 export function brandedShell(
   bodyHtml: string,
-  opts: { hero?: boolean; footerHtml?: string; lang?: "it" | "en" | "es" | "fr" | "ru" } = {}
+  opts: { hero?: boolean | "analysis" | "history"; heroHref?: string; footerHtml?: string; lang?: "it" | "en" | "es" | "fr" | "ru" } = {}
 ): string {
-  const { hero = false, footerHtml, lang = "it" } = opts;
+  const { hero = false, heroHref, footerHtml, lang = "it" } = opts;
+  const heroSrc = hero === "history" ? `${siteUrl()}/banners/andrea-picks/track-record.jpg` : heroUrl();
+  const heroAlt = hero === "history" ? "BetRedge — Track Record" : "BetRedge — Deep Analysis Pro";
   // defaultFooter resta it/en (mail transazionali account); il CRM 5-lingue passa sempre footerHtml.
   const footer = footerHtml ?? defaultFooter(lang === "en" ? "en" : "it");
   return `<!doctype html>
@@ -172,7 +174,7 @@ export function brandedShell(
       <tr><td align="center" style="padding:6px 0 18px;">
         <img src="${logoUrl()}" alt="BetRedge" width="176" style="display:block;width:176px;max-width:58%;height:auto;border:0;" />
       </td></tr>
-      ${hero ? `<tr><td style="padding:0 0 14px;"><img src="${heroUrl()}" alt="" width="600" style="display:block;width:100%;height:auto;border-radius:12px;border:0;" /></td></tr>` : ``}
+      ${hero ? `<tr><td style="padding:0 0 14px;">${heroHref ? `<a href="${heroHref}">` : ""}<img src="${heroSrc}" alt="${heroAlt}" width="600" style="display:block;width:100%;height:auto;border-radius:12px;border:0;" />${heroHref ? "</a>" : ""}</td></tr>` : ``}
       <tr><td style="background:${BRAND.card};border-radius:14px;padding:28px 26px;">
         ${bodyHtml}
       </td></tr>
@@ -390,27 +392,27 @@ const ACTIVATED: Record<MailLang, {
 }> = {
   it: {
     subject: "BetRedge Pro attivato ✅",
-    body: (u) => `Il tuo BetRedge Pro è attivo${u ? ` fino al ${u}` : ""}. Hai accesso completo a segnali e probabilità calibrate.`,
+    body: (u) => `Il tuo BetRedge Pro è attivo${u ? ` fino al ${u}` : ""}. Hai accesso completo a segnali e probabilità del modello.`,
     cta: "Apri il desk",
   },
   en: {
     subject: "BetRedge Pro activated ✅",
-    body: (u) => `Your BetRedge Pro is active${u ? ` until ${u}` : ""}. You now have full access to the signals and calibrated probabilities.`,
+    body: (u) => `Your BetRedge Pro is active${u ? ` until ${u}` : ""}. You now have full access to the signals and model probabilities.`,
     cta: "Open the desk",
   },
   es: {
     subject: "BetRedge Pro activado ✅",
-    body: (u) => `Tu BetRedge Pro está activo${u ? ` hasta el ${u}` : ""}. Tienes acceso completo a las señales y a las probabilidades calibradas.`,
+    body: (u) => `Tu BetRedge Pro está activo${u ? ` hasta el ${u}` : ""}. Tienes acceso completo a las señales y a las probabilidades del modelo.`,
     cta: "Abrir el desk",
   },
   fr: {
     subject: "BetRedge Pro activé ✅",
-    body: (u) => `Votre BetRedge Pro est actif${u ? ` jusqu'au ${u}` : ""}. Vous avez un accès complet aux signaux et aux probabilités calibrées.`,
+    body: (u) => `Votre BetRedge Pro est actif${u ? ` jusqu'au ${u}` : ""}. Vous avez un accès complet aux signaux et aux probabilités du modèle.`,
     cta: "Ouvrir le desk",
   },
   ru: {
     subject: "BetRedge Pro активирован ✅",
-    body: (u) => `Ваш BetRedge Pro активен${u ? ` до ${u}` : ""}. У вас полный доступ к сигналам и калиброванным вероятностям.`,
+    body: (u) => `Ваш BetRedge Pro активен${u ? ` до ${u}` : ""}. У вас полный доступ к сигналам и вероятностям модели.`,
     cta: "Открыть деск",
   },
 };
@@ -495,7 +497,7 @@ export function welcomeEmail(lang = "it"): { subject: string; html: string; text
     subject: t.subject,
     html: brandedShell(
       `${brandHeading(t.subject)}${brandText(t.body1)}${brandText(t.body2)}${brandCta(t.cta, url)}${brandText(t.plans)}`,
-      { hero: true, lang: l }
+      { hero: "analysis", heroHref: url, lang: l }
     ),
     text: `${t.body1}\n\n${t.body2}\n\n${t.cta}: ${url}\n\n${t.plans}`,
   };
@@ -563,7 +565,7 @@ export function receiptEmail(
         }).format(amountMinor / 100)
       : null;
   const until = periodEndISO ? new Date(periodEndISO).toLocaleDateString(MAIL_LOCALE[l]) : null;
-  const planLabel = plan === "premium" ? "BetRedge Pro (Premium)" : "BetRedge Pro (Base)";
+  const planLabel = "BetRedge Pro";
   const lines = [
     t.recorded(planLabel),
     amount ? t.amount(amount) : null,
@@ -681,7 +683,7 @@ export function cancellationEmail(lang = "it"): { subject: string; html: string;
   const t = CANCELLATION[l];
   return {
     subject: t.subject,
-    html: brandedShell(`${brandText(t.body)}${brandCta(t.cta, mailUrl("/plans", "mail-cancel"))}`, { lang: l }),
+    html: brandedShell(`${brandHeading(t.subject)}${brandText(t.body)}${brandCta(t.cta, mailUrl("/plans", "mail-cancel"))}`, { hero: "history", lang: l }),
     text: `${t.body}\n\n${t.cta}: ${mailUrl("/plans", "mail-cancel")}`,
   };
 }
@@ -690,27 +692,27 @@ export function cancellationEmail(lang = "it"): { subject: string; html: string;
 const WINBACK: Record<MailLang, { subject: string; body: string; cta: string }> = {
   it: {
     subject: "Ti riapriamo il desk?",
-    body: "Il tuo BetRedge Pro è scaduto. Le probabilità calibrate e il track record verificabile sono sempre lì — riattiva per tornare a vederli in pieno.",
+    body: "Il tuo BetRedge Pro è scaduto. Le probabilità del modello e il track record verificabile sono sempre lì — riattiva per tornare a vederli in pieno.",
     cta: "Riattiva il desk",
   },
   en: {
     subject: "Want your desk back?",
-    body: "Your BetRedge Pro has expired. The calibrated probabilities and verifiable track record are still here — reactivate to get full access again.",
+    body: "Your BetRedge Pro has expired. The model probabilities and verifiable track record are still here — reactivate to get full access again.",
     cta: "Reactivate the desk",
   },
   es: {
     subject: "¿Te reabrimos el desk?",
-    body: "Tu BetRedge Pro ha caducado. Las probabilidades calibradas y el track record verificable siguen ahí — reactiva para volver a verlos por completo.",
+    body: "Tu BetRedge Pro ha caducado. Las probabilidades del modelo y el track record verificable siguen ahí — reactiva para volver a verlos por completo.",
     cta: "Reactivar el desk",
   },
   fr: {
     subject: "On vous rouvre le desk ?",
-    body: "Votre BetRedge Pro a expiré. Les probabilités calibrées et le track record vérifiable sont toujours là — réactivez pour les retrouver en entier.",
+    body: "Votre BetRedge Pro a expiré. Les probabilités du modèle et le track record vérifiable sont toujours là — réactivez pour les retrouver en entier.",
     cta: "Réactiver le desk",
   },
   ru: {
     subject: "Вернуть вам доступ к деску?",
-    body: "Срок действия BetRedge Pro истёк. Откалиброванные вероятности и проверяемый трек-рекорд на месте — возобновите доступ, чтобы снова видеть всё полностью.",
+    body: "Срок действия BetRedge Pro истёк. Вероятности модели и проверяемый трек-рекорд на месте — возобновите доступ, чтобы снова видеть всё полностью.",
     cta: "Открыть деск снова",
   },
 };
@@ -720,7 +722,7 @@ export function winBackEmail(lang = "it"): { subject: string; html: string; text
   const t = WINBACK[l];
   return {
     subject: t.subject,
-    html: brandedShell(`${brandText(t.body)}${brandCta(t.cta, mailUrl("/plans", "mail-winback"))}`, { lang: l }),
+    html: brandedShell(`${brandHeading(t.subject)}${brandText(t.body)}${brandCta(t.cta, mailUrl("/plans", "mail-winback"))}`, { hero: "history", lang: l }),
     text: `${t.body}\n\n${t.cta}: ${mailUrl("/plans", "mail-winback")}`,
   };
 }
