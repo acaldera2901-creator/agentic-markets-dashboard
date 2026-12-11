@@ -3,6 +3,7 @@ import { verifyBearer } from "@/lib/admin-auth";
 import { runSegmentSync } from "@/lib/segment-sync";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 // Refresh giornaliero di tutti i segmenti attivi → Resend. Cron-secret gated.
 export async function GET(req: Request) {

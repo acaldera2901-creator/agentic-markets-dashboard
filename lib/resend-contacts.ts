@@ -115,17 +115,43 @@ async function call(
   path: string,
   body?: unknown
 ): Promise<ApiResult> {
-  const resp = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
-  let json: unknown = null;
-  try { json = await resp.json(); } catch { /* 204 o body vuoto */ }
-  return { ok: resp.ok, status: resp.status, json };
+  for (let attempt = 0; ; attempt++) {
+    const resp = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    let json: unknown = null;
+    try { json = await resp.json(); } catch { /* 204 o body vuoto */ }
+    if (resp.status === 429 && attempt < 3) {
+      const seconds = Number(resp.headers.get("retry-after") ?? "1");
+      await new Promise(resolve => setTimeout(resolve, Math.min(30, Math.max(1, Number.isFinite(seconds) ? seconds : 1)) * 1000));
+      continue;
+    }
+    return { ok: resp.ok, status: resp.status, json };
+  }
+}
+
+// Read the complete snapshot before changing memberships. An incomplete list
+// must never be interpreted as an empty segment.
+async function listAll(apiKey: string, path: string): Promise<Record<string, unknown>[]> {
+  const items: Record<string, unknown>[] = [];
+  const cursors = new Set<string>();
+  let after = "";
+  for (;;) {
+    const r = await call(apiKey, "GET", `${path}?limit=100${after ? `&after=${encodeURIComponent(after)}` : ""}`);
+    const page = r.json as { data?: Record<string, unknown>[]; has_more?: boolean } | null;
+    if (!r.ok || !page || !Array.isArray(page.data)) throw new Error(`Resend list failed (${path}): ${r.status}`);
+    items.push(...page.data);
+    if (!page.has_more) return items;
+    const cursor = page.data.at(-1)?.id;
+    if (typeof cursor !== "string" || cursors.has(cursor)) throw new Error(`Invalid pagination (${path})`);
+    cursors.add(cursor);
+    after = cursor;
+  }
 }
 
 /**
@@ -378,10 +404,8 @@ export async function reconcileContactSegments(
   managed: Set<string>
 ): Promise<{ added: number; removed: number }> {
   const enc = encodeURIComponent(email);
-  const current = await call(apiKey, "GET", `/contacts/${enc}/segments?limit=100`);
-  const currentIds = new Set(
-    current.ok ? listOf(current.json).map((s) => s.id).filter((x): x is string => typeof x === "string") : []
-  );
+  const current = await listAll(apiKey, `/contacts/${enc}/segments`);
+  const currentIds = new Set(current.map(s => s.id).filter((x): x is string => typeof x === "string"));
 
   let added = 0;
   let removed = 0;
@@ -421,6 +445,27 @@ export async function syncSegmentToResend(
   // runtime non sono sempre leggibili (403 sul token) e `failed=11` da solo non dice
   // NIENTE su cosa fare. Cap a 5: serve la causa, non l'elenco completo.
   const errors: string[] = [];
+  const normalizedWants = new Map(Array.from(wantIdsByContact, ([email, ids]) => [email.trim().toLowerCase(), ids]));
+  const stale: { email: string; segment: string }[] = [];
+  try {
+    for (const segment of managedIds) {
+      for (const member of await listAll(apiKey, `/segments/${segment}/contacts`)) {
+        if (typeof member.email !== "string" || !member.email.trim()) throw new Error(`Invalid contact in segment ${segment}`);
+        const email = member.email.trim().toLowerCase();
+        if (!(normalizedWants.get(email) ?? []).includes(segment)) stale.push({ email, segment });
+      }
+    }
+  } catch (e) {
+    return { ok: 0, failed: 1, added: 0, removed: 0, errors: [String(e)] };
+  }
+  for (const { email, segment } of stale) {
+    const r = await call(apiKey, "DELETE", `/contacts/${encodeURIComponent(email)}/segments/${segment}`);
+    if (r.ok) removed++;
+    else {
+      failed++;
+      if (errors.length < 5) errors.push(`segment remove failed (${email} → ${segment}): ${r.status}`);
+    }
+  }
   for (const c of contacts) {
     try {
       // #CRM-RESEND-ENGINE-0817 — l'eleggibilità la calcola `promoEligibility`, che è
@@ -440,7 +485,7 @@ export async function syncSegmentToResend(
         console.error("[resend-contacts] promo eligibility fallita:", c.identifier, String(e));
       }
       await upsertContact(audienceId, apiKey, buildContactPayload(c, nowISO, promoEligible));
-      const want = new Set(wantIdsByContact.get(c.identifier) ?? []);
+      const want = new Set(normalizedWants.get(c.identifier.trim().toLowerCase()) ?? []);
       const r = await reconcileContactSegments(apiKey, c.identifier, want, managedIds);
       added += r.added;
       removed += r.removed;
