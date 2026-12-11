@@ -8363,6 +8363,7 @@ function HomeLobby({
   onGoPro,
   isLoggedIn,
   onRegister,
+  plan,
 }: {
   view: DeskView;
   /** #RESTYLING-0921 round 7 — chi ha già il Pro non vede la pubblicità del
@@ -8373,6 +8374,10 @@ function HomeLobby({
   isLoggedIn: boolean;
   /** Apre la registrazione in-place (la CTA del riquadro di ieri). */
   onRegister: () => void;
+  /** #XMAS-BANNER-1211 — il piano del profilo (null da anonimo): le campagne
+   *  legate alla promo non si mostrano a chi ha già pagato o ha un pagamento
+   *  in verifica (launchPromoOfferFor). */
+  plan?: string | null;
   predictions: Prediction[];
   tennisMatches: TennisMatch[];
   query: string;
@@ -8395,6 +8400,9 @@ function HomeLobby({
   const liveMap = useLive();
   const liveTennisMap = useLiveTennis();
   const it = lang === "it";
+  // #XMAS-BANNER-1211 — l'orologio da 60 s della promo: a scheda aperta il
+  // banner di Natale sparisce da solo alla scadenza e torna quello di prima.
+  const promoNow = useLaunchPromoNow();
 
   const winLabel = pick5(lang, { it: "vince", en: "to win", es: "gana", fr: "gagne", ru: "победа" });
   const drawLabel = pick5(lang, { it: "Pareggio", en: "Draw", es: "Empate", fr: "Match nul", ru: "Ничья" });
@@ -8940,7 +8948,7 @@ function HomeLobby({
   // delle pagine tool. A chi ha il Pro, Deep Analysis non compare: sarebbe la
   // pubblicità di ciò che ha già comprato — lo dice già `audiences`.
   const deepDives = view !== "home" ? null : (() => {
-    const campaigns = campaignsFor("desk-feed", isPro ? "premium" : "free");
+    const campaigns = campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan });
     // Round 8: DUE, come il riferimento — non quattro. Quattro creativi da
     // 1120×630 uno dietro l'altro erano mezza Home di pubblicità della casa
     // dopo il board, e alla terza card nessuno le guarda più. Gli altri
@@ -9072,14 +9080,14 @@ function HomeLobby({
   // passa da Home a Calcio non rivede gli stessi due creativi.
   const gridFeed = useMemo(() => {
     if (view !== "football" && view !== "tennis") return [];
-    const all = campaignsFor("desk-feed", isPro ? "premium" : "free").filter((c) => c.creative);
+    const all = campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan }).filter((c) => c.creative);
     // Il soggetto della foto decide la sezione: un creativo col calciatore in
     // mezzo alle schede di tennis è la cosa più fuori posto della pagina.
     const mine = view === "tennis"
       ? all.filter((c) => campaignSport(c) === "tennis")
       : all.filter((c) => campaignSport(c) !== "tennis");
     return mine.reverse();
-  }, [view, isPro]);
+  }, [view, isPro, promoNow, plan]);
   // «Senza abbondare» (Andrea, 22/09): due per fascia, uno ogni sei card.
   const GRID_TILES_MAX = 2;
   const GRID_EVERY = 6;
@@ -9534,6 +9542,7 @@ function UnifiedBetsTab({
   onGoPro,
   autoOpenKey,
   onAutoOpenClose,
+  plan,
 }: {
   predictions: Prediction[];
   fpOdds: Record<string, FpOddsEntry>;
@@ -9547,6 +9556,8 @@ function UnifiedBetsTab({
   isPremiumClient?: boolean;
   /** Pro vero (non «sbloccato»): gate della fascia Pro e del rail. */
   isProClient?: boolean;
+  /** #XMAS-BANNER-1211 — piano del profilo, per le campagne legate alla promo. */
+  plan?: string | null;
   isLoggedIn: boolean;
   tennisIsPlaceholder?: boolean;
   onBannerCta?: (href: string) => boolean;
@@ -9646,6 +9657,7 @@ function UnifiedBetsTab({
           onGoPro={onGoPro}
           isLoggedIn={isLoggedIn}
           onRegister={onRegister}
+          plan={plan}
         />
         {autoOpenKey && (
           <MatchDetailHost
@@ -11201,6 +11213,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                  fascia Pro e il richiamo del rail non devono comparire a chi
                  il Pro ce l'ha già. Stesso gate del pulsante in nav. */
               isProClient={!!clientProfile && profileHasPremium(clientProfile)}
+              plan={clientProfile?.plan ?? null}
               isLoggedIn={hasClientProfile}
               tennisIsPlaceholder={tennisIsPlaceholder}
               hitRate={historyV2Stats && isRateMeaningful(v2Head.n) && v2Head.winRate
