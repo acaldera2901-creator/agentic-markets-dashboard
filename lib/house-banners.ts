@@ -10,6 +10,8 @@
 // Tono copy: probabilità / edge (Dixon-Coles + xG). Niente "vinci/guadagna
 // garantito" — coerente con la linea non-gambling.
 
+import { launchPromoOfferFor } from "./launch-promo-client";
+
 export type Lang = "it" | "en" | "es" | "fr" | "ru";
 
 /** Chi sta guardando, segmentato per PACCHETTO (#HOUSE-PHOTO-1):
@@ -126,6 +128,12 @@ export interface HouseCampaign {
    *  solo <Link> con l'<img>: NIENTE footer con una seconda CTA, sarebbe doppia.
    *  `sm` è il derivato 560w per lo srcset (i master sono 1120w). */
   creative?: { src: string; sm: string };
+  /** #XMAS-BANNER-1211 — campagna legata alla promo di lancio: esiste solo se
+   *  `launchPromoOfferFor(plan, now)` è vera E prima di `until` (la data cotta
+   *  nei pixel). Finché è visibile prende il posto di `replaces` (stesso slot),
+   *  così non si aggiunge un banner: se ne sostituisce uno. Spenta o scaduta →
+   *  torna quello di prima, senza deploy. */
+  promo?: { until: string; replaces: string };
 }
 
 // ── Campagne ────────────────────────────────────────────────────────────────
@@ -288,6 +296,30 @@ export const HOUSE_CAMPAIGNS: HouseCampaign[] = [
   // qui servono solo ad `alt`/`aria-label` nelle 5 lingue, non si vedono.
   // Regola AD: un banner porta DOVE l'utente non è già — nessuno di questi punta
   // alla pagina che lo ospita.
+  //
+  // #XMAS-BANNER-1211 — Offerta di Natale Pro (Andrea, 11/12/2026): al posto del
+  // primo creativo (feed-best-bets) per anon/free, finché la promo di lancio è
+  // viva. Cifre e data sono cotte nei pixel ($29.99 → $15.00 primo mese, annuale
+  // $165.00, fino al 31/12/2026 23:59 UTC), quindi `until` è quella data anche se
+  // la env dicesse più tardi. Creativo EN per tutte le lingue (decisione di
+  // Andrea, 11/12): la barra sotto l'immagine resta tradotta come per gli altri.
+  {
+    id: "feed-xmas-pro50",
+    slot: "desk-feed",
+    format: "billboard",
+    audiences: ["anon", "free"],
+    glyphs: ["#g-trophy"],
+    copy: {
+      it: { eyebrow: "Offerta di Natale · Pro", headline: "Primo pagamento a metà prezzo", sub: "BetRedge Pro a metà prezzo sul primo pagamento. Fino al 31 dicembre, 23:59 UTC." },
+      en: { eyebrow: "Christmas offer · Pro", headline: "First payment at half price", sub: "BetRedge Pro at half price on your first payment. Until 31 December, 23:59 UTC." },
+      es: { eyebrow: "Oferta de Navidad · Pro", headline: "Primer pago a mitad de precio", sub: "BetRedge Pro a mitad de precio en el primer pago. Hasta el 31 de diciembre, 23:59 UTC." },
+      fr: { eyebrow: "Offre de Noël · Pro", headline: "Premier paiement à moitié prix", sub: "BetRedge Pro à moitié prix sur le premier paiement. Jusqu'au 31 décembre, 23:59 UTC." },
+      ru: { eyebrow: "Рождественское предложение · Pro", headline: "Первый платёж за полцены", sub: "BetRedge Pro за полцены при первом платеже. До 31 декабря, 23:59 UTC." },
+    },
+    cta: { href: "/plans", it: "Passa a Pro →", en: "Go Pro →", es: "Pasar a Pro →", fr: "Passer à Pro →", ru: "Перейти на Pro →" },
+    creative: { src: "/banners/andrea-picks/xmas-pro50-en.jpg", sm: "/banners/andrea-picks/xmas-pro50-en-sm.jpg" },
+    promo: { until: "2026-12-31T23:59:00Z", replaces: "feed-best-bets" },
+  },
   {
     id: "feed-best-bets",
     slot: "desk-feed",
@@ -583,15 +615,36 @@ export function audienceFromPlan(plan: string | null | undefined): HouseAudience
   return "free";
 }
 
+/** Contesto per le campagne `promo` (#XMAS-BANNER-1211). `now` dall'orologio da
+ *  60 s della promo (useLaunchPromoNow) così una scheda aperta a cavallo della
+ *  scadenza le toglie da sola; `plan` è il piano del profilo, che esclude anche
+ *  chi ha un pagamento in verifica. Senza `plan` si deduce dall'audience. */
+export interface CampaignContext {
+  now?: number;
+  plan?: string | null;
+}
+
+const PLAN_OF_AUDIENCE: Record<HouseAudience, string | null> = { anon: null, free: "free", base: "base", premium: "premium" };
+
 /** Prima campagna valida per (slot, audience), o null se nessuna → slot non mostrato. */
-export function pickCampaign(slot: HouseSlot, audience: HouseAudience): HouseCampaign | null {
-  return HOUSE_CAMPAIGNS.find((c) => c.slot === slot && c.audiences.includes(audience)) ?? null;
+export function pickCampaign(slot: HouseSlot, audience: HouseAudience, ctx?: CampaignContext): HouseCampaign | null {
+  return campaignsFor(slot, audience, ctx)[0] ?? null;
 }
 
 /** Tutte le campagne valide per (slot, audience), in ordine di priorità (#HOUSE-PHOTO-1).
- *  Usato per intercalare banner DIVERSI tra le card prediction (rotazione per indice). */
-export function campaignsFor(slot: HouseSlot, audience: HouseAudience): HouseCampaign[] {
-  return HOUSE_CAMPAIGNS.filter((c) => c.slot === slot && c.audiences.includes(audience));
+ *  Usato per intercalare banner DIVERSI tra le card prediction (rotazione per indice).
+ *  Una campagna `promo` visibile sostituisce quella che dichiara in `replaces`. */
+export function campaignsFor(slot: HouseSlot, audience: HouseAudience, ctx: CampaignContext = {}): HouseCampaign[] {
+  const now = ctx.now ?? Date.now();
+  const plan = ctx.plan !== undefined ? ctx.plan : PLAN_OF_AUDIENCE[audience];
+  const active = HOUSE_CAMPAIGNS.filter(
+    (c) =>
+      c.slot === slot &&
+      c.audiences.includes(audience) &&
+      (!c.promo || (now < Date.parse(c.promo.until) && launchPromoOfferFor(plan, now))),
+  );
+  const replaced = new Set(active.flatMap((c) => (c.promo ? [c.promo.replaces] : [])));
+  return active.filter((c) => !replaced.has(c.id));
 }
 
 /** Copy della campagna nella lingua richiesta, con fallback a en se la lingua
