@@ -41,7 +41,8 @@ describe("receiptEmail", () => {
   it("importo assente: nessuna riga inventata", () => {
     const m = receiptEmail(null, null, "premium", null, "en");
     expect(m.text).not.toMatch(/Amount/);
-    expect(m.text).toContain("Premium");
+    expect(m.text).toContain("BetRedge Pro");
+    expect(m.text).not.toMatch(/Premium|Base/);
   });
 });
 

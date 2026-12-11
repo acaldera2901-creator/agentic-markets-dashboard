@@ -2,7 +2,7 @@
 // Touchpoint email del CRM (#CRM-LIFECYCLE). Copy nelle 5 lingue del sito (it/en/es/fr/ru), tono doc.
 import type { Touchpoint } from "./crm";
 import { unsubToken } from "./crm-unsub";
-import { brandedShell, brandCta } from "./email";
+import { brandedShell, brandCta, brandHeading, brandText } from "./email";
 import { impressumLine } from "./legal-entity";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://betredge.com").replace(/\/$/, "");
@@ -49,24 +49,13 @@ function footer(identifier: string, lang: CrmLang): string {
   return `<p style="font-size:11px;color:#8b98a4;line-height:1.5;margin:0">${idline}<br>${contact} · <a href="${unsub}" style="color:#8b98a4;text-decoration:underline">${UNSUB_LABEL[lang]}</a><br>${DISCLAIMER[lang]}</p>`;
 }
 
-// #CRM-WEEKLY-PICK-0729 — etichetta del bottone quando il touchpoint porta alla
-// Weekly Pick invece che ai piani. "Weekly Pick" resta invariato in tutte e 5 le
-// lingue perché è il nome proprio del prodotto: è così che lo scrive la pagina
-// (`unlockTitle` in app/weekly-pick/page.tsx) in it/en/es/fr/ru. Il nome
-// descrittivo, invece, è tradotto ovunque — multipla della casa / house
-// accumulator / combinada de la casa / combiné de la maison / экспресс — e nei
-// body qui sotto si usa quello, così l'email parla la stessa lingua della pagina
-// su cui atterra.
+// Il nome Weekly Model Case è condiviso con la pagina del prodotto.
 const WEEKLY_PICK_CTA: L10n = {
-  it: "Vedi la Weekly Pick", en: "See the Weekly Pick", es: "Ver la Weekly Pick",
-  fr: "Voir la Weekly Pick", ru: "Открыть Weekly Pick",
+  it: "Vedi la Weekly Model Case", en: "See the Weekly Model Case", es: "Ver la Weekly Model Case",
+  fr: "Voir la Weekly Model Case", ru: "Открыть Weekly Model Case",
 };
 
-// `cta` è OPZIONALE: senza, il touchpoint si comporta esattamente come prima
-// (bottone "Apri BetRedge" → /plans). Serve perché un'email che parla
-// della Weekly Pick non può mandare alla pagina dei piani: il prodotto si compra
-// dalla sua pagina, e chiedere all'utente di ritrovarsela da solo è il modo più
-// semplice di perdere l'acquisto.
+// Una CTA specifica apre il contenuto descritto; il default apre i piani.
 type CrmCta = { path: string; label: L10n };
 // #CRM-FAKE-OFFERS-0805: `requiresLaunchPromo` marca i touchpoint che PARLANO di
 // uno sconto. Il cron non li invia se la promo di lancio non è attiva o se quell
@@ -121,11 +110,11 @@ export const CRM_TOUCHPOINTS: CrmTouchpoint[] = [
       es: "¿Quieres ver el cuadro completo?", fr: "Envie de voir le tableau complet ?",
       ru: "Хотите увидеть полную картину?" },
     body: {
-      it: "Nel Free vedi 3 pick per sport al giorno. Pro toglie il tetto e aggiunge la Deep Analysis su forma e campo, più il Match Builder e la Weekly Pick. La Weekly Pick — la multipla della casa, una a settimana — puoi anche sbloccarla da sola, una tantum, senza abbonarti.",
-      en: "Free shows 3 picks per sport a day. Pro removes the cap and adds Deep Analysis on form and venue, plus Match Builder and the Weekly Pick. You can also unlock the Weekly Pick on its own — the house accumulator, one a week — as a one-off, without subscribing.",
-      es: "En Free ves 3 picks por deporte al día. Pro elimina el límite y añade el Deep Analysis de forma y campo, más el Match Builder y la Weekly Pick. La Weekly Pick — la combinada de la casa, una por semana — también puedes desbloquearla por separado, una sola vez, sin suscribirte.",
-      fr: "En Free, vous voyez 3 pronostics par sport et par jour. Pro supprime le plafond et ajoute la Deep Analysis (forme, terrain), le Match Builder et la Weekly Pick. La Weekly Pick — le combiné de la maison, un par semaine — peut aussi se débloquer seule, en une fois, sans abonnement.",
-      ru: "В Free вы видите 3 пика по каждому виду спорта в день. Pro снимает лимит и добавляет Deep Analysis по форме и полю, а также Match Builder и Weekly Pick. Weekly Pick — экспресс от команды, один в неделю — можно открыть и отдельно, разовой покупкой, без подписки." } },
+      it: "Una probabilità è il punto di partenza. Con Pro puoi leggere la Deep Analysis dove disponibile, confrontare calcio e tennis e approfondire il Weekly Model Case. Apri una partita e scopri i fattori dietro al modello.",
+      en: "A probability is the starting point. With Pro, read Deep Analysis where available, explore football and tennis, and dig into the Weekly Model Case. Open a match to see the factors behind the model.",
+      es: "Una probabilidad es el punto de partida. Con Pro, lee el Deep Analysis donde esté disponible, explora fútbol y tenis y profundiza en el Weekly Model Case. Abre un partido y descubre los factores del modelo.",
+      fr: "Une probabilité est un point de départ. Avec Pro, consultez la Deep Analysis quand elle est disponible, explorez le football et le tennis et approfondissez le Weekly Model Case. Ouvrez un match pour découvrir les facteurs du modèle.",
+      ru: "Вероятность — это отправная точка. С Pro читайте Deep Analysis там, где он доступен, изучайте футбол и теннис и разбирайте Weekly Model Case. Откройте матч, чтобы увидеть факторы модели." } },
   // #CRM-FAKE-OFFERS-0805 — questo touchpoint prometteva "−20% per 72h" a un
   // countdown per-utente. Nel codice il −20% NON È MAI ESISTITO (l'unico sconto è
   // LAUNCH_PROMO_DISCOUNT = 50%, solo primo acquisto), quindi era una promessa che
@@ -150,40 +139,48 @@ export const CRM_TOUCHPOINTS: CrmTouchpoint[] = [
       it: "Passa a Pro", en: "Go Pro", es: "Pásate a Pro", fr: "Passer à Pro", ru: "Перейти на Pro" } } },
   { key: "acq_day14_reminder", flow: "acquisition", day: 14,
     subject: {
-      it: "Ultimo promemoria: l'upgrade ti aspetta", en: "Last reminder: your upgrade is waiting",
-      es: "Último recordatorio: tu upgrade te espera", fr: "Dernier rappel : votre upgrade vous attend",
-      ru: "Последнее напоминание: апгрейд ждёт вас" },
+      it: "Più contesto per leggere una partita",
+      en: "More context for every match",
+      es: "Más contexto para cada partido",
+      fr: "Plus de contexte pour chaque match",
+      ru: "Больше контекста для каждого матча" },
     body: {
-      it: "È l'ultima nota sull'upgrade per ora. Il Free ti ha dato un assaggio del modello: Pro ti dà il quadro intero, ogni settimana.",
-      en: "This is the last note about upgrading for now. Free gave you a glimpse of the model — Pro gives you the full picture, every week.",
-      es: "Es la última nota sobre el upgrade por ahora. El Free te dio una muestra del modelo: Pro te da el cuadro completo, cada semana.",
-      fr: "C'est le dernier message sur l'upgrade pour l'instant. Le Free vous a donné un aperçu du modèle : Pro vous donne le tableau complet, chaque semaine.",
-      ru: "Это пока последнее письмо об апгрейде. Free дал вам представление о модели — Pro даёт полную картину каждую неделю." } },
+      it: "Passa dal numero al contesto: Pro apre tutte le partite del giorno di calcio e tennis e l’analisi completa dove disponibile. Puoi confrontare le probabilità del modello con le quote di mercato e valutare tu ogni incontro.",
+      en: "Go from numbers to context: Pro opens every football and tennis match of the day and full analysis where available. Compare model probabilities with market odds and make your own assessment.",
+      es: "Pasa del número al contexto: Pro abre todos los partidos del día de fútbol y tenis y el análisis completo donde esté disponible. Compara las probabilidades del modelo con las cuotas y haz tu propia valoración.",
+      fr: "Passez des chiffres au contexte : Pro ouvre tous les matchs du jour en football et en tennis et l’analyse complète quand elle est disponible. Comparez probabilités du modèle et cotes pour vous faire votre propre avis.",
+      ru: "От цифр к контексту: Pro открывает все матчи дня по футболу и теннису и полный анализ там, где он доступен. Сравнивайте вероятности модели с коэффициентами и делайте собственные выводы." } },
   // #CRM-FAKE-OFFERS-0805: prometteva "−30% per 48h", sconto mai esistito.
   { key: "acq_day21_last_chance", flow: "acquisition", day: 21, requiresLaunchPromo: true,
     subject: {
-      it: "Ultima occasione — angolo nuovo", en: "Last chance — a fresh angle", es: "Última oportunidad — un ángulo nuevo",
-      fr: "Dernière chance — un angle nouveau", ru: "Последний шанс — новый взгляд" },
+      it: "Il tuo primo Pro a metà prezzo",
+      en: "Your first Pro payment at half price",
+      es: "Tu primer pago Pro a mitad de precio",
+      fr: "Votre premier paiement Pro à moitié prix",
+      ru: "Первый платёж Pro за полцены" },
     body: {
-      it: "Non i soliti pronostici: una opinione sola, calibrata, misurata. Il board completo, e il primo acquisto è a metà prezzo fino al {deadline}.",
-      en: "Not the usual tips: one calibrated, measured opinion. The full board — and your first purchase is half price until {deadline}.",
-      es: "No los pronósticos de siempre: una sola opinión, calibrada y medida. El board completo, y tu primera compra a mitad de precio hasta el {deadline}.",
-      fr: "Pas les pronostics habituels : une seule opinion, calibrée et mesurée. Le board complet, et votre premier achat à moitié prix jusqu'au {deadline}.",
-      ru: "Не обычные прогнозы: одно мнение, откалиброванное и взвешенное. Полный борд — и первая покупка за полцены до {deadline}." } },
+      it: "BetRedge Pro costa $29.99 al mese o $329.99 l'anno. Fino al {deadline} il primo pagamento, mensile o annuale, costa la metà. Pro apre le partite del giorno di calcio e tennis, l'analisi completa dove disponibile, il Weekly Model Case e le probabilità del modello accanto alle quote di mercato. Lo sconto si applica da solo al checkout. Se paghi con carta, l'abbonamento si rinnova a prezzo pieno finché non lo disdici.",
+      en: "BetRedge Pro is $29.99 a month or $329.99 a year. Until {deadline}, your first payment, monthly or annual, is half price. Pro opens the day's football and tennis matches, the full analysis where available, the Weekly Model Case, and the model's probabilities next to the market odds. The discount applies automatically at checkout. If you pay by card, the subscription renews at full price until you cancel.",
+      es: "BetRedge Pro cuesta $29.99 al mes o $329.99 al año. Hasta el {deadline}, tu primer pago, mensual o anual, cuesta la mitad. Pro abre los partidos del día de fútbol y tenis, el análisis completo donde esté disponible, el Weekly Model Case y las probabilidades del modelo junto a las cuotas del mercado. El descuento se aplica solo al pagar. Si pagas con tarjeta, la suscripción se renueva a precio completo hasta que la canceles.",
+      fr: "BetRedge Pro coûte $29.99 par mois ou $329.99 par an. Jusqu'au {deadline}, votre premier paiement, mensuel ou annuel, coûte moitié moins. Pro ouvre les matchs du jour en football et en tennis, l'analyse complète quand elle est disponible, le Weekly Model Case et les probabilités du modèle à côté des cotes du marché. La remise s'applique automatiquement au paiement. Si vous payez par carte, l'abonnement se renouvelle au plein tarif jusqu'à ce que vous le résiliiez.",
+      ru: "BetRedge Pro стоит $29.99 в месяц или $329.99 в год. До {deadline} первый платёж, месячный или годовой, стоит вдвое меньше. Pro открывает матчи дня по футболу и теннису, полный анализ там, где он доступен, Weekly Model Case и вероятности модели рядом с рыночными коэффициентами. Скидка применяется автоматически при оплате. При оплате картой подписка продлевается по полной цене, пока вы её не отмените." } },
   // #CRM-FAKE-OFFERS-0805: prometteva "−30% + 3 giorni di prova Pro". Nel prodotto
   // NON esiste né il −30% né alcun meccanismo di trial (verificato: l'unico
   // "trialing" è lo stato di una subscription Stripe, che leggiamo, non concediamo).
   // Erano due promesse impossibili nella stessa email, e ne sono uscite 2 copie.
   { key: "acq_day28_final", flow: "acquisition", day: 28, requiresLaunchPromo: true,
     subject: {
-      it: "Offerta di lancio: ultima chiamata", en: "Launch offer: final call", es: "Oferta de lanzamiento: última llamada",
-      fr: "Offre de lancement : dernier appel", ru: "Стартовое предложение: последний шанс" },
+      it: "Il tuo primo Pro a metà prezzo",
+      en: "Your first Pro payment at half price",
+      es: "Tu primer pago Pro a mitad de precio",
+      fr: "Votre premier paiement Pro à moitié prix",
+      ru: "Первый платёж Pro за полцены" },
     body: {
-      it: "Ultima spinta: il primo acquisto è a metà prezzo fino al {deadline} — poi si torna a prezzo pieno. Se preferisci provare senza abbonarti, la Weekly Pick si sblocca da sola.",
-      en: "Final push: your first purchase is half price until {deadline} — then it's back to full price. If you'd rather try without subscribing, the Weekly Pick unlocks on its own.",
-      es: "Último empujón: tu primera compra está a mitad de precio hasta el {deadline} — después se vuelve al precio completo. Si prefieres probar sin suscribirte, la Weekly Pick se desbloquea por separado.",
-      fr: "Dernier coup de pouce : votre premier achat est à moitié prix jusqu'au {deadline} — ensuite, retour au plein tarif. Si vous préférez essayer sans abonnement, la Weekly Pick se débloque seule.",
-      ru: "Последний рывок: первая покупка за полцены до {deadline} — потом снова полная цена. Если хотите попробовать без подписки, Weekly Pick открывается отдельно." } },
+      it: "BetRedge Pro costa $29.99 al mese o $329.99 l'anno. Fino al {deadline} il primo pagamento, mensile o annuale, costa la metà. Pro apre le partite del giorno di calcio e tennis, l'analisi completa dove disponibile, il Weekly Model Case e le probabilità del modello accanto alle quote di mercato. Lo sconto si applica da solo al checkout. Se paghi con carta, l'abbonamento si rinnova a prezzo pieno finché non lo disdici.",
+      en: "BetRedge Pro is $29.99 a month or $329.99 a year. Until {deadline}, your first payment, monthly or annual, is half price. Pro opens the day's football and tennis matches, the full analysis where available, the Weekly Model Case, and the model's probabilities next to the market odds. The discount applies automatically at checkout. If you pay by card, the subscription renews at full price until you cancel.",
+      es: "BetRedge Pro cuesta $29.99 al mes o $329.99 al año. Hasta el {deadline}, tu primer pago, mensual o anual, cuesta la mitad. Pro abre los partidos del día de fútbol y tenis, el análisis completo donde esté disponible, el Weekly Model Case y las probabilidades del modelo junto a las cuotas del mercado. El descuento se aplica solo al pagar. Si pagas con tarjeta, la suscripción se renueva a precio completo hasta que la canceles.",
+      fr: "BetRedge Pro coûte $29.99 par mois ou $329.99 par an. Jusqu'au {deadline}, votre premier paiement, mensuel ou annuel, coûte moitié moins. Pro ouvre les matchs du jour en football et en tennis, l'analyse complète quand elle est disponible, le Weekly Model Case et les probabilités du modèle à côté des cotes du marché. La remise s'applique automatiquement au paiement. Si vous payez par carte, l'abonnement se renouvelle au plein tarif jusqu'à ce que vous le résiliiez.",
+      ru: "BetRedge Pro стоит $29.99 в месяц или $329.99 в год. До {deadline} первый платёж, месячный или годовой, стоит вдвое меньше. Pro открывает матчи дня по футболу и теннису, полный анализ там, где он доступен, Weekly Model Case и вероятности модели рядом с рыночными коэффициентами. Скидка применяется автоматически при оплате. При оплате картой подписка продлевается по полной цене, пока вы её не отмените." } },
   // Chiude la scala: dice "non ti scriviamo più", quindi deve stare DOPO le offerte.
   // Nella sequenza originale di Steve era al giorno 14, prima di due sconti.
   { key: "acq_day35_door_open", flow: "acquisition", day: 35,
@@ -192,11 +189,11 @@ export const CRM_TOUCHPOINTS: CrmTouchpoint[] = [
       es: "No más recordatorios, la puerta sigue abierta", fr: "Plus de rappels — la porte reste ouverte",
       ru: "Больше никаких напоминаний — дверь открыта" },
     body: {
-      it: "Non ti scriviamo più sull'upgrade. Il piano gratuito resta tuo: quando vorrai l'accesso completo a predizioni, edge, stake e analisi, Pro è lì.",
-      en: "We won't write about upgrading again. Your free plan isn't going anywhere — whenever you want full access to predictions, edge, stake and analysis, Pro will be here.",
-      es: "No volveremos a escribirte sobre el upgrade. Tu plan gratuito sigue siendo tuyo: cuando quieras acceso completo a predicciones, edge, stake y análisis, Pro estará ahí.",
-      fr: "Nous ne reviendrons plus sur l'upgrade. Votre plan gratuit reste le vôtre : quand vous voudrez l'accès complet aux pronostics, à l'edge, aux mises et aux analyses, Pro sera là.",
-      ru: "Мы больше не будем писать об апгрейде. Бесплатный план остаётся вашим: когда захотите полный доступ к прогнозам, edge, ставкам и анализу — Pro на месте." } },
+      it: "Qui termina questa sequenza di promemoria. Il tuo piano Free resta disponibile, con 3 pick per sport al giorno. Quando vorrai esplorare tutte le partite di calcio e tennis e le analisi disponibili, troverai Pro nella pagina dei piani.",
+      en: "This reminder sequence ends here. Your Free plan stays available, with 3 picks per sport per day. Whenever you want to explore every football and tennis match and the available analysis, find Pro on the plans page.",
+      es: "Aquí termina esta secuencia de recordatorios. Tu plan Free sigue disponible, con 3 picks por deporte al día. Cuando quieras explorar todos los partidos de fútbol y tenis y los análisis disponibles, encontrarás Pro en la página de planes.",
+      fr: "Cette séquence de rappels se termine ici. Votre plan Free reste disponible, avec 3 pronostics par sport et par jour. Pour explorer tous les matchs de football et de tennis et les analyses disponibles, retrouvez Pro sur la page des plans.",
+      ru: "Эта серия напоминаний завершается. Free остаётся доступен: 3 прогноза по каждому виду спорта в день. Когда захотите изучить все матчи по футболу и теннису и доступный анализ, Pro будет на странице тарифов." } },
   { key: "ret_7d_before", flow: "retention", day: 7,
     subject: {
       it: "Il tuo accesso scade tra 7 giorni", en: "Your access expires in 7 days", es: "Tu acceso caduca en 7 días",
@@ -257,14 +254,12 @@ export const CRM_TOUCHPOINTS: CrmTouchpoint[] = [
       it: "Riprendi da dove eri", en: "Continue from where you stopped", es: "Retoma donde lo dejaste",
       fr: "Reprenez là où vous en étiez", ru: "Вернитесь туда, где остановились" },
     body: {
-      it: "Il board continua a girare. Rientra quando vuoi: i tuoi dati ti aspettano. Se preferisci ripartire in leggerezza, la Weekly Pick si sblocca da sola: la multipla della casa di questa settimana, senza abbonamento.",
-      en: "The board keeps running. Come back anytime: your data is waiting. If you'd rather start light, the Weekly Pick unlocks on its own: this week's house accumulator, no subscription.",
-      es: "El board sigue girando. Vuelve cuando quieras: tus datos te esperan. Si prefieres empezar ligero, la Weekly Pick se desbloquea por separado: la combinada de la casa de esta semana, sin suscripción.",
-      fr: "Le board continue de tourner. Revenez quand vous voulez : vos données vous attendent. Si vous préférez reprendre en douceur, la Weekly Pick se débloque seule : le combiné de la maison de cette semaine, sans abonnement.",
-      ru: "Борд продолжает работать. Возвращайтесь в любой момент: ваши данные вас ждут. Если хотите вернуться налегке, Weekly Pick открывается отдельно: экспресс от команды на эту неделю, без подписки." },
-    // Questo è l'unico touchpoint che porta ALLA Weekly Pick invece che ai piani:
-    // per un ex-pagante lo sblocco singolo è il rientro più leggero che esista, e
-    // mandarlo alla pagina dei piani sarebbe chiedergli di nuovo un abbonamento.
+      it: "Vuoi rivedere il modello in azione? Il Weekly Model Case raccoglie un approfondimento settimanale. Apri la pagina per leggere il caso e le condizioni di accesso attuali, poi decidi se tornare a Pro.",
+      en: "Want to see the model in action again? The Weekly Model Case brings together a weekly analysis. Open the page to explore the case and current access conditions, then decide whether to return to Pro.",
+      es: "¿Quieres volver a ver el modelo en acción? El Weekly Model Case reúne un análisis semanal. Abre la página para explorar el caso y las condiciones de acceso actuales, y decide si vuelves a Pro.",
+      fr: "Envie de revoir le modèle en action ? Le Weekly Model Case propose une analyse hebdomadaire. Ouvrez la page pour découvrir le cas et les conditions d’accès actuelles, puis décidez si vous souhaitez revenir à Pro.",
+      ru: "Хотите снова увидеть модель в работе? Weekly Model Case — это еженедельный разбор. Откройте страницу, изучите пример и текущие условия доступа, затем решите, возвращаться ли к Pro." },
+    // Questo touchpoint apre direttamente il caso settimanale descritto.
     cta: { path: "/weekly-model-case", label: WEEKLY_PICK_CTA } },
   // #CRM-COPY-TRUTHFUL-0817: prometteva "un'offerta riservata / private offer"
   // che non esiste — e NON era nemmeno promo-gated, quindi il CTA portava al
@@ -277,21 +272,21 @@ export const CRM_TOUCHPOINTS: CrmTouchpoint[] = [
       it: "Cosa resta chiuso sul piano Free", en: "What stays locked on Free", es: "Qué sigue cerrado en el plan Free",
       fr: "Ce qui reste fermé sur le plan Free", ru: "Что остаётся закрытым на тарифе Free" },
     body: {
-      it: "Sul Free vedi 3 pick per sport al giorno: il resto del board, con edge, stake e closing line value, resta chiuso. Riattiva quando vuoi — i tuoi dati e il tuo storico sono ancora al loro posto.",
-      en: "On Free you see 3 picks per sport a day: the rest of the board, with edge, stake and closing line value, stays locked. Reactivate whenever you want — your data and history are still in place.",
-      es: "En Free ves 3 picks por deporte al día: el resto del board, con edge, stake y closing line value, sigue cerrado. Reactiva cuando quieras — tus datos y tu historial siguen en su sitio.",
-      fr: "En Free vous voyez 3 pronostics par sport et par jour : le reste du board, avec edge, mise et closing line value, reste fermé. Réactivez quand vous voulez — vos données et votre historique sont toujours en place.",
-      ru: "На Free вы видите 3 прогноза по каждому виду спорта в день: остальной борд — с edge, размером ставки и closing line value — остаётся закрыт. Возвращайтесь когда захотите — ваши данные и история на месте." } },
+      it: "Il Free ti dà 3 pick per sport al giorno. Pro apre tutte le partite del giorno di calcio e tennis, con l’analisi completa dove disponibile e il Weekly Model Case. Confronta i piani e scegli l’accesso adatto a te.",
+      en: "Free gives you 3 picks per sport each day. Pro opens every football and tennis match of the day, full analysis where available, and the Weekly Model Case. Compare plans and choose the access that fits you.",
+      es: "Free te da 3 picks por deporte al día. Pro abre todos los partidos del día de fútbol y tenis, el análisis completo donde esté disponible y el Weekly Model Case. Compara los planes y elige tu acceso.",
+      fr: "Free vous donne 3 pronostics par sport et par jour. Pro ouvre tous les matchs du jour en football et en tennis, l’analyse complète quand elle est disponible et le Weekly Model Case. Comparez les plans et choisissez votre accès.",
+      ru: "Free даёт 3 прогноза по каждому виду спорта в день. Pro открывает все матчи дня по футболу и теннису, полный анализ там, где он доступен, и Weekly Model Case. Сравните тарифы и выберите подходящий доступ." } },
   { key: "wb_day21_final", flow: "winback", day: 21,
     subject: {
       it: "Ultimo promemoria", en: "Last reminder", es: "Último recordatorio",
       fr: "Dernier rappel", ru: "Последнее напоминание" },
     body: {
-      it: "Ultimo richiamo prima di tornare al flusso Free. Riattiva per non perdere lo storico.",
-      en: "Last call before returning to the Free flow. Reactivate to keep your history.",
-      es: "Última llamada antes de volver al flujo Free. Reactiva para no perder tu historial.",
-      fr: "Dernier rappel avant le retour au flux Free. Réactivez pour ne pas perdre votre historique.",
-      ru: "Последний сигнал перед возвратом на тариф Free. Активируйте снова, чтобы не потерять историю." } },
+      it: "Questo è l’ultimo messaggio di questa sequenza. Puoi continuare con il piano Free: il tuo account e lo storico restano disponibili. Se vorrai tornare alle analisi Pro, potrai farlo dalla pagina dei piani.",
+      en: "This is the last message in this sequence. You can continue with Free: your account and history remain available. Whenever you want Pro analysis again, you can return from the plans page.",
+      es: "Este es el último mensaje de esta secuencia. Puedes seguir con Free: tu cuenta y tu historial siguen disponibles. Si quieres volver a los análisis Pro, puedes hacerlo desde la página de planes.",
+      fr: "C’est le dernier message de cette séquence. Vous pouvez continuer avec Free : votre compte et votre historique restent disponibles. Pour retrouver les analyses Pro, rendez-vous sur la page des plans.",
+      ru: "Это последнее письмо в этой серии. Вы можете продолжать с Free: аккаунт и история остаются доступны. Вернуться к анализу Pro можно в любое время на странице тарифов." } },
 ];
 
 // Le chiavi dei touchpoint che parlano di sconto. Derivata dai dati, non scritta
@@ -374,6 +369,26 @@ export function renewalClause(lang: CrmLang, planSource?: string | null): string
   return "";
 }
 
+
+const ACCOUNT_LABEL: L10n = {
+      it: "Gestisci il tuo piano",
+      en: "Manage your plan",
+      es: "Gestiona tu plan",
+      fr: "Gérer votre plan",
+      ru: "Управлять тарифом" };
+const RECURRING_SUBJECT: L10n = {
+      it: "Il prossimo periodo Pro: tra {days} giorni",
+      en: "Your next Pro period: in {days} days",
+      es: "Tu próximo periodo Pro: en {days} días",
+      fr: "Votre prochaine période Pro : dans {days} jours",
+      ru: "Следующий период Pro: через {days} дн." };
+const RECURRING_BODY: L10n = {
+      it: "Il periodo Pro attuale sta per concludersi. Il tuo piano si rinnova da solo, salvo disdetta: non serve un nuovo acquisto. Apri il profilo per verificare lo stato dell’abbonamento e gestirlo. Se hai già cancellato, l’accesso Pro termina alla fine del periodo pagato.",
+      en: "Your current Pro period is coming to an end. Your subscription renews automatically unless cancelled: you do not need to buy another plan. Open your profile to check and manage your subscription. If you have already cancelled, Pro access ends at the end of the paid period.",
+      es: "Tu periodo Pro actual está por terminar. La suscripción se renueva automáticamente salvo cancelación: no necesitas comprar otro plan. Abre tu perfil para comprobar y gestionar la suscripción. Si ya la has cancelado, Pro termina al finalizar el periodo pagado.",
+      fr: "Votre période Pro actuelle arrive à son terme. L’abonnement se renouvelle automatiquement sauf résiliation : aucun nouvel achat n’est nécessaire. Ouvrez votre profil pour vérifier et gérer l’abonnement. Si vous avez déjà résilié, Pro prend fin à la fin de la période payée.",
+      ru: "Текущий период Pro подходит к концу. Подписка продлевается автоматически, если не отменена: покупать другой тариф не нужно. Откройте профиль, чтобы проверить статус и управлять подпиской. Если вы уже отменили её, доступ Pro завершится в конце оплаченного периода." };
+
 export function renderCrm(
   key: string,
   lang: CrmLang,
@@ -385,13 +400,19 @@ export function renderCrm(
   // Destinazione: i piani per default, la pagina del prodotto se il touchpoint ne
   // dichiara una. Il parametro `crm=<key>` resta su ENTRAMBE le strade — è quello
   // che permette di attribuire una conversione all'email che l'ha generata, e
-  // perderlo sul percorso nuovo renderebbe la Weekly Pick l'unica cosa non
+  // perderlo sul percorso nuovo renderebbe la Weekly Model Case l'unica cosa non
   // misurabile del CRM.
-  const path = t.cta?.path ?? "/plans";
+  const recurring = t.flow === "retention" && ["shopify", "stripe"].includes((opts?.planSource ?? "").trim().toLowerCase());
+  const path = recurring ? "/app" : key === "onb_activate" ? "/app" : t.cta?.path ?? "/plans";
   const sep = path.includes("?") ? "&" : "?";
   const href = `${SITE}${path}${sep}crm=${encodeURIComponent(t.key)}`;
-  const label = t.cta?.label[lang] ?? OPEN_LABEL[lang];
+  const label = recurring ? ACCOUNT_LABEL[lang] : t.cta?.label[lang] ?? OPEN_LABEL[lang];
   let body = t.body[lang];
+  let subject = t.subject[lang];
+  if (t.flow === "retention") {
+    body = recurring ? RECURRING_BODY[lang] : `${t.body[lang].replace("{renewal}", "")} {renewal}`;
+    if (recurring) subject = RECURRING_SUBJECT[lang].replace("{days}", String(t.day));
+  }
   // Un token non sostituito finirebbe letteralmente nell'inbox ("fino al
   // {deadline}"), quindi senza una data VERA non si renderizza affatto: chi
   // chiama tratta il null come "niente da inviare". Fail-closed, come lo sconto.
@@ -411,10 +432,10 @@ export function renderCrm(
   }
   const unsub = `${SITE}/api/crm/unsubscribe?t=${unsubToken(identifier)}`;
   const unl = UNSUB_LABEL[lang];
-  const inner = `<p style="font-size:14px;line-height:1.6;margin:0;color:#cdd6dd;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">${body}</p>${brandCta(label, href)}`;
+  const inner = `${brandHeading(subject)}${body.split(/\n\n/).map(brandText).join("")}${brandCta(label, href)}`;
   return {
-    subject: t.subject[lang],
-    html: brandedShell(inner, { lang, footerHtml: footer(identifier, lang) }),
+    subject,
+    html: brandedShell(inner, { lang, hero: t.flow === "winback" || t.flow === "retention" ? "history" : "analysis", heroHref: href, footerHtml: footer(identifier, lang) }),
     text: `${body}\n\n${label}: ${href}\n\n— ${unl}: ${unsub}`,
     unsubUrl: unsub,
   };
