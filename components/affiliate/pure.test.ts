@@ -206,3 +206,22 @@ describe("copy «come funzionano i livelli»", () => {
     }
   });
 });
+
+// #LEGAL-STEVE-1207 — Termini affiliati §1: l'iscrizione chiede l'accettazione
+// separata delle sezioni 7, 7A e 8. La spunta deve nominare quelle, coi titoli
+// pubblicati su /affiliates/terms (il testo EN è quello vincolante).
+describe("spunta d'iscrizione = Termini §1", () => {
+  it("nomina le sezioni 7, 7A e 8 coi titoli pubblicati", async () => {
+    const { readFileSync } = await import("node:fs");
+    const page = readFileSync("app/affiliates/terms/page.tsx", "utf8");
+    for (const title of ["7. Conduct and beneficiary information", "7A. Promotion rules", "8. Suspension, leaving and changes"]) {
+      expect(page).toContain(`title="${title}"`);
+    }
+    expect(page).toContain("(Sections 7, 7A and 8)");
+    expect(AFF_COPY.en.enroll.onerous).toBe(
+      "I specifically accept sections 7 (conduct and beneficiary information), 7A (promotion rules) and 8 (suspension, leaving and changes) of the Terms.",
+    );
+    expect(AFF_COPY.it.enroll.onerous).toMatch(/sezioni 7 \(.+\), 7A \(.+\) e 8 \(.+\)/);
+    for (const lang of ["it", "en"] as const) expect(AFF_COPY[lang].enroll.onerous).not.toMatch(/\b(4|6) \(/);
+  });
+});

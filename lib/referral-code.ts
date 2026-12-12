@@ -5,8 +5,18 @@
 // - scadenza: un ref più vecchio di 60gg viene ignorato (e ripulito) → niente
 //   attribuzione "eterna" a un click vecchio mesi.
 // - backward-compat: i vecchi valori in chiaro (senza timestamp) restano validi.
+// - consenso (#AMREF-CONSENT-1207): la privacy pubblicata elenca am_ref come
+//   «Consent required: Yes (not strictly necessary)». Si scrive e si rilegge
+//   in localStorage SOLO con gdpr_consent === "accepted" (la stessa chiave e lo
+//   stesso evento del CookieBanner). Senza consenso il codice resta in memoria
+//   per la sola pagina aperta e la URL resta la rete di sicurezza: è la regola
+//   di §2.3 della privacy («otherwise we read the parameters present on the
+//   sign-up request itself»). Se l'Accept arriva dopo, il codice in memoria
+//   viene scritto allora.
 
 const KEY = "am_ref";
+const CONSENT_KEY = "gdpr_consent";
+const CONSENT_EVENT = "betredge:gdpr-consent";
 const MAX_AGE_MS = 60 * 24 * 60 * 60 * 1000; // 60 giorni
 const RE = /^[A-Z0-9_-]{2,20}$/;
 
@@ -22,6 +32,7 @@ export function normalizeRefCode(raw: string): string | null {
 // Legge il codice referral valido e non scaduto (o null).
 export function readRefCode(): string | null {
   if (typeof window === "undefined") return null;
+  if (!hasConsent()) return null;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return null;
@@ -54,6 +65,7 @@ export function readRefCode(): string | null {
 export function currentRefCode(search?: string): string | null {
   const stored = readRefCode();
   if (stored) return stored;
+  if (pending) return pending;
   if (search === undefined && typeof window === "undefined") return null;
   try {
     const qs = search ?? window.location.search;
@@ -63,15 +75,47 @@ export function currentRefCode(search?: string): string | null {
   }
 }
 
-// Scrive il codice (first-touch): salva solo se non c'è già un ref valido.
-export function writeRefCode(raw: string): void {
-  if (typeof window === "undefined") return;
-  const code = normalizeRefCode(raw);
-  if (!code) return;
+// Codice ricevuto senza consenso: solo in memoria, mai su disco (first-touch
+// anche qui). Vive quanto la pagina; con l'Accept passa in localStorage.
+let pending: string | null = null;
+let listening = false;
+
+function hasConsent(): boolean {
+  try {
+    return window.localStorage.getItem(CONSENT_KEY) === "accepted";
+  } catch {
+    return false;
+  }
+}
+
+function persist(code: string): void {
   try {
     if (readRefCode()) return; // first-touch: non sovrascrivere
     window.localStorage.setItem(KEY, JSON.stringify({ c: code, t: Date.now() }));
   } catch {
     /* storage bloccato: no-op */
+  }
+}
+
+function flushPending(): void {
+  if (!pending || !hasConsent()) return;
+  persist(pending);
+  pending = null;
+}
+
+// Scrive il codice (first-touch): salva solo se non c'è già un ref valido e
+// solo col consenso; altrimenti lo tiene in memoria fino all'Accept.
+export function writeRefCode(raw: string): void {
+  if (typeof window === "undefined") return;
+  const code = normalizeRefCode(raw);
+  if (!code) return;
+  if (hasConsent()) {
+    persist(code);
+    return;
+  }
+  pending ??= code;
+  if (!listening) {
+    listening = true;
+    window.addEventListener(CONSENT_EVENT, flushPending);
   }
 }

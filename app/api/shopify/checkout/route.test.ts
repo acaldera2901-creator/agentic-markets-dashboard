@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const getSessionPlan = vi.fn();
 const dbQueryStrict = vi.fn();
@@ -22,13 +22,21 @@ function req(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
+// #WEEKLY-FREE-1208 — the paid flow is tested after the free window (fake
+// Date only); the window has its own test, where no checkout may start.
+const AFTER_FREE = new Date("2027-01-15T12:00:00Z");
+const IN_FREE = new Date("2026-12-10T12:00:00Z");
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(AFTER_FREE);
   vi.clearAllMocks();
   process.env.SHOPIFY_SHOP_DOMAIN = "gvfgra-sp.myshopify.com";
   process.env.SHOPIFY_WEBHOOK_SECRET = "whsec_test";
   process.env.SHOPIFY_VARIANT_BASE = "54401918337361";
   process.env.SHOPIFY_VARIANT_PREMIUM = "54401929904465";
   process.env.SHOPIFY_VARIANT_WEEKLY = "54404245815633";
+  delete process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH;
   delete process.env.SHOPIFY_VARIANT_BASE_ANNUAL;
   delete process.env.SHOPIFY_VARIANT_PREMIUM_ANNUAL;
   delete process.env.SHOPIFY_SELLING_PLAN_ANNUAL;
@@ -211,11 +219,34 @@ it("weekly: 500 fail-closed se non riusciamo a sapere se l'ha già comprata", as
   expect((await POST(req({ requested_plan: "weekly" }))).status).toBe(500);
 });
 
-it("weekly: 503 con promo di lancio attiva (prezzo Shopify fisso a 12.99)", async () => {
+// #WEEKLY-FULLPRICE-1208 — promo on but no half-price weekly variant: the
+// Weekly Pick is sold at full price, so the card rail opens Shopify with the
+// NORMAL variant. It used to answer 503 and push the buyer to PayGate.
+function innerAdd(url: string) {
+  return new URLSearchParams(new URL(url).searchParams.get("return_to")!.split("?")[1]);
+}
+
+it("weekly: promo attiva senza variante di lancio → Shopify a prezzo pieno (variante normale)", async () => {
   process.env.LAUNCH_PROMO_ENABLED = "true";
   process.env.LAUNCH_PROMO_DEADLINE = new Date(Date.now() + 86400_000).toISOString();
   const { POST } = await import("./route");
-  expect((await POST(req({ requested_plan: "weekly" }))).status).toBe(503);
+  const res = await POST(req({ requested_plan: "weekly" }));
+  expect(res.status).toBe(200);
+  const add = innerAdd(((await res.json()) as { url: string }).url);
+  expect(add.get("id")).toBe("54404245815633");
+  expect(add.get("selling_plan")).toBe(null);
+});
+
+// #WEEKLY-FREE-1208 — the Weekly has no launch discount any more: even with a
+// half-price variant configured, the card rail uses the full-price variant.
+it("weekly: promo attiva CON variante di lancio → Shopify a prezzo pieno (variante normale)", async () => {
+  process.env.LAUNCH_PROMO_ENABLED = "true";
+  process.env.LAUNCH_PROMO_DEADLINE = new Date(Date.now() + 86400_000).toISOString();
+  process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH = "54404245815699";
+  const { POST } = await import("./route");
+  const res = await POST(req({ requested_plan: "weekly" }));
+  expect(res.status).toBe(200);
+  expect(innerAdd(((await res.json()) as { url: string }).url).get("id")).toBe("54404245815633");
 });
 
 it("403 su richiesta cross-site", async () => {
@@ -286,4 +317,20 @@ it('weekly: rejects incomplete, legacy or started cases', async () => {
   weekState.mockResolvedValue({ exists: true, legs: 3, remaining: 3, purchasable: false });
   const { POST } = await import('./route');
   expect((await POST(req({ requested_plan: 'weekly' }))).status).toBe(409);
+});
+
+it("weekly, free window: 409 and no Shopify URL for an account", async () => {
+  vi.setSystemTime(IN_FREE);
+  const { POST } = await import("./route");
+  const res = await POST(req({ requested_plan: "weekly" }));
+  expect(res.status).toBe(409);
+  expect(JSON.stringify(await res.json())).not.toContain("myshopify");
+  expect(hasWeeklyPick).not.toHaveBeenCalled();
+  expect(weekState).not.toHaveBeenCalled();
+});
+
+it("plans are untouched by the weekly free window", async () => {
+  vi.setSystemTime(IN_FREE);
+  const { POST } = await import("./route");
+  expect((await POST(req({ requested_plan: "premium", period: "monthly" }))).status).toBe(200);
 });

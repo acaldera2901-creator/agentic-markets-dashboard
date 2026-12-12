@@ -1,5 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { currentRefCode, writeRefCode } from "./referral-code";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+
+// Il modulo tiene in memoria il codice ricevuto senza consenso: ogni test ne
+// carica una copia fresca.
+let currentRefCode: typeof import("./referral-code").currentRefCode;
+let writeRefCode: typeof import("./referral-code").writeRefCode;
 
 /** Sostituisce localStorage con uno che LANCIA, come Safari in navigazione
  *  privata e come i browser interni delle app (WhatsApp/Instagram). */
@@ -15,9 +19,12 @@ function blockStorage() {
 
 let realStorage: PropertyDescriptor | undefined;
 
-beforeEach(() => {
+beforeEach(async () => {
   realStorage = Object.getOwnPropertyDescriptor(window, "localStorage");
   try { window.localStorage.clear(); } catch { /* già bloccato */ }
+  window.localStorage.setItem("gdpr_consent", "accepted");
+  vi.resetModules();
+  ({ currentRefCode, writeRefCode } = await import("./referral-code"));
 });
 
 afterEach(() => {
@@ -65,5 +72,55 @@ describe("currentRefCode", () => {
     blockStorage();
     expect(() => currentRefCode("")).not.toThrow();
     expect(currentRefCode("")).toBeNull();
+  });
+});
+
+// #AMREF-CONSENT-1207 — la privacy pubblicata: am_ref «Consent required: Yes».
+describe("am_ref e consenso cookie", () => {
+  const stored = () => window.localStorage.getItem("am_ref");
+
+  it("senza risposta al banner non scrive nulla, ma il codice resta valido in pagina", () => {
+    window.localStorage.removeItem("gdpr_consent");
+    writeRefCode("MAVEN30");
+    expect(stored()).toBeNull();
+    // anche se la URL non porta più ?ref (navigazione interna)
+    expect(currentRefCode("")).toBe("MAVEN30");
+  });
+
+  it("col rifiuto non scrive nulla e non rilegge un am_ref già presente", () => {
+    window.localStorage.setItem("am_ref", JSON.stringify({ c: "VECCHIO", t: Date.now() }));
+    window.localStorage.setItem("gdpr_consent", "declined");
+    writeRefCode("MAVEN30");
+    expect(stored()).toContain("VECCHIO"); // non toccato, ma ignorato
+    expect(currentRefCode("")).toBe("MAVEN30");
+  });
+
+  it("all'Accept del banner scrive il codice tenuto in memoria", () => {
+    window.localStorage.removeItem("gdpr_consent");
+    writeRefCode("MAVEN30");
+    window.localStorage.setItem("gdpr_consent", "accepted");
+    window.dispatchEvent(new Event("betredge:gdpr-consent"));
+    expect(JSON.parse(stored() ?? "{}").c).toBe("MAVEN30");
+    expect(currentRefCode("")).toBe("MAVEN30");
+  });
+
+  it("first-touch anche in memoria: il secondo codice non sostituisce il primo", () => {
+    window.localStorage.removeItem("gdpr_consent");
+    writeRefCode("PRIMO");
+    writeRefCode("SECONDO");
+    expect(currentRefCode("?ref=TERZO")).toBe("PRIMO");
+  });
+
+  it("un evento di consenso con rifiuto non scrive nulla", () => {
+    window.localStorage.removeItem("gdpr_consent");
+    writeRefCode("MAVEN30");
+    window.localStorage.setItem("gdpr_consent", "declined");
+    window.dispatchEvent(new Event("betredge:gdpr-consent"));
+    expect(stored()).toBeNull();
+  });
+
+  it("col consenso scrive subito", () => {
+    writeRefCode("MAVEN30");
+    expect(JSON.parse(stored() ?? "{}").c).toBe("MAVEN30");
   });
 });

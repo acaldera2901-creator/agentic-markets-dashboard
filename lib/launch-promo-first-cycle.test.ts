@@ -62,12 +62,15 @@ describe("lo sconto vale SOLO sul primo ordine", () => {
     expect(discountedAmountFor("premium", "annual", { firstPaidOrder: true, now: NOW }).amount).toBe(165);
   });
 
-  it("la Weekly Pick segue la stessa costante, non una sua", () => {
+  // #WEEKLY-FREE-1208 — la Weekly non ha più lo sconto di lancio: gratis con
+  // account fino al 31/12 (lib/weekly-free), poi $12,99. La promo dei piani
+  // non la tocca più, nemmeno con la variante di lancio configurata.
+  it("la Weekly Pick resta fuori dallo sconto dei piani", () => {
     promoOn();
-    const wp = weeklyPickAmount(NOW);
-    expect(wp.discounted).toBe(true);
-    expect(wp.amount).toBe(Math.round(wp.fullAmount * (1 - LAUNCH_PROMO_DISCOUNT) * 100) / 100);
-    expect(wp.amount).toBe(6.5); // 12.99 → 6.50 (arrotondamento del codice)
+    process.env.SHOPIFY_VARIANT_WEEKLY_LAUNCH = "500L";
+    const wp = weeklyPickAmount();
+    expect(wp.discounted).toBe(false);
+    expect(wp.amount).toBe(12.99);
   });
 });
 
@@ -95,7 +98,7 @@ describe("la promo si spegne da sé: nessuno sconto fuori campagna", () => {
       expect(discountedAmountFor(plan, period, { firstPaidOrder: true, now: NOW }).amount)
         .toBe(amountFor(plan, period));
     }
-    expect(weeklyPickAmount(NOW).discounted).toBe(false);
+    expect(weeklyPickAmount().discounted).toBe(false);
   });
 
   it("l'istante esatto della scadenza NON è più scontato", () => {

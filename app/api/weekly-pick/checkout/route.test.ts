@@ -1,6 +1,6 @@
 // #WEEKLY-PICK-CLOSED-0904 — il checkout PayGate della Weekly Pick non vende una
 // settimana senza multipla né una già tutta decisa.
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const getSessionPlan = vi.fn();
 const dbExecute = vi.fn();
@@ -33,7 +33,14 @@ const load = () => import("./route");
 
 const req = () => new Request("https://x/api/weekly-pick/checkout", { method: "POST" });
 
+// #WEEKLY-FREE-1208 — the paid flow is tested after the free window (fake
+// Date only); the window has its own test, where no checkout may start.
+const AFTER_FREE = new Date("2027-01-15T12:00:00Z");
+const IN_FREE = new Date("2026-12-10T12:00:00Z");
+afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(AFTER_FREE);
   vi.clearAllMocks();
   process.env.WEEKLY_PICK_ENABLED = "true";
   process.env.PAYGATE_PAYOUT_WALLET = "0xabc";
@@ -109,4 +116,14 @@ it('rejects a legacy or started case even if some legs remain', async () => {
   const res = await (await load()).POST(req());
   expect(res.status).toBe(409);
   expect(dbExecute).not.toHaveBeenCalled();
+});
+
+it("free window: 409 for an account, no order, no PayGate wallet, no DB reads", async () => {
+  vi.setSystemTime(IN_FREE);
+  const res = await (await load()).POST(req());
+  expect(res.status).toBe(409);
+  expect(await res.json()).toEqual({ error: "free until", free_until: "2026-12-31T23:59:00Z" });
+  expect(createReceivingWallet).not.toHaveBeenCalled();
+  expect(dbExecute).not.toHaveBeenCalled();
+  expect(hasWeeklyPickStrict).not.toHaveBeenCalled();
 });
