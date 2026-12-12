@@ -27,7 +27,7 @@ import { liveFootballOnBoard } from "@/lib/live-ticker";
 import { headlineRead } from "@/lib/headline-market"; // #HEADLINE-MARKET-0830
 import { goalPickSide, scorerPickEligible } from "@/lib/pick-eligibility"; // #PICK-FLOOR-0830
 import { currentRefCode, writeRefCode } from "@/lib/referral-code";
-import { launchPromoLive } from "@/lib/launch-promo-client"; // #PROMO-DEADLINE-0904
+import { launchPromoLive, launchPromoOfferFor, launchPromoPrice, useLaunchPromoNow } from "@/lib/launch-promo-client"; // #PROMO-DEADLINE-0904 · #PROMO50-PLANS-1207
 import { storageGet, storageSet } from "@/lib/safe-storage";
 import { useBrowserTimeZone } from "@/lib/ui/use-browser-tz";
 import { normalizeSignupIntent, type SignupIntent } from "@/lib/signup-intent";
@@ -3594,10 +3594,13 @@ type PayPalApplepayComponent = {
 
 function CheckoutModal({
   plan,
+  profilePlan,
   onConfirm,
   onClose,
 }: {
   plan: PublicPlanKey;
+  /** il piano attuale dell'utente: decide se mostrare il prezzo del primo pagamento */
+  profilePlan?: string | null;
   onConfirm: (txHash: string) => Promise<boolean>;
   onClose: () => void;
 }) {
@@ -3631,6 +3634,17 @@ function CheckoutModal({
   const ANNUAL_PRICE: Record<string, number> = { base: 164.99, premium: 329.99 };
   const price = planAmountUsdt(plan);
   const displayPrice = period === "annual" ? (ANNUAL_PRICE[plan] ?? price) : price;
+  // #PROMO50-PLANS-1207 — il risparmio vero dell'annuale su 12 mensilità
+  // (Pro: 29.99×12 − 329.99 = 29.89). «11 mesi pagati, 1 gratis» era falso di 10 cent.
+  const annualSaving = `$${(Math.round((price * 12 - (ANNUAL_PRICE[plan] ?? price * 12)) * 100) / 100).toFixed(2)}`;
+  // #PROMO50-PLANS-1207 — a promo viva e al primo pagamento il prezzo pieno si
+  // barra e accanto c'è quello del primo pagamento (launchPromoPrice = stesso
+  // calcolo di discountedAmountFor). L'importo vero lo decide comunque il server.
+  const promoNow = useLaunchPromoNow();
+  const firstPaymentOffer = launchPromoOfferFor(profilePlan, promoNow);
+  const priceTag = (full: number) => firstPaymentOffer
+    ? <><s style={{ opacity: 0.7 }}>{full.toFixed(2)}</s> {launchPromoPrice(full).toFixed(2)} USD</>
+    : <>{full.toFixed(2)} USD</>;
   const t = useT();
   const lang = useLang();
 
@@ -4025,7 +4039,7 @@ function CheckoutModal({
               </button>
               <button type="button" onClick={() => setPeriod("annual")} aria-pressed={period === "annual"}
                 style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid var(--am-coral)", background: period === "annual" ? "var(--am-coral)" : "none", color: period === "annual" ? "var(--am-coral-ink)" : "var(--am-coral)", cursor: "pointer", fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: 13 }}>
-                {pick5(lang, { it: "Annuale — 1 mese gratis", en: "Annual — 1 month free", es: "Anual — 1 mes gratis", fr: "Annuel — 1 mois offert", ru: "Год — 1 месяц бесплатно" })}
+                {pick5(lang, { it: "Annuale — risparmi ", en: "Annual — save ", es: "Anual — ahorras ", fr: "Annuel — économisez ", ru: "Год — экономия " })}{annualSaving}
               </button>
             </div>
             <p style={{ fontSize: 12, color: "var(--am-muted)", margin: "0 0 8px" }}>
@@ -4034,13 +4048,24 @@ function CheckoutModal({
                   ricorrente non dichiarato al momento dell'acquisto. */}
               {period === "monthly"
                 ? pick5(lang, { it: "Abbonamento: si rinnova automaticamente ogni mese. Puoi disdire quando vuoi dal tuo account.", en: "Subscription: renews automatically every month. You can cancel anytime from your account.", es: "Suscripción: se renueva automáticamente cada mes. Puedes cancelar cuando quieras desde tu cuenta.", fr: "Abonnement : renouvellement automatique chaque mois. Vous pouvez annuler à tout moment depuis votre compte.", ru: "Подписка: продлевается автоматически каждый месяц. Отменить можно в любой момент в аккаунте." })
-                : pick5(lang, { it: "Abbonamento annuale: paghi 11 mensilità, 1 mese è gratis. Si rinnova automaticamente ogni 12 mesi, disdici quando vuoi dal tuo account.", en: "Annual subscription: you pay 11 monthly instalments, 1 month is free. Renews automatically every 12 months; cancel anytime from your account.", es: "Suscripción anual: pagas 11 mensualidades, 1 mes es gratis. Se renueva automáticamente cada 12 meses; cancela cuando quieras desde tu cuenta.", fr: "Abonnement annuel : vous payez 11 mensualités, 1 mois est offert. Renouvellement automatique tous les 12 mois ; annulez à tout moment depuis votre compte.", ru: "Годовая подписка: вы платите за 11 месяцев, 1 месяц бесплатно. Продлевается автоматически каждые 12 месяцев; отменить можно в аккаунте." })}
+                : `${pick5(lang, { it: "Abbonamento annuale: ", en: "Annual subscription: ", es: "Suscripción anual: ", fr: "Abonnement annuel : ", ru: "Годовая подписка: " })}${annualSaving}${pick5(lang, { it: " in meno di 12 mensilità. Si rinnova automaticamente ogni 12 mesi, disdici quando vuoi dal tuo account.", en: " less than 12 monthly payments. Renews automatically every 12 months; cancel anytime from your account.", es: " menos que 12 pagos mensuales. Se renueva automáticamente cada 12 meses; cancela cuando quieras desde tu cuenta.", fr: " de moins que 12 paiements mensuels. Renouvellement automatique tous les 12 mois ; annulez à tout moment depuis votre compte.", ru: " меньше, чем 12 ежемесячных платежей. Продлевается автоматически каждые 12 месяцев; отменить можно в аккаунте." })}`}
             </p>
+            {firstPaymentOffer && (
+              <p style={{ fontSize: 12, color: "var(--am-text)", margin: "0 0 8px" }}>
+                {pick5(lang, {
+                  it: "Offerta di Natale: il primo pagamento, mensile o annuale, costa la metà. Al checkout vedi l'importo finale; i rinnovi sono a prezzo pieno.",
+                  en: "Christmas offer: your first payment, monthly or annual, is half price. Checkout shows the final amount; renewals are at full price.",
+                  es: "Oferta de Navidad: tu primer pago, mensual o anual, cuesta la mitad. Al pagar ves el importe final; las renovaciones son a precio completo.",
+                  fr: "Offre de Noël : votre premier paiement, mensuel ou annuel, est à moitié prix. Le paiement affiche le montant final ; les renouvellements sont au plein tarif.",
+                  ru: "Рождественское предложение: первый платёж, месячный или годовой, за полцены. Итоговую сумму показывает страница оплаты; продления — по полной цене.",
+                })}
+              </p>
+            )}
             <button className="checkout-payment" aria-busy={redirecting} type="button" onClick={payWithCard} disabled={!withdrawalConsent || redirecting}
               style={{ width: "100%", padding: "8px 0", borderRadius: 6, background: "none", border: "1px solid var(--am-coral)", color: "var(--am-coral)", cursor: (!withdrawalConsent || redirecting) ? "not-allowed" : "pointer", borderStyle: (!withdrawalConsent || redirecting) ? "dashed" : "solid" }}>
               {redirecting
                 ? pick5(lang, { it: "Reindirizzamento al pagamento sicuro…", en: "Redirecting to secure payment…", es: "Redirigiendo al pago seguro…", fr: "Redirection vers le paiement sécurisé…", ru: "Перенаправление на безопасную оплату…" })
-                : <>{pick5(lang, { it: "Paga con carta", en: "Pay with card", es: "Pagar con tarjeta", fr: "Payer par carte", ru: "Оплатить картой" })} · {displayPrice.toFixed(2)} USD</>}
+                : <>{pick5(lang, { it: "Paga con carta", en: "Pay with card", es: "Pagar con tarjeta", fr: "Payer par carte", ru: "Оплатить картой" })} · {priceTag(displayPrice)}</>}
             </button>
 
             {/* #SHOPIFY-CRYPTO-2 — rail crypto. Il crypto NON può essere
@@ -4052,7 +4077,7 @@ function CheckoutModal({
                 {!cryptoOpen ? (
                   <button className="checkout-payment" type="button" onClick={() => setCryptoOpen(true)} disabled={!withdrawalConsent || redirecting}
                     style={{ width: "100%", marginTop: 8, padding: "8px 0", borderRadius: 6, background: "none", border: "1px solid var(--am-line)", color: "var(--am-text)", cursor: (!withdrawalConsent || redirecting) ? "not-allowed" : "pointer", borderStyle: (!withdrawalConsent || redirecting) ? "dashed" : "solid" }}>
-                    {pick5(lang, { it: "Paga in crypto", en: "Pay with crypto", es: "Pagar con crypto", fr: "Payer en crypto", ru: "Оплатить криптовалютой" })} · {price.toFixed(2)} USD
+                    {pick5(lang, { it: "Paga in crypto", en: "Pay with crypto", es: "Pagar con crypto", fr: "Payer en crypto", ru: "Оплатить криптовалютой" })} · {priceTag(price)}
                   </button>
                 ) : (
                   <CryptoDirectPanel lang={lang} target={{ kind: "plan", plan, period }} onPaid={() => window.location.assign("/predictions?crypto=paid")} />
@@ -8338,6 +8363,7 @@ function HomeLobby({
   onGoPro,
   isLoggedIn,
   onRegister,
+  plan,
 }: {
   view: DeskView;
   /** #RESTYLING-0921 round 7 — chi ha già il Pro non vede la pubblicità del
@@ -8348,6 +8374,10 @@ function HomeLobby({
   isLoggedIn: boolean;
   /** Apre la registrazione in-place (la CTA del riquadro di ieri). */
   onRegister: () => void;
+  /** #XMAS-BANNER-1211 — il piano del profilo (null da anonimo): le campagne
+   *  legate alla promo non si mostrano a chi ha già pagato o ha un pagamento
+   *  in verifica (launchPromoOfferFor). */
+  plan?: string | null;
   predictions: Prediction[];
   tennisMatches: TennisMatch[];
   query: string;
@@ -8370,6 +8400,9 @@ function HomeLobby({
   const liveMap = useLive();
   const liveTennisMap = useLiveTennis();
   const it = lang === "it";
+  // #XMAS-BANNER-1211 — l'orologio da 60 s della promo: a scheda aperta il
+  // banner di Natale sparisce da solo alla scadenza e torna quello di prima.
+  const promoNow = useLaunchPromoNow();
 
   const winLabel = pick5(lang, { it: "vince", en: "to win", es: "gana", fr: "gagne", ru: "победа" });
   const drawLabel = pick5(lang, { it: "Pareggio", en: "Draw", es: "Empate", fr: "Match nul", ru: "Ничья" });
@@ -8915,7 +8948,7 @@ function HomeLobby({
   // delle pagine tool. A chi ha il Pro, Deep Analysis non compare: sarebbe la
   // pubblicità di ciò che ha già comprato — lo dice già `audiences`.
   const deepDives = view !== "home" ? null : (() => {
-    const campaigns = campaignsFor("desk-feed", isPro ? "premium" : "free");
+    const campaigns = campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan });
     // Round 8: DUE, come il riferimento — non quattro. Quattro creativi da
     // 1120×630 uno dietro l'altro erano mezza Home di pubblicità della casa
     // dopo il board, e alla terza card nessuno le guarda più. Gli altri
@@ -9047,14 +9080,14 @@ function HomeLobby({
   // passa da Home a Calcio non rivede gli stessi due creativi.
   const gridFeed = useMemo(() => {
     if (view !== "football" && view !== "tennis") return [];
-    const all = campaignsFor("desk-feed", isPro ? "premium" : "free").filter((c) => c.creative);
+    const all = campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan }).filter((c) => c.creative);
     // Il soggetto della foto decide la sezione: un creativo col calciatore in
     // mezzo alle schede di tennis è la cosa più fuori posto della pagina.
     const mine = view === "tennis"
       ? all.filter((c) => campaignSport(c) === "tennis")
       : all.filter((c) => campaignSport(c) !== "tennis");
     return mine.reverse();
-  }, [view, isPro]);
+  }, [view, isPro, promoNow, plan]);
   // «Senza abbondare» (Andrea, 22/09): due per fascia, uno ogni sei card.
   const GRID_TILES_MAX = 2;
   const GRID_EVERY = 6;
@@ -9236,6 +9269,7 @@ function HomeLobby({
   if (process.env.NEXT_PUBLIC_CLASSIC === "1" && ClassicLobby && view === "home") {
     return (
       <ClassicLobby
+        firstBannerCampaign={campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan }).find(c => c.id === "feed-xmas-pro50")}
         lang={lang}
         tz={tz}
         football={footballItems}
@@ -9509,6 +9543,7 @@ function UnifiedBetsTab({
   onGoPro,
   autoOpenKey,
   onAutoOpenClose,
+  plan,
 }: {
   predictions: Prediction[];
   fpOdds: Record<string, FpOddsEntry>;
@@ -9522,6 +9557,8 @@ function UnifiedBetsTab({
   isPremiumClient?: boolean;
   /** Pro vero (non «sbloccato»): gate della fascia Pro e del rail. */
   isProClient?: boolean;
+  /** #XMAS-BANNER-1211 — piano del profilo, per le campagne legate alla promo. */
+  plan?: string | null;
   isLoggedIn: boolean;
   tennisIsPlaceholder?: boolean;
   onBannerCta?: (href: string) => boolean;
@@ -9621,6 +9658,7 @@ function UnifiedBetsTab({
           onGoPro={onGoPro}
           isLoggedIn={isLoggedIn}
           onRegister={onRegister}
+          plan={plan}
         />
         {autoOpenKey && (
           <MatchDetailHost
@@ -11176,6 +11214,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                  fascia Pro e il richiamo del rail non devono comparire a chi
                  il Pro ce l'ha già. Stesso gate del pulsante in nav. */
               isProClient={!!clientProfile && profileHasPremium(clientProfile)}
+              plan={clientProfile?.plan ?? null}
               isLoggedIn={hasClientProfile}
               tennisIsPlaceholder={tennisIsPlaceholder}
               hitRate={historyV2Stats && isRateMeaningful(v2Head.n) && v2Head.winRate
@@ -11205,7 +11244,6 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
               onPaymentSubmit={submitCryptoPayment}
               onActivateFree={activateFreePlan}
               footnote={tNav.plans_footnote}
-              promo={<LaunchPromoBanner />}
             />
           ) : (
             <PlansTab
@@ -11318,6 +11356,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
       {checkoutOpen && checkoutPlan && (
         <CheckoutModal
           plan={checkoutPlan}
+          profilePlan={clientProfile?.plan ?? null}
           onConfirm={handleCheckoutConfirm}
           onClose={() => { setCheckoutOpen(false); setCheckoutPlan(null); }}
         />

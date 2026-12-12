@@ -13,7 +13,13 @@
 // per gli altri (app/weekly-model-case). Mai «battiamo il mercato», mai
 // percentuali di successo, mai urgenza.
 //
-// Segnaposto: {m} prezzo mensile, {y} prezzo annuale, {d} data di scadenza.
+// Segnaposto: {m} prezzo mensile, {y} prezzo annuale, {s} risparmio dell'annuale
+// su 12 mensilità, {d} data, {h} ora UTC della scadenza promo, {mp}/{yp} prezzi
+// del primo pagamento in promo, {t} tempo che resta.
+//
+// #PROMO50-PLANS-1207 — le chiavi `offer*` si mostrano SOLO a promo viva e a
+// chi non ha mai pagato (lib/launch-promo-client: launchPromoOfferFor). A promo
+// spenta la pagina è identica a prima, senza prezzo barrato.
 
 export const PLANS_LANGS = ["en", "it", "es", "fr", "ru"] as const;
 export type PlansLang = (typeof PLANS_LANGS)[number];
@@ -30,6 +36,8 @@ export type PlansCopy = {
   r2: string; f2: string;
   r3: string; f3: string;
   r4: string; f4: string;
+  /** #WEEKLY-FREE-1208 — al posto di f4 finché la Weekly è gratis con un account (lib/weekly-free) */
+  f4Free: string;
   shared: string;
   ctaStart: string;
   ctaActivate: string;
@@ -50,6 +58,15 @@ export type PlansCopy = {
   freeActive: string;
   freeIncluded: string;
   seeBoard: string;
+  /** #PROMO50-PLANS-1207 — solo a promo viva, per chi è al primo pagamento */
+  offerBadge: string;
+  offerHeadline: string;
+  offerTag: string;
+  offerFirst: string;
+  offerAnnual: string;
+  offerCtaPrice: string;
+  offerRule: string;
+  offerEnds: string;
 };
 
 export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
@@ -59,7 +76,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     proName: "BetRedge Pro",
     proTag: "The whole board",
     perMonth: "/ month",
-    annualLine: "Or {y} a year: 11 months paid, one free. You pick monthly or annual at checkout.",
+    annualLine: "Or {y} a year: {s} less than 12 monthly payments. You pick monthly or annual at checkout.",
     r1: "Every match of the day, football and tennis",
     f1: "Free: up to 3 per sport",
     r2: "The full analysis: form, expected goals, Elo, serve and return, surface",
@@ -68,6 +85,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: kick-off time only",
     r4: "Weekly Model Case included",
     f4: "Free: one-off purchase",
+    f4Free: "Free: unlocked until {d}",
     shared: "Review eligible pre-match predictions in the public record, including losses. Coverage and available analysis vary by match.",
     ctaStart: "Start with Pro",
     ctaActivate: "Activate Pro",
@@ -88,6 +106,14 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     freeActive: "Free is active",
     freeIncluded: "Already in your plan.",
     seeBoard: "Not sure yet? Open today’s board first",
+    offerBadge: "Christmas offer · until {d}",
+    offerHeadline: "Your first Pro payment is half price.",
+    offerTag: "Half price on the first payment",
+    offerFirst: "the first month, then {m} / month until you cancel",
+    offerAnnual: "Or {yp} for the first year instead of {y}, then {y} a year. You pick monthly or annual at checkout.",
+    offerCtaPrice: "{mp} the first month",
+    offerRule: "Half price applies to your first BetRedge payment, monthly or annual, made by {d}, {h} UTC. Checkout shows the final amount; renewals are at full price.",
+    offerEnds: "Ends in {t}.",
   },
   it: {
     headline: "Prima capisci una partita. Approfondisci con Pro.",
@@ -95,7 +121,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     proName: "BetRedge Pro",
     proTag: "Tutto il board",
     perMonth: "/ mese",
-    annualLine: "Oppure {y} all’anno: paghi 11 mesi, uno è gratis. Mensile o annuale lo scegli al checkout.",
+    annualLine: "Oppure {y} all’anno: {s} in meno di 12 mensilità. Mensile o annuale lo scegli al checkout.",
     r1: "Ogni partita del giorno, calcio e tennis",
     f1: "Free: fino a 3 per sport",
     r2: "L’analisi completa: forma, gol attesi, Elo, servizio e risposta, superficie",
@@ -104,6 +130,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: solo l’ora del calcio d’inizio",
     r4: "Weekly Model Case inclusa",
     f4: "Free: acquisto singolo",
+    f4Free: "Free: sbloccata fino al {d}",
     shared: "Consulta nello storico le previsioni pre-partita ammissibili, incluse quelle perse. Copertura e analisi disponibili variano per partita.",
     ctaStart: "Inizia con Pro",
     ctaActivate: "Attiva Pro",
@@ -124,6 +151,14 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     freeActive: "Free è attivo",
     freeIncluded: "Già nel tuo piano.",
     seeBoard: "Non sei convinto? Apri prima il board di oggi",
+    offerBadge: "Offerta di Natale · fino al {d}",
+    offerHeadline: "Il tuo primo pagamento Pro costa la metà.",
+    offerTag: "Metà prezzo sul primo pagamento",
+    offerFirst: "il primo mese, poi {m} / mese finché non disdici",
+    offerAnnual: "Oppure {yp} il primo anno invece di {y}, poi {y} all’anno. Mensile o annuale lo scegli al checkout.",
+    offerCtaPrice: "{mp} il primo mese",
+    offerRule: "La metà prezzo vale sul tuo primo pagamento BetRedge, mensile o annuale, fatto entro il {d}, ore {h} UTC. Al checkout vedi l’importo finale; i rinnovi sono a prezzo pieno.",
+    offerEnds: "Scade tra {t}.",
   },
   es: {
     headline: "Primero entiende un partido. Profundiza con Pro.",
@@ -131,7 +166,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     proName: "BetRedge Pro",
     proTag: "Todo el board",
     perMonth: "/ mes",
-    annualLine: "O {y} al año: pagas 11 meses, uno es gratis. Mensual o anual lo eliges al pagar.",
+    annualLine: "O {y} al año: {s} menos que 12 pagos mensuales. Mensual o anual lo eliges al pagar.",
     r1: "Cada partido del día, fútbol y tenis",
     f1: "Free: hasta 3 por deporte",
     r2: "El análisis completo: forma, goles esperados, Elo, saque y resto, superficie",
@@ -140,6 +175,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: solo la hora de inicio",
     r4: "Weekly Model Case incluida",
     f4: "Free: compra única",
+    f4Free: "Free: desbloqueada hasta el {d}",
     shared: "Consulta los pronósticos previos al partido elegibles en el registro, incluidas las pérdidas. La cobertura y el análisis disponible varían por partido.",
     ctaStart: "Empieza con Pro",
     ctaActivate: "Activar Pro",
@@ -160,6 +196,14 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     freeActive: "Free está activo",
     freeIncluded: "Ya está en tu plan.",
     seeBoard: "¿Aún no lo ves claro? Abre primero el board de hoy",
+    offerBadge: "Oferta de Navidad · hasta el {d}",
+    offerHeadline: "Tu primer pago de Pro, a mitad de precio.",
+    offerTag: "Mitad de precio en el primer pago",
+    offerFirst: "el primer mes, después {m} / mes hasta que canceles",
+    offerAnnual: "O {yp} el primer año en vez de {y}, después {y} al año. Mensual o anual lo eliges al pagar.",
+    offerCtaPrice: "{mp} el primer mes",
+    offerRule: "La mitad de precio vale para tu primer pago en BetRedge, mensual o anual, hecho antes del {d}, {h} UTC. Al pagar ves el importe final; las renovaciones son a precio completo.",
+    offerEnds: "Termina en {t}.",
   },
   fr: {
     headline: "Comprenez d’abord un match. Approfondissez avec Pro.",
@@ -167,7 +211,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     proName: "BetRedge Pro",
     proTag: "Tout le board",
     perMonth: "/ mois",
-    annualLine: "Ou {y} par an : 11 mois payés, un offert. Mensuel ou annuel, vous choisissez au paiement.",
+    annualLine: "Ou {y} par an : {s} de moins que 12 paiements mensuels. Mensuel ou annuel, vous choisissez au paiement.",
     r1: "Chaque match du jour, football et tennis",
     f1: "Free : jusqu’à 3 par sport",
     r2: "L’analyse complète : forme, buts attendus, Elo, service et retour, surface",
@@ -176,6 +220,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free : l’heure du coup d’envoi seulement",
     r4: "Weekly Model Case inclus",
     f4: "Free : achat à l’unité",
+    f4Free: "Free : débloqué jusqu’au {d}",
     shared: "Consultez les pronostics avant-match admissibles dans le registre, y compris les pertes. La couverture et les analyses disponibles varient selon le match.",
     ctaStart: "Commencer avec Pro",
     ctaActivate: "Activer Pro",
@@ -196,6 +241,14 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     freeActive: "Free est actif",
     freeIncluded: "Déjà dans votre plan.",
     seeBoard: "Pas encore convaincu ? Ouvrez d’abord le board du jour",
+    offerBadge: "Offre de Noël · jusqu’au {d}",
+    offerHeadline: "Votre premier paiement Pro à moitié prix.",
+    offerTag: "Moitié prix sur le premier paiement",
+    offerFirst: "le premier mois, puis {m} / mois jusqu’à résiliation",
+    offerAnnual: "Ou {yp} la première année au lieu de {y}, puis {y} par an. Mensuel ou annuel, vous choisissez au paiement.",
+    offerCtaPrice: "{mp} le premier mois",
+    offerRule: "Le demi-tarif s’applique à votre premier paiement BetRedge, mensuel ou annuel, effectué avant le {d}, {h} UTC. Le paiement affiche le montant final ; les renouvellements sont au plein tarif.",
+    offerEnds: "Se termine dans {t}.",
   },
   ru: {
     headline: "Сначала разберитесь в матче. Изучайте глубже с Pro.",
@@ -203,7 +256,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     proName: "BetRedge Pro",
     proTag: "Весь борд",
     perMonth: "/ месяц",
-    annualLine: "Или {y} в год: платите за 11 месяцев, один бесплатно. Месяц или год выбираете при оплате.",
+    annualLine: "Или {y} в год: на {s} меньше, чем 12 ежемесячных платежей. Месяц или год выбираете при оплате.",
     r1: "Каждый матч дня, футбол и теннис",
     f1: "Free: до 3 на вид спорта",
     r2: "Полный разбор: форма, ожидаемые голы, Elo, подача и приём, покрытие",
@@ -212,6 +265,7 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     f3: "Free: только время начала",
     r4: "Weekly Model Case включён",
     f4: "Free: разовая покупка",
+    f4Free: "Free: открыт до {d}",
     shared: "Изучайте подходящие предматчевые прогнозы в публичном реестре, включая проигрыши. Покрытие и доступный анализ зависят от матча.",
     ctaStart: "Начать с Pro",
     ctaActivate: "Активировать Pro",
@@ -232,6 +286,14 @@ export const PLANS_COPY: Record<PlansLang, PlansCopy> = {
     freeActive: "Free активен",
     freeIncluded: "Уже в вашем плане.",
     seeBoard: "Ещё сомневаетесь? Сначала откройте сегодняшний борд",
+    offerBadge: "Рождественское предложение · до {d}",
+    offerHeadline: "Первый платёж за Pro — за полцены.",
+    offerTag: "Полцены на первый платёж",
+    offerFirst: "первый месяц, затем {m} / мес. до отмены",
+    offerAnnual: "Или {yp} за первый год вместо {y}, затем {y} в год. Месяц или год выбираете при оплате.",
+    offerCtaPrice: "{mp} за первый месяц",
+    offerRule: "Полцены действует на ваш первый платёж в BetRedge, месячный или годовой, сделанный до {d}, {h} UTC. Итоговую сумму показывает страница оплаты; продления — по полной цене.",
+    offerEnds: "Заканчивается через {t}.",
   },
 };
 

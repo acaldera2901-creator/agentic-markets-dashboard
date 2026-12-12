@@ -97,7 +97,7 @@ export async function runSegmentSync(): Promise<SegmentSyncResult> {
   const uniqueContacts = Array.from(contactById.values());
   let result: { ok: number; failed: number; added: number; removed: number; errors: string[] } =
     { ok: 0, failed: 0, added: 0, removed: 0, errors: [] };
-  if (uniqueContacts.length) {
+  if (uniqueContacts.length || managedIds.size) {
     result = await syncSegmentToResend(uniqueContacts, byContact, managedIds);
   }
   errors.push(...result.errors);

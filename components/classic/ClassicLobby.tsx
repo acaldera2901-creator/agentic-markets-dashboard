@@ -48,6 +48,7 @@ import { ClassicRow, type ClassicRowLink } from "@/components/classic/ClassicRow
 import { IconChevronDown, IconChevronRight, IconClose, IconSearch } from "@/components/ui/icons";
 import { ClassicIcon } from "@/components/classic/ClassicIcon";
 import "./classic-lobby.css";
+import { copyFor, ctaLabelFor, type HouseCampaign, type Lang } from "@/lib/house-banners";
 
 type BannerSlot = Pick<ClassicBanner, "href" | "onClick" | "image">;
 
@@ -66,6 +67,7 @@ export type ClassicLobbyProps = {
    *  al clic. Lo decide il desk (gating, modal in pagina, tracking). Senza
    *  (test, uso isolato) la riga è un link alla rotta della partita. */
   rowLink?: (item: LobbyItem) => ClassicRowLink;
+  firstBannerCampaign?: HouseCampaign;
   banners: { board: BannerSlot; live: BannerSlot; record: BannerSlot };
   /** Ciò che chiude la Home (fascia Pro, FAQ): lo decide il desk. */
   tail?: ReactNode;
@@ -158,7 +160,7 @@ function Rail({ id, title, hint, items, section, renderCard, copy, testId, busy 
   );
 }
 
-export function ClassicLobby({ lang, tz, football, tennis, loading = false, renderCard, rowLink, banners, tail, now: nowProp, query: queryProp, onQueryChange }: ClassicLobbyProps) {
+export function ClassicLobby({ lang, tz, football, tennis, loading = false, renderCard, rowLink, banners, firstBannerCampaign, tail, now: nowProp, query: queryProp, onQueryChange }: ClassicLobbyProps) {
   const sharedNavigation = useSiteNavigation();
   const copy = classicCopy(lang);
   const newsFeed = useNewsFeed();
@@ -282,8 +284,15 @@ export function ClassicLobby({ lang, tz, football, tennis, loading = false, rend
   // eslint-disable-next-line react-hooks/set-state-in-effect -- il fuso del client esiste solo dopo il montaggio
   useEffect(() => setTzName(tzAbbr(tz, lang, now)), [tz, lang, now]);
 
+  const campaign = firstBannerCampaign?.creative ? firstBannerCampaign : undefined;
+  const campaignLang: Lang = lang === "it" || lang === "es" || lang === "fr" || lang === "ru" ? lang : "en";
+  const campaignCopy = campaign ? copyFor(campaign, campaignLang) : undefined;
   const bannerList: ClassicBanner[] = [
-    { id: "board", title: copy.b1Title, sub: copy.b1Sub, cta: copy.b1Cta, ...banners.board },
+    { id: "board", title: copy.b1Title, sub: copy.b1Sub, cta: copy.b1Cta, ...banners.board, ...(campaign && campaignCopy ? {
+      href: `${campaign.cta.href}?campaign=promo50_202612&utm_source=website&utm_medium=banner&utm_campaign=xmas50`,
+      onClick: undefined,
+      creative: { ...campaign.creative!, alt: `${campaignCopy.eyebrow}. ${campaignCopy.headline}. ${campaignCopy.sub} ${ctaLabelFor(campaign, campaignLang)}` },
+    } : {}) },
     { id: "live", title: copy.b2Title, sub: copy.b2Sub, cta: copy.b2Cta, ...banners.live },
     { id: "record", title: copy.b3Title, sub: copy.b3Sub, cta: copy.b3Cta, more: { href: "/tools", label: copy.b3Tools }, ...banners.record },
   ];
@@ -344,7 +353,7 @@ export function ClassicLobby({ lang, tz, football, tennis, loading = false, rend
       <div className="brc-main">
       <h1 className="brc-board-title">{copy.boardTitle}</h1>
       <p className="brc-board-intro">{copy.boardIntro}</p>
-      <ClassicBanners banners={bannerList} label={copy.bannersLabel} mobileLabels={[copy.football, copy.tabInPlay, copy.sideRecord]} />
+      <ClassicBanners banners={bannerList} label={copy.bannersLabel} mobileLabels={[campaign ? ctaLabelFor(campaign, campaignLang) : copy.football, copy.tabInPlay, copy.sideRecord]} />
 
       {/* ── 2 · tab + ricerca ─────────────────────────────────────────── */}
       <div className="brc-bar">

@@ -5,6 +5,7 @@ import { currentWeekStart, weeklyPickEnabled, weeklyPickIncludedInPlan, weeklyPi
   resolveWeeklyPickOutcomes, weeklyBrief, weeklyPickIntegrity, weeklyPickPurchasable,
   type PredOutcomeRow, type WeeklyPickLeg } from '@/lib/weekly-pick';
 import { hasWeeklyPickStrict, resolveSealedWeeklyRows } from '@/lib/weekly-pick-server';
+import { WEEKLY_FREE_UNTIL, weeklyFreeActive } from '@/lib/weekly-free';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,8 +21,13 @@ export async function GET(req: Request) {
     if (!row) return NextResponse.json({ enabled: true, week, available: false });
     const sels: WeeklyPickLeg[] = typeof row.selections === 'string' ? JSON.parse(row.selections) : (row.selections as WeeklyPickLeg[]) ?? [];
     const included = weeklyPickIncludedInPlan(state);
-    const purchased = ctx ? await hasWeeklyPickStrict(ctx.identifier, week) : false;
-    const unlocked = included || purchased;
+    // #WEEKLY-FREE-1208 — fino al 31/12/2026 23:59Z basta un account (qualunque
+    // piano, Free compreso): sblocco deciso qui, senza ordine né acquisto, e
+    // l'anonimo resta bloccato. Nessuna lettura dell'acquisto: non serve.
+    const freeWindow = weeklyFreeActive();
+    const free = freeWindow && ctx != null;
+    const purchased = ctx && !free ? await hasWeeklyPickStrict(ctx.identifier, week) : false;
+    const unlocked = included || free || purchased;
     const predIds = sels.map(s => s.id.startsWith('wp_') ? s.id.slice(3) : s.id);
     const idPlaceholders = predIds.map((_,i) => `$${i+1}`).join(', ');
     const predRows = predIds.length ? await dbQueryStrict<PredOutcomeRow>(
@@ -41,7 +47,7 @@ export async function GET(req: Request) {
     const combined = unlocked && row.combined_prob != null ? Number(row.combined_prob) : null;
     return NextResponse.json({ enabled: true, week, available: true,
       integrity: weeklyPickIntegrity(sels), purchasable: weeklyPickPurchasable(sels, predRows),
-      unlocked, included, price_usd: amount, full_price_usd: fullAmount, discounted,
+      unlocked, included, free_until: freeWindow ? WEEKLY_FREE_UNTIL : null, price_usd: amount, full_price_usd: fullAmount, discounted,
       combined_prob: combined, outcome: unlocked ? outcome : null,
       legs: sels.length, legs_remaining: remaining, closed: sels.length > 0 && remaining === 0,
       brief: weeklyBrief(selections, combined, []), sports, selections });
