@@ -237,7 +237,7 @@ describe("Christmas campaign on the current homepage", () => {
     expect(slots).toHaveLength(3);
     const offer = within(slots[0]).getByRole("link", { name: /Christmas offer.*First payment at half price/ });
     expect(offer.getAttribute("href")).toMatch(/^\/plans\?campaign=promo50_202612/);
-    expect(within(offer).getByRole("img")).toHaveAttribute("src", "/banners/andrea-picks/xmas-pro50-en.jpg");
+    expect(within(offer).getByRole("img")).toHaveAttribute("src", "/banners/andrea-picks/xmas-pro50-en.webp");
     expect(within(slots[0]).queryByRole("heading")).toBeNull();
     expect(within(slots[1]).getByRole("link")).toHaveAttribute("href", "/predictions?view=live");
     expect(within(slots[2]).getByRole("link", { name: /see the record/i })).toHaveAttribute("href", "/history");
