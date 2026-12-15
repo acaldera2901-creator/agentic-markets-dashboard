@@ -19,6 +19,7 @@
 
 import { useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 function hasConsent(): boolean {
   try { return localStorage.getItem("gdpr_consent") === "accepted"; } catch { return false; }
@@ -46,5 +47,12 @@ export default function VercelAnalytics() {
   if (!consented) return null;
   // Unmounting does not remove the SDK already injected into the document.
   // Its callback must consult current consent before every subsequent event.
-  return <Analytics beforeSend={(event) => hasConsent() ? event : null} />;
+  return (
+    <>
+      <Analytics beforeSend={(event) => hasConsent() ? event : null} />
+      {window.location.hostname === "www.betredge.com" && (
+        <SpeedInsights beforeSend={(event) => hasConsent() ? event : null} />
+      )}
+    </>
+  );
 }

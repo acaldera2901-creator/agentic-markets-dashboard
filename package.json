@@ -17,6 +17,7 @@
     "@noble/hashes": "2.0.1",
     "@supabase/supabase-js": "^2.106.1",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "lucide-react": "^1.14.0",
     "next": "16.4.3",
     "postgres": "^3.4.9",
