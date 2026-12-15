@@ -49,7 +49,7 @@ function sourcesFor(img: ClassicBannerImage, ext: "avif" | "webp"): ReactNode {
 export type ClassicBanner = {
   id: "board" | "live" | "record";
   /** Finished campaign artwork: no text overlays or cropping. */
-  creative?: { src: string; sm: string; alt: string };
+  creative?: { src: string; sm: string; md?: string; alt: string };
   title: string;
   sub: string;
   cta: string;
@@ -180,7 +180,11 @@ export function ClassicBanners({ banners, label, preview=false, mobileLabels }: 
             data-mobile-active={mobileLabels ? mobileActive === i : undefined}>
             <Link href={b.href} className="brc-banner__creative-link" onClick={() => clickBanner(b.id)}>
               {/* eslint-disable-next-line @next/next/no-img-element -- approved finished campaign asset */}
-              <img src={b.creative.src} srcSet={`${b.creative.sm} 560w, ${b.creative.src} 1120w`}
+              <img src={b.creative.src} srcSet={[
+                `${b.creative.sm} 560w`,
+                ...(b.creative.md ? [`${b.creative.md} 800w`] : []),
+                `${b.creative.src} 1120w`,
+              ].join(", ")}
                 sizes="(max-width: 640px) 100vw, 33vw" width={1120} height={630}
                 alt={b.creative.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} />
             </Link>

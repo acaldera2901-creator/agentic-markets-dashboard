@@ -127,7 +127,7 @@ export interface HouseCampaign {
    *  già cotti nei pixel. Se presente vince su creativeFor() e il tile diventa un
    *  solo <Link> con l'<img>: NIENTE footer con una seconda CTA, sarebbe doppia.
    *  `sm` è il derivato 560w per lo srcset (i master sono 1120w). */
-  creative?: { src: string; sm: string };
+  creative?: { src: string; sm: string; md?: string };
   /** #XMAS-BANNER-1211 — campagna legata alla promo di lancio: esiste solo se
    *  `launchPromoOfferFor(plan, now)` è vera E prima di `until` (la data cotta
    *  nei pixel). Finché è visibile prende il posto di `replaces` (stesso slot),
@@ -317,7 +317,7 @@ export const HOUSE_CAMPAIGNS: HouseCampaign[] = [
       ru: { eyebrow: "Рождественское предложение · Pro", headline: "Первый платёж за полцены", sub: "BetRedge Pro за полцены при первом платеже. До 31 декабря, 23:59 UTC." },
     },
     cta: { href: "/plans", it: "Passa a Pro →", en: "Go Pro →", es: "Pasar a Pro →", fr: "Passer à Pro →", ru: "Перейти на Pro →" },
-    creative: { src: "/banners/andrea-picks/xmas-pro50-en.webp", sm: "/banners/andrea-picks/xmas-pro50-en-sm.webp" },
+    creative: { src: "/banners/andrea-picks/xmas-pro50-en.webp", sm: "/banners/andrea-picks/xmas-pro50-en-sm.webp", md: "/banners/andrea-picks/xmas-pro50-en-800.webp" },
     promo: { until: "2026-12-31T23:59:00Z", replaces: "feed-best-bets" },
   },
   {
