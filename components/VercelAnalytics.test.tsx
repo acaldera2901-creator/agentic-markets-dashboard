@@ -22,6 +22,32 @@ vi.mock("@vercel/analytics/next", () => ({
   },
 }));
 
+vi.mock("@vercel/speed-insights/next", () => ({
+  SpeedInsights: () => <div data-testid="vercel-speed-insights" />,
+}));
+
+it("mounts Speed Insights only on the public domain after consent", () => {
+  vi.stubGlobal("location", new URL("https://www.betredge.com"));
+  try {
+    const { unmount } = render(<VercelAnalytics />);
+    expect(screen.queryByTestId("vercel-speed-insights")).toBeNull();
+
+    act(() => {
+      localStorage.setItem("gdpr_consent", "accepted");
+      window.dispatchEvent(new Event("betredge:gdpr-consent"));
+    });
+    expect(screen.queryByTestId("vercel-speed-insights")).not.toBeNull();
+    unmount();
+
+    vi.stubGlobal("location", new URL("https://betredge-preview.vercel.app"));
+    render(<VercelAnalytics />);
+    expect(screen.queryByTestId("vercel-speed-insights")).toBeNull();
+  } finally {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  }
+});
+
 const mounted = () => screen.queryByTestId("vercel-analytics") !== null;
 
 describe("VercelAnalytics — gate di consenso (ePrivacy)", () => {
