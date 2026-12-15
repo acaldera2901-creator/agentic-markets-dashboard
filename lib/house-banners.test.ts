@@ -75,7 +75,7 @@ describe("Xmas banner on desk-feed", () => {
 
   it("one English creative for every language (Andrea, 11/12), linking to /plans", () => {
     const xmas = HOUSE_CAMPAIGNS.find((c) => c.id === XMAS)!;
-    expect(xmas.creative).toEqual({ src: "/banners/andrea-picks/xmas-pro50-en.jpg", sm: "/banners/andrea-picks/xmas-pro50-en-sm.jpg" });
+    expect(xmas.creative).toEqual({ src: "/banners/andrea-picks/xmas-pro50-en.webp", sm: "/banners/andrea-picks/xmas-pro50-en-sm.webp" });
     expect(xmas.cta.href).toBe("/plans");
   });
 });

@@ -317,7 +317,7 @@ export const HOUSE_CAMPAIGNS: HouseCampaign[] = [
       ru: { eyebrow: "Рождественское предложение · Pro", headline: "Первый платёж за полцены", sub: "BetRedge Pro за полцены при первом платеже. До 31 декабря, 23:59 UTC." },
     },
     cta: { href: "/plans", it: "Passa a Pro →", en: "Go Pro →", es: "Pasar a Pro →", fr: "Passer à Pro →", ru: "Перейти на Pro →" },
-    creative: { src: "/banners/andrea-picks/xmas-pro50-en.jpg", sm: "/banners/andrea-picks/xmas-pro50-en-sm.jpg" },
+    creative: { src: "/banners/andrea-picks/xmas-pro50-en.webp", sm: "/banners/andrea-picks/xmas-pro50-en-sm.webp" },
     promo: { until: "2026-12-31T23:59:00Z", replaces: "feed-best-bets" },
   },
   {
