@@ -82,20 +82,17 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.betredge.com"),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  // #SEO-AEO-1216: niente url/title/description fissi qui. Next li eredita dal
+  // title/description di OGNI pagina (inheritFromMetadata): prima ogni pagina
+  // dichiarava og:url = home e og:title = quello della home. L'immagine viene da
+  // app/opengraph-image.tsx (1200x630), che vale per tutte le rotte.
   openGraph: {
     type: "website",
-    url: "https://www.betredge.com",
     siteName: "BetRedge",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: [{ url: "/icon.png", alt: "BetRedge" }],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     site: "@BetrEdge",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: ["/icon.png"],
   },
   // #SEO-BING-0922: verifica proprietà su Bing Webmaster Tools — non rimuovere,
   // la verifica cade se il tag sparisce (IndexNow è già live, mancava solo questo).
