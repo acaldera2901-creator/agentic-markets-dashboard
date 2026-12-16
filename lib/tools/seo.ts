@@ -15,6 +15,7 @@ import {
   type ToolSlug,
 } from "./registry";
 import { getToolsCopy } from "./copy";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/og-image";
 
 const abs = (path: string) => `${SITE_ORIGIN}${path}`;
 
@@ -47,6 +48,7 @@ export function toolMetadata(slug: ToolSlug, locale: ToolLocale): Metadata {
       siteName: "BetRedge",
       type: "website",
       locale,
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }
@@ -69,6 +71,7 @@ export function hubMetadata(locale: ToolLocale): Metadata {
       siteName: "BetRedge",
       type: "website",
       locale,
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }
