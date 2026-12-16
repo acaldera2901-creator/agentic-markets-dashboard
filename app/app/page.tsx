@@ -10744,7 +10744,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
       {/* ── Topbar (sleek-coral redesign — logo + topnav + theme/account/lang) ── */}
       <header className="am-topbar">
         <div className="am-topbar-in">
-          <a href="/" className="am-brandmark" aria-label="BetrEdge — home" style={{ textDecoration: "none", color: "inherit", cursor: "pointer" }}>
+          <a href="/" className="am-brandmark" aria-label="BetRedge — home" style={{ textDecoration: "none", color: "inherit", cursor: "pointer" }}>
             {/* #CLASSIC-ASSET-1013 — il raster ufficiale scalato (LANCZOS) a 2x/3x
                 della misura resa (h 30 → 182×60 / 273×90) invece del PNG da 1390 px:
                 stesso marchio, 20–36 KB. Sotto i 641 px il lockup sarebbe largo
@@ -10756,13 +10756,13 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                 className="brand-logo-dark"
                 src="/logos/betredge-header-white@2x.png"
                 srcSet="/logos/betredge-header-white@2x.png 2x, /logos/betredge-header-white@3x.png 3x"
-                alt="BetrEdge"
+                alt="BetRedge"
                 style={{ height: 30, width: "auto" }}
               />
             </picture>
             <picture className="brand-logo-light">
               <source media="(max-width: 640px)" srcSet="/logos/betredge-monogram-white.svg" />
-              <img src="/logos/betredge-logo-black-48.png" alt="BetrEdge" style={{ height: 30, width: "auto" }} />
+              <img src="/logos/betredge-logo-black-48.png" alt="BetRedge" style={{ height: 30, width: "auto" }} />
             </picture>
           </a>
 
