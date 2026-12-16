@@ -2,6 +2,7 @@
 // Server-rendered summary of the track record on /history: the interactive record is client-rendered, so without this a
 // crawler or an AI assistant only saw "Loading verified results…". Same numbers as /api/v2/history, same public fields
 // an anonymous visitor sees (no prediction, no probability). The page h1 stays the desk's: this block starts at h2.
+// Counts only, no percentage: the brand kit rules out «hit rate» in copy, and the interactive record keeps its own figures.
 import type { RecordSummary } from "@/lib/seo/history-record";
 
 const CSS = `
@@ -35,9 +36,6 @@ export function HistoryRecord({ summary, now = new Date() }: { summary: RecordSu
       <p>
         As of <time dateTime={now.toISOString()}>{stamp(now)}</time>: {num(s.settled)} settled predictions with a verified
         result, {num(s.won)} won and {num(s.lost)} lost.
-        {s.hitRate && s.interval95
-          ? ` Hit rate ${s.hitRate} (95% interval ${pct(s.interval95.low)}–${pct(s.interval95.high)}).`
-          : ""}
       </p>
       {s.coverage != null && s.shownTotal > 0 && (
         <p>

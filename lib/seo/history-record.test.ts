@@ -36,14 +36,9 @@ describe("toRecordSummary", () => {
       { sport: "football", competition: "Serie A", home: "Venezia FC", away: "Udinese Calcio", startsAt: "2026-12-14T19:45:00.000Z", finalScore: "2-1", result: "won" },
       { sport: "tennis", competition: "ATP Finals", home: "J. Sinner", away: "C. Alcaraz", startsAt: "2026-12-14T19:45:00.000Z", finalScore: null, result: "lost" },
     ]);
-    expect(s).toMatchObject({ settled: 1000, won: 700, lost: 300, hitRate: "70.0%", coverage: 0.934, shownTotal: 1071 });
+    expect(s).toMatchObject({ settled: 1000, won: 700, lost: 300, coverage: 0.934, shownTotal: 1071 });
   });
 
-  it("does not pass on a rate the API itself withholds (insufficient sample)", () => {
-    const s = toRecordSummary({ rows: [], stats: stats({ sample_sufficient: false, win_rate: null, interval_95: null, n: 12, won: 8, lost: 4 }) });
-    expect(s.hitRate).toBeNull();
-    expect(s.interval95).toBeNull();
-  });
 });
 
 describe("HistoryRecord", () => {
@@ -53,14 +48,13 @@ describe("HistoryRecord", () => {
     const html = renderToStaticMarkup(createElement(HistoryRecord, { summary: toRecordSummary({ rows: [row()], stats: stats() }), now }));
     expect(html).toContain("eligible pre-match predictions");
     expect(html).toContain("1,000 settled predictions with a verified result, 700 won and 300 lost");
-    expect(html).toContain("Hit rate 70.0% (95% interval 67.1%–72.8%)");
     expect(html).toContain("93.4% of the 1,071 shown, finished predictions");
     expect(html).toContain('<time dateTime="2026-12-14T19:45:00.000Z">14 Dec 2026</time>');
     expect(html).toContain("<strong>Venezia FC vs Udinese Calcio</strong> · Score 2-1 · Won");
     expect(html).toContain("16 Dec 2026, 10:20 UTC");
     expect(html).not.toMatch(/<h1/);
     // The pick and its probability stay behind the plan gate.
-    expect(html).not.toMatch(/71%|confidence|CLV|closing line/i);
+    expect(html).not.toMatch(/71%|70\.0%|hit rate|confidence|CLV|closing line/i);
   });
 
   it("renders nothing without data", () => {

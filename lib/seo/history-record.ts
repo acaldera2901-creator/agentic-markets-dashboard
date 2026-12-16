@@ -21,8 +21,6 @@ export type RecordSummary = {
   settled: number;
   won: number;
   lost: number;
-  hitRate: string | null;
-  interval95: { low: number; high: number } | null;
   coverage: number | null;
   shownTotal: number;
   sealedNote: string | null;
@@ -35,8 +33,7 @@ type SnapshotRow = {
   starts_at: string | Date | null; result: string | null; notes?: string | null;
 };
 type Snapshot = { rows: readonly SnapshotRow[]; stats: Record<string, unknown> & {
-  won: number; lost: number; n?: number; win_rate?: string | null; sample_sufficient?: boolean;
-  interval_95?: { low: number; high: number } | null; coverage?: number | null; surfaced_total?: number;
+  won: number; lost: number; n?: number; coverage?: number | null; surfaced_total?: number;
 } };
 
 const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -50,7 +47,7 @@ function finalScore(notes: string | null | undefined): string | null {
   }
 }
 
-/** Snapshot → public summary. Pure. The rate is only passed on when the API itself publishes it (sample_sufficient). */
+/** Snapshot → public summary (counts, coverage, latest rows). Pure. */
 export function toRecordSummary(snapshot: Snapshot, limit = 20): RecordSummary {
   const s = snapshot.stats;
   const rows: RecordRow[] = [];
@@ -68,13 +65,10 @@ export function toRecordSummary(snapshot: Snapshot, limit = 20): RecordSummary {
     });
     if (rows.length >= limit) break;
   }
-  const published = Boolean(s.sample_sufficient && s.win_rate);
   return {
     settled: s.n ?? s.won + s.lost,
     won: s.won,
     lost: s.lost,
-    hitRate: published ? (s.win_rate as string) : null,
-    interval95: published ? s.interval_95 ?? null : null,
     coverage: typeof s.coverage === "number" ? s.coverage : null,
     shownTotal: s.surfaced_total ?? 0,
     sealedNote: sealedPopulationNote("en", s as never),
