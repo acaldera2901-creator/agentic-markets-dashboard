@@ -16,4 +16,12 @@ describe("SOCIAL", () => {
       expect(url.startsWith("https://"), key).toBe(true);
     }
   });
+
+  it("ogni link punta a un profilo, non alla home del social (#SEO-AEO-1216)", () => {
+    // Il link Facebook era «https://www.facebook.com/»: un'entità sameAs/footer
+    // che non è BetRedge. Un profilo ha sempre un percorso dopo il dominio.
+    for (const [key, url] of Object.entries(SOCIAL)) {
+      expect(new URL(url).pathname.replace(/\/+$/, ""), key).not.toBe("");
+    }
+  });
 });
