@@ -397,7 +397,7 @@ const BASE_TRANSLATIONS = {
     // Nav
     nav_dashboard: "Dashboard", nav_portfolio: "Portfolio", nav_plans: "Plans",
     nav_bestbets: "Model Edges", nav_sports: "Sports", nav_tennis: "Tennis", nav_bets: "Bets",
-    nav_history: "History", nav_partner: "Partner", nav_settings: "Settings", nav_status: "Status",
+    nav_history: "Track record", nav_partner: "Partner", nav_settings: "Settings", nav_status: "Status",
     // Header
     header_events: "events", header_ev: "+EV", header_login: "Login / Create profile",
     // PreAccess
