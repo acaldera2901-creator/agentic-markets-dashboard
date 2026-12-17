@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { PARTNER_MARKET_MODEL } from "@/lib/partner-market";
-import { dbQuery } from "@/lib/db";
+import { dbQueryStrict } from "@/lib/db";
+import { createLastGood } from "@/lib/last-good"; // #DB-OUTAGE-1217
 import { resolveAccessState } from "@/lib/auth";
 import { isUnlocked, showcaseDailyRanking, showcaseAllowance, currentShowcaseDay, type ShowcaseFill } from "@/lib/access-projection";
 import type { AccessState } from "@/lib/auth";
@@ -263,6 +264,13 @@ async function getFromRedis(): Promise<RedisTennisPayload | null> {
 }
 
 
+// #DB-OUTAGE-1217 — same contract as /api/predictions: the database reads fail
+// loud (dbQuery turned an unreachable database into "no matches"), a failed load
+// serves the last good board flagged `served_stale_since`, and with no copy the
+// route answers 503 `db_unavailable` instead of an empty "not ready" board.
+const TENNIS_READ_TIMEOUT_MS = 10_000;
+const readTennisDb = createLastGood<Awaited<ReturnType<typeof getFromDb>>>(6 * 3_600_000);
+
 async function getFromDb(): Promise<{ predictions: TennisPredictionInput[]; computed_at?: string; is_fallback?: boolean } | null> {
   // Colonne + chiave di dedup, condivise fra query primaria e fallback.
   const DEDUP = `COALESCE(NULLIF(split_part(tp.match_id, ':', 3), ''), tp.match_id)`;
@@ -284,7 +292,7 @@ async function getFromDb(): Promise<{ predictions: TennisPredictionInput[]; comp
   // Primaria: live/upcoming, non ancora settlati. #LIVE-1: 5h coprono anche un
   // Bo5 lungo (il match resta visibile mentre si gioca; al settlement `winner`
   // si valorizza e la riga esce → finisce in history).
-  let rows = await dbQuery<DbTennisPrediction>(`
+  let rows = await dbQueryStrict<DbTennisPrediction>(`
     SELECT * FROM (
       SELECT DISTINCT ON (${DEDUP}) ${COLS}
       FROM tennis_predictions tp
@@ -318,7 +326,7 @@ async function getFromDb(): Promise<{ predictions: TennisPredictionInput[]; comp
     ) d
     ORDER BY d.scheduled_at ASC
     LIMIT 80
-  `);
+  `, [], { timeoutMs: TENNIS_READ_TIMEOUT_MS });
   let is_fallback = false;
 
   // #TENNIS-NEVER-EMPTY: se non c'è nulla di live/upcoming (buco notturno o fine
@@ -327,7 +335,7 @@ async function getFromDb(): Promise<{ predictions: TennisPredictionInput[]; comp
   // rende bypassando la finestra di trading. È l'unico stato in cui compaiono
   // match finiti sul board — meglio di una pagina bianca.
   if (!rows.length) {
-    rows = await dbQuery<DbTennisPrediction>(`
+    rows = await dbQueryStrict<DbTennisPrediction>(`
       SELECT * FROM (
         SELECT DISTINCT ON (${DEDUP}) ${COLS}
         FROM tennis_predictions tp
@@ -337,7 +345,7 @@ async function getFromDb(): Promise<{ predictions: TennisPredictionInput[]; comp
       ) d
       ORDER BY d.scheduled_at DESC
       LIMIT 12
-    `);
+    `, [], { timeoutMs: TENNIS_READ_TIMEOUT_MS });
     is_fallback = rows.length > 0;
   }
 
@@ -492,9 +500,29 @@ export async function GET(req: Request) {
     }, { headers: cacheHeaders });
   }
 
-  const dbData = await getFromDb();
+  let dbRead: Awaited<ReturnType<typeof readTennisDb>>;
+  try {
+    dbRead = await readTennisDb(getFromDb);
+  } catch (error) {
+    console.error("[tennis] board unavailable:", String(error));
+    return NextResponse.json({
+      matches: [],
+      summary: { total_today: 0, value_bets: 0, markets_active: 0, source: "none" },
+      status: "unavailable",
+      computed_at: now,
+      source: "unavailable",
+      is_placeholder: false,
+      db_unavailable: true,
+    }, { status: 503, headers: { "Cache-Control": "no-store", Vary: "Cookie" } });
+  }
+  const dbData = dbRead.value;
+  const staleSince = dbRead.staleSince;
   if (dbData && Array.isArray(dbData.predictions) && dbData.predictions.length > 0) {
-    const matches: TennisPrediction[] = dbData.predictions
+    // A stale copy must not keep serving a match past the 5h live window (#LIVE-1).
+    const predictions = staleSince && !dbData.is_fallback
+      ? dbData.predictions.filter((p) => new Date(ensureUtc(String(p.scheduled_at ?? ""))).getTime() > Date.now() - 5 * 3_600_000)
+      : dbData.predictions;
+    const matches: TennisPrediction[] = predictions
       .map(normalizePrediction)
       .filter((m): m is TennisPrediction => m !== null);
     const projected = projectTennisMatches(matches, state);
@@ -515,7 +543,8 @@ export async function GET(req: Request) {
       // riserva (nessun live/upcoming), il flag dice al frontend di mostrarli
       // bypassando la finestra di trading, così il board non resta mai vuoto.
       is_placeholder: dbData.is_fallback ?? false,
-    }, { headers: cacheHeaders });
+      served_stale_since: staleSince,
+    }, { headers: staleSince ? { "Cache-Control": "no-store", Vary: "Cookie" } : cacheHeaders });
   }
 
   return NextResponse.json({

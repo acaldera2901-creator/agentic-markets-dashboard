@@ -3,6 +3,7 @@
 
 import {InvitePage} from "@/components/affiliate/InvitePage";
 import {readHistorySummary,writeHistorySummary} from "@/lib/history-summary-cache";
+import {LIVE_FEED,boardAvailabilityNotice,readBoardFeed,type BoardFeed} from "@/lib/board-availability"; // #DB-OUTAGE-1217
 import {usePolledTask} from "@/lib/use-polled-task";
 import type { Segment } from "@/lib/track-record-history";
 import {SitePageNavigation} from "@/components/classic/SiteNavigationContext";
@@ -10043,6 +10044,9 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
   const [tennisLoading, setTennisLoading] = useState(true);
   const [predStale, setPredStale] = useState(false);
   const [predFallback, setPredFallback] = useState(false);
+  // #DB-OUTAGE-1217 — whether each board feed is live, a stale copy, or down.
+  const [predFeed, setPredFeed] = useState<BoardFeed>(LIVE_FEED);
+  const [tennisFeed, setTennisFeed] = useState<BoardFeed>(LIVE_FEED);
   const [liveScores, setLiveScores] = useState<Record<string, LiveScore>>({});
   const [liveTennis, setLiveTennis] = useState<LiveTennisMatch[]>([]);
   const [lastUpdate, setLastUpdate] = useState("");
@@ -10434,8 +10438,12 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
     setPredLoading(true);
     try {
       const resp = await fetch("/api/predictions", { credentials: "same-origin" });
-      if (resp.ok) {
+      if (resp.status === 503) {
+        setPredFeed(readBoardFeed(503, await resp.json().catch(() => null)));
+        setPredFallback(false);
+      } else if (resp.ok) {
         const data = await resp.json();
+        setPredFeed(readBoardFeed(resp.status, data));
         const isOffSeason = data.is_off_season === true;
         const live: Prediction[] = data.predictions ?? [];
         setPredictions(live);
@@ -10468,8 +10476,11 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
     setTennisLoading(true);
     try {
       const resp = await fetch("/api/tennis", { credentials: "same-origin" });
-      if (resp.ok) {
+      if (resp.status === 503) {
+        setTennisFeed(readBoardFeed(503, await resp.json().catch(() => null)));
+      } else if (resp.ok) {
         const data = await resp.json();
+        setTennisFeed(readBoardFeed(resp.status, data));
         const liveMatches: TennisMatch[] = data.matches ?? [];
         setTennisMatches(liveMatches);
         // #TENNIS-NEVER-EMPTY: se il board è in modalità "ultimi match recenti"
@@ -11172,7 +11183,18 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                 KPI di History. */}
           </div>
 
-          {predFallback && tab === "bets" && (
+          {(() => {
+            const notice = tab === "bets"
+              ? boardAvailabilityNotice([predFeed, tennisFeed], uiLanguage, (iso) =>
+                  new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }))
+              : null;
+            return notice ? (
+              <div role="status" className={`flex items-center gap-3 mx-4 mt-2 mb-0 px-3 py-2 rounded-lg border text-xs font-mono ${notice.kind === "down" ? "border-red-400/40 bg-red-400/5 text-red-300" : "border-amber-400/30 bg-amber-400/5 text-amber-400"}`}>
+                <span>{notice.text}</span>
+              </div>
+            ) : null;
+          })()}
+          {predFallback && !predFeed.down && tab === "bets" && (
             <div className="flex items-center gap-3 mx-4 mt-2 mb-0 px-3 py-2 rounded-lg border border-amber-400/30 bg-amber-400/5 text-xs font-mono text-amber-400">
               <span><svg width="12" height="12" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-0.1em" }}><use href="#g-ball" /></svg> {tNav.season_pause}</span>
             </div>

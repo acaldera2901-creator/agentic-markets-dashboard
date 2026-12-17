@@ -314,6 +314,10 @@ _connect_args: dict = {
     # auto-termina lato server, anche se il processo worker muore mid-txn
     # (complementa ALTER DATABASE ... idle_in_transaction_session_timeout)
     "server_settings": {"idle_in_transaction_session_timeout": "1800000"},  # 30 min (ms)
+    # #DB-OUTAGE-1217: asyncpg waits 60 s by default for a connection. With the
+    # database unreachable (17/12) every pool checkout hung that long before
+    # failing; 10 s fails fast and lets the agent's own retry/backoff run.
+    "timeout": 10,
 }
 if "neon.tech" in settings.DATABASE_URL:
     _connect_args["ssl"] = "require"

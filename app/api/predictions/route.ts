@@ -47,7 +47,8 @@ import {
 
 export const maxDuration = 300;
 
-import { dbQuery } from "@/lib/db";
+import { dbQuery, dbQueryStrict } from "@/lib/db";
+import { createLastGood } from "@/lib/last-good"; // #DB-OUTAGE-1217
 import { syncMatchPredictionsToUnified } from "@/lib/unified-adapter";
 import { fetchGoalscorerByMatch } from "@/lib/goalscorer-fetch";
 import { type GoalscorerMarket } from "@/lib/goalscorer-model";
@@ -884,7 +885,7 @@ function unifiedToPredictionRow(u: UnifiedFallbackRow): PredictionRow | null {
 }
 
 async function fetchUnifiedFallback(): Promise<PredictionRow[]> {
-  const rows = await dbQuery<UnifiedFallbackRow>(
+  const rows = await dbQueryStrict<UnifiedFallbackRow>(
     `SELECT external_event_id, source_id, league, competition, home_team,
             away_team, starts_at, pick, notes, signal_type, edge_percent,
             enrichment, updated_at
@@ -906,19 +907,40 @@ async function fetchUnifiedFallback(): Promise<PredictionRow[]> {
        -- resta comunque su /world-cup e il Match Builder deduplica.
      ORDER BY starts_at ASC
      LIMIT $2`,
-    [PREDICTION_WINDOW_DAYS, FETCH_ROWS]
+    [PREDICTION_WINDOW_DAYS, FETCH_ROWS],
+    { timeoutMs: BOARD_READ_TIMEOUT_MS }
   );
   return rows
     .map(unifiedToPredictionRow)
     .filter((row): row is PredictionRow => row !== null);
 }
 
-export async function GET(req: Request) {
-  // Read-side: never deny. The board returns per-card `locked` projections for
-  // anonymous/free, and strips premium enrichment for base (P0 leak fix).
-  const { state } = await resolveAccessState(req);
+// #DB-OUTAGE-1217 — the board's database reads fail LOUD and are bounded.
+// Before: every read went through dbQuery, which turns an unreachable database
+// into [] — and an empty board is what the page shows as "season pause,
+// predictions return in July". On 17/12 that is what visitors saw for hours.
+// Now a failed load serves the last good board (re-filtered to fixtures still
+// in the window, and flagged `served_stale_since`) or answers 503
+// `db_unavailable`. The 10 s cap: healthy p99 of exec_sql is 4-12 s (edge logs
+// 16-17/12); a slower answer is a failing database, and the last good copy
+// beats waiting for its 522 at ~19.5 s.
+const BOARD_READ_TIMEOUT_MS = 10_000;
+const BOARD_STALE_MAX_MS = 6 * 3_600_000;
+const LIVE_WINDOW_MS = 150 * 60_000; // same 150' as the SQL below (#LIVE-1)
+
+type BoardLoad = {
+  clubRows: PredictionRow[];
+  predictions_raw: PredictionRow[];
+  usingFallback: boolean;
+  metaTs: string | null;
+  goalscorerByMatch: Awaited<ReturnType<typeof fetchGoalscorerMarkets>>;
+  lookupSoft: Awaited<ReturnType<typeof buildSoftLookup>>;
+};
+const readBoard = createLastGood<BoardLoad>(BOARD_STALE_MAX_MS);
+
+async function loadBoard(): Promise<BoardLoad> {
   const [primary_raw, meta] = await Promise.all([
-    dbQuery<PredictionRow>(
+    dbQueryStrict<PredictionRow>(
       `SELECT * FROM match_predictions
        WHERE kickoff > NOW() - interval '150 minutes'
          AND kickoff < NOW() + ($1 || ' days')::interval
@@ -940,9 +962,10 @@ export async function GET(req: Request) {
          )
        ORDER BY league = 'SA' DESC, kickoff ASC
        LIMIT $2`,
-      [PREDICTION_WINDOW_DAYS, FETCH_ROWS]
+      [PREDICTION_WINDOW_DAYS, FETCH_ROWS],
+      { timeoutMs: BOARD_READ_TIMEOUT_MS }
     ),
-    dbQuery<{ ts: string; cnt: string }>(
+    dbQueryStrict<{ ts: string; cnt: string }>(
       `SELECT MAX(computed_at) as ts, COUNT(*) as cnt
        FROM match_predictions
        WHERE kickoff > NOW() - interval '150 minutes'
@@ -955,7 +978,8 @@ export async function GET(req: Request) {
               AND u.result IS NOT NULL
               AND match_predictions.kickoff <= NOW()
          )`,
-      [PREDICTION_WINDOW_DAYS]
+      [PREDICTION_WINDOW_DAYS],
+      { timeoutMs: BOARD_READ_TIMEOUT_MS }
     ),
   ]);
 
@@ -993,6 +1017,43 @@ export async function GET(req: Request) {
     ...dedupeByFixture(fallbackNations, { competizione: (r) => r.league }),
   ];
 
+  // Mercati marcatore (B-serve): mappa match_id -> mercati. Fail-soft (vedi
+  // fetchGoalscorerMarkets): vuota finche` i dati player non sono live.
+  const goalscorerByMatch = await fetchGoalscorerMarkets(predictions_raw);
+
+  // Mercati soft (#SOFT-MARKETS): corners/cards/fouls da soft_predictions.
+  // Shared helper (lib/soft-lookup.ts): query batch + exact-key + fuzzy fallback.
+  // Fail-soft: tabella assente o vuota → lookup restituisce sempre null.
+  const lookupSoft = await buildSoftLookup();
+
+  return { clubRows, predictions_raw, usingFallback, metaTs: meta[0]?.ts ?? null, goalscorerByMatch, lookupSoft };
+}
+
+export async function GET(req: Request) {
+  // Read-side: never deny. The board returns per-card `locked` projections for
+  // anonymous/free, and strips premium enrichment for base (P0 leak fix).
+  const { state } = await resolveAccessState(req);
+  let board: Awaited<ReturnType<typeof readBoard>>;
+  try {
+    board = await readBoard(loadBoard);
+  } catch (error) {
+    console.error("[predictions] board unavailable:", String(error));
+    return NextResponse.json(
+      {
+        predictions: [], count: 0, computed_at: null, is_stale: false,
+        is_off_season: false, db_unavailable: true, source: "unavailable",
+      },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  const staleSince = board.staleSince;
+  const { usingFallback, metaTs, goalscorerByMatch, lookupSoft } = board.value;
+  // A stale copy must not serve as "to play" a fixture that has left the window.
+  const inWindow = (row: PredictionRow) =>
+    !staleSince || new Date(row.kickoff).getTime() > Date.now() - LIVE_WINDOW_MS;
+  const clubRows = board.value.clubRows.filter(inWindow);
+  const predictions_raw = board.value.predictions_raw.filter(inWindow);
+
   // Freshness from the same rows as before: the Python Nations rows are
   // rewritten every cycle and would mask a stale match_predictions.
   const computedAt = clubRows.length
@@ -1000,14 +1061,14 @@ export async function GET(req: Request) {
         (max, row) => (max === null || row.computed_at > max ? row.computed_at : max),
         null
       )
-    : meta[0]?.ts ?? null;
+    : metaTs;
   const ageMinutes = computedAt
     ? (Date.now() - new Date(computedAt).getTime()) / 60_000
     : Infinity;
   // Off-season banner only when there is truly nothing to show: the fallback
   // serves real upcoming fixtures (e.g. World Cup), so the banner would lie.
-  const isOffSeason = predictions_raw.length === 0;
-  const isStale = !isOffSeason && !usingFallback && ageMinutes > 60;
+  const isOffSeason = !staleSince && predictions_raw.length === 0;
+  const isStale = Boolean(staleSince) || (!isOffSeason && !usingFallback && ageMinutes > 60);
   // #FRESHNESS-ROWS-0930 (audit agentic_codex 29/09): `computed_at` e' il MAX,
   // quindi una sola lega appena ricalcolata copre tutte le altre (misurato 29/09:
   // 38 righe su 78 piu' vecchie di 2h con il board "fresco"). Il banner resta
@@ -1022,15 +1083,6 @@ export async function GET(req: Request) {
   const staleRows = clubRows.filter(
     (row) => Date.now() - new Date(row.computed_at).getTime() > 2 * 3_600_000
   ).length;
-
-  // Mercati marcatore (B-serve): mappa match_id -> mercati. Fail-soft (vedi
-  // fetchGoalscorerMarkets): vuota finche` i dati player non sono live.
-  const goalscorerByMatch = await fetchGoalscorerMarkets(predictions_raw);
-
-  // Mercati soft (#SOFT-MARKETS): corners/cards/fouls da soft_predictions.
-  // Shared helper (lib/soft-lookup.ts): query batch + exact-key + fuzzy fallback.
-  // Fail-soft: tabella assente o vuota → lookup restituisce sempre null.
-  const lookupSoft = await buildSoftLookup();
 
   const isPro = state === "premium" || state === "admin_full";
 
@@ -1127,6 +1179,9 @@ export async function GET(req: Request) {
       is_stale: isStale,
       is_off_season: isOffSeason,
       source: usingFallback ? "unified_fallback" : "database",
+      // #DB-OUTAGE-1217 — set when the database is unreachable and this is the
+      // last good board from that time; null on a live read.
+      served_stale_since: staleSince,
       // #QUOTA-NEXTDAY-0929 — il board lo dice quando la quota di oggi è stata
       // completata con giornate future (null nei giorni normali).
       showcase_fill: fill

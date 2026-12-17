@@ -35,13 +35,21 @@ export async function dbQuery<T = Record<string, unknown>>(
 // Use on security/auth read paths (e.g. resolving the session plan) where a
 // transient DB error must NOT look like "no rows" — otherwise a hiccup silently
 // logs users out / strips their plan (MEDIUM-12). "No rows" still returns [].
+//
+// #DB-OUTAGE-1217: `timeoutMs` bounds how long the caller waits. With the
+// database unreachable every exec_sql call came back as a 522 only after ~19.5 s
+// (Supabase edge logs, 17/12), so a page doing four reads in sequence hung for
+// over a minute before showing nothing. Aborting frees the function; it does
+// NOT cancel the statement server-side (statement_timeout still does that).
 export async function dbQueryStrict<T = Record<string, unknown>>(
   sql: string,
-  params: unknown[] = []
+  params: unknown[] = [],
+  opts: { timeoutMs?: number } = {}
 ): Promise<T[]> {
   const db = getSupabaseAdminClient();
   if (!db) throw new Error("[db] Supabase admin client not configured");
-  const { data, error } = await db.rpc("exec_sql", { query: interpolate(sql, params) });
+  const call = db.rpc("exec_sql", { query: interpolate(sql, params) });
+  const { data, error } = await (opts.timeoutMs ? call.abortSignal(AbortSignal.timeout(opts.timeoutMs)) : call);
   if (error) throw new Error(`[db] read error: ${error.message ?? String(error)}`);
   return (data as T[]) ?? [];
 }

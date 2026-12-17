@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ db: vi.fn(), auth: vi.fn() }));
-vi.mock("@/lib/db", () => ({ dbQuery: mocks.db }));
+vi.mock("@/lib/db", () => ({ dbQueryStrict: mocks.db })); // #DB-OUTAGE-1217: board reads fail loud
 vi.mock("@/lib/auth", () => ({ resolveAccessState: mocks.auth }));
 import { GET } from "./route";
 import { tennisPredictionToUnifiedInsert } from "@/lib/tennis-adapter";
