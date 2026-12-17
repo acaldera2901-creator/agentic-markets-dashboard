@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { PARTNER_MARKET_MODEL } from "@/lib/partner-market";
-import { dbQuery } from "@/lib/db";
+import { boardRead, BoardReadError, BOARD_UNAVAILABLE_HEADERS } from "@/lib/board-read";
 import { resolveAccessState } from "@/lib/auth";
 import { isUnlocked, showcaseDailyRanking, showcaseAllowance, currentShowcaseDay, type ShowcaseFill } from "@/lib/access-projection";
 import type { AccessState } from "@/lib/auth";
@@ -284,7 +284,7 @@ async function getFromDb(): Promise<{ predictions: TennisPredictionInput[]; comp
   // Primaria: live/upcoming, non ancora settlati. #LIVE-1: 5h coprono anche un
   // Bo5 lungo (il match resta visibile mentre si gioca; al settlement `winner`
   // si valorizza e la riga esce → finisce in history).
-  let rows = await dbQuery<DbTennisPrediction>(`
+  let rows = await boardRead<DbTennisPrediction>(`
     SELECT * FROM (
       SELECT DISTINCT ON (${DEDUP}) ${COLS}
       FROM tennis_predictions tp
@@ -327,7 +327,7 @@ async function getFromDb(): Promise<{ predictions: TennisPredictionInput[]; comp
   // rende bypassando la finestra di trading. È l'unico stato in cui compaiono
   // match finiti sul board — meglio di una pagina bianca.
   if (!rows.length) {
-    rows = await dbQuery<DbTennisPrediction>(`
+    rows = await boardRead<DbTennisPrediction>(`
       SELECT * FROM (
         SELECT DISTINCT ON (${DEDUP}) ${COLS}
         FROM tennis_predictions tp
@@ -492,7 +492,24 @@ export async function GET(req: Request) {
     }, { headers: cacheHeaders });
   }
 
-  const dbData = await getFromDb();
+  // #DB-DOWN-NOT-EMPTY-1217 — a database fermo: 503 esplicito e non cacheabile,
+  // non `not_ready` con `s-maxage=120` (la risposta vuota restava in cache).
+  let dbData: Awaited<ReturnType<typeof getFromDb>>;
+  try {
+    dbData = await getFromDb();
+  } catch (e) {
+    if (!(e instanceof BoardReadError)) throw e;
+    console.error("[tennis] board unavailable:", String(e));
+    return NextResponse.json({
+      matches: [],
+      summary: { total_today: 0, value_bets: 0, markets_active: 0, source: "none" },
+      status: "unavailable",
+      unavailable: true,
+      computed_at: now,
+      source: "unavailable",
+      is_placeholder: false,
+    }, { status: 503, headers: { ...BOARD_UNAVAILABLE_HEADERS, Vary: "Cookie" } });
+  }
   if (dbData && Array.isArray(dbData.predictions) && dbData.predictions.length > 0) {
     const matches: TennisPrediction[] = dbData.predictions
       .map(normalizePrediction)

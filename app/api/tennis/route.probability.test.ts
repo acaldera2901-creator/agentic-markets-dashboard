@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ db: vi.fn(), auth: vi.fn() }));
 vi.mock("@/lib/db", () => ({ dbQuery: mocks.db }));
+vi.mock("@/lib/board-read", () => ({
+  boardRead: mocks.db,
+  BoardReadError: class BoardReadError extends Error {},
+  BOARD_UNAVAILABLE_HEADERS: { "Cache-Control": "private, no-store", "Retry-After": "60" },
+}));
 vi.mock("@/lib/auth", () => ({ resolveAccessState: mocks.auth }));
 import { GET } from "./route";
 import { tennisPredictionToUnifiedInsert } from "@/lib/tennis-adapter";
