@@ -48,6 +48,7 @@ import {
 export const maxDuration = 300;
 
 import { dbQuery } from "@/lib/db";
+import { boardRead, BoardReadError, BOARD_UNAVAILABLE_HEADERS } from "@/lib/board-read";
 import { syncMatchPredictionsToUnified } from "@/lib/unified-adapter";
 import { fetchGoalscorerByMatch } from "@/lib/goalscorer-fetch";
 import { type GoalscorerMarket } from "@/lib/goalscorer-model";
@@ -884,7 +885,7 @@ function unifiedToPredictionRow(u: UnifiedFallbackRow): PredictionRow | null {
 }
 
 async function fetchUnifiedFallback(): Promise<PredictionRow[]> {
-  const rows = await dbQuery<UnifiedFallbackRow>(
+  const rows = await boardRead<UnifiedFallbackRow>(
     `SELECT external_event_id, source_id, league, competition, home_team,
             away_team, starts_at, pick, notes, signal_type, edge_percent,
             enrichment, updated_at
@@ -913,12 +914,38 @@ async function fetchUnifiedFallback(): Promise<PredictionRow[]> {
     .filter((row): row is PredictionRow => row !== null);
 }
 
+function boardUnavailable(e: unknown) {
+  console.error("[predictions] board unavailable:", String(e));
+  return NextResponse.json(
+    {
+      predictions: [],
+      computed_at: null,
+      oldest_computed_at: null,
+      stale_rows: 0,
+      count: 0,
+      is_stale: false,
+      is_off_season: false,
+      unavailable: true,
+      source: "unavailable",
+      showcase_fill: null,
+    },
+    { status: 503, headers: BOARD_UNAVAILABLE_HEADERS }
+  );
+}
+
 export async function GET(req: Request) {
   // Read-side: never deny. The board returns per-card `locked` projections for
   // anonymous/free, and strips premium enrichment for base (P0 leak fix).
-  const { state } = await resolveAccessState(req);
-  const [primary_raw, meta] = await Promise.all([
-    dbQuery<PredictionRow>(
+  // #DB-DOWN-NOT-EMPTY-1217 — la lettura del board parte insieme alla sessione
+  // e fallisce FORTE: a database fermo la risposta e' un 503 esplicito entro il
+  // timeout di una sola lettura, non «off season» dopo tre timeout in fila.
+  const accessP = resolveAccessState(req);
+  accessP.catch(() => {});
+  let primary_raw: PredictionRow[];
+  let meta: { ts: string; cnt: string }[];
+  try {
+  [primary_raw, meta] = await Promise.all([
+    boardRead<PredictionRow>(
       `SELECT * FROM match_predictions
        WHERE kickoff > NOW() - interval '150 minutes'
          AND kickoff < NOW() + ($1 || ' days')::interval
@@ -956,8 +983,17 @@ export async function GET(req: Request) {
               AND match_predictions.kickoff <= NOW()
          )`,
       [PREDICTION_WINDOW_DAYS]
-    ),
+    ).catch((e) => {
+      // La meta serve solo alla freschezza: da sola non rende il board indisponibile.
+      console.error("[predictions] meta read failed:", String(e));
+      return [] as { ts: string; cnt: string }[];
+    }),
   ]);
+  } catch (e) {
+    if (e instanceof BoardReadError) return boardUnavailable(e);
+    throw e;
+  }
+  const { state } = await accessP;
 
   // #WC-DEDUP-1: match_predictions può contenere stime WC incomplete (niente
   // odds/pick) che oscuravano la pipeline WC completa in unified_predictions.
@@ -966,7 +1002,16 @@ export async function GET(req: Request) {
   // ignorano. I fixture senza riga unified completa spariscono (opzione A —
   // niente card vuote). Il fallback resta copertura off-season per il non-WC.
   const primaryNonWc = primary_raw.filter((p) => p.league !== "WC");
-  const fallback_raw = await fetchUnifiedFallback();
+  let fallback_raw: PredictionRow[];
+  try {
+    fallback_raw = await fetchUnifiedFallback();
+  } catch (e) {
+    if (!(e instanceof BoardReadError)) throw e;
+    // Con righe primarie il board si serve lo stesso; senza, «vuoto» sarebbe una bugia.
+    if (primaryNonWc.length === 0) return boardUnavailable(e);
+    console.error("[predictions] unified fallback read failed:", String(e));
+    fallback_raw = [];
+  }
   // #NATIONS-BOARD-0929 + #FRIENDLY-BOARD-0930: UNL/CNL/FRIENDLY servite sempre, fuori dal cap club (lib/board-merge.ts).
   const { fallbackWc, fallbackNations, fallbackNonWc, usingFallback } =
     splitUnifiedFallback(primaryNonWc, fallback_raw);
