@@ -64,6 +64,13 @@ def verdict_from_dict(d: dict) -> Verdict:
     )
 
 
+# Cadenza dei check che pesano sul DB di produzione (#DB-BLACKOUT-1218): dump
+# dell'intera history, ROI/CLV sul ledger, page_view, void rate, backlog di
+# settlement. Nelle 24 ore prima del blackout del 18/12 erano la gran parte
+# delle query lente del DB; misurarli ogni 5 minuti non aggiunge informazione.
+HEAVY_TTL_S = 3600
+
+
 @dataclass
 class Check:
     id: str

@@ -74,7 +74,15 @@ def check_db_latency() -> Verdict:
     try:
         connessione, query = measure_latency()
     except DbUnavailable as exc:
-        return unknown(f"database non raggiungibile: {exc}", "db:select 1")
+        # #DB-BLACKOUT-1218: qui c'era sempre unknown, e unknown non notifica
+        # mai. Il 17/12 (5 h) e il 18/12 (13 h) il DB e' rimasto giu' senza un
+        # solo allarme, con la torre che lo vedeva. Unknown resta solo quando
+        # non si raggiunge nemmeno il sito: allora e' la rete di questo Mac.
+        try:
+            requests.get(BASE + "/", timeout=12, allow_redirects=False)
+        except Exception:  # noqa: BLE001 - rete giu': non misurato, non rotto
+            return unknown(f"database non raggiungibile (e nemmeno il sito): {exc}", "db:select 1")
+        return red(f"database giu', il sito risponde: {exc}", "db:select 1")
     ms = f"{query * 1000:.0f} ms"
     prove = {"query_ms": round(query * 1000), "connessione_ms": round(connessione * 1000)}
     if query >= DB_QUERY_RED_S:

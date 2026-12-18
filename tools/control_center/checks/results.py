@@ -10,7 +10,7 @@ falso dall'aria credibile:
   2. sotto un campione minimo il ROI e' rumore — su 3 pick chiusi dava -100%.
 """
 
-from ..contract import Check, Verdict, amber, green, info, red, unknown
+from ..contract import HEAVY_TTL_S, Check, Verdict, amber, green, info, red, unknown
 from ..db import DbUnavailable, fetch_all
 
 CAMPIONE_MINIMO = 30
@@ -188,11 +188,11 @@ def check_history_orfane() -> Verdict:
 
 def checks() -> list[Check]:
     return [
-        Check("roi_totale", "risultati", "ROI totale", check_roi_totale, timeout_seconds=30),
-        Check("roi_30g", "risultati", "ROI 30 giorni", check_roi_30g, timeout_seconds=30),
-        Check("roi_7g", "risultati", "ROI 7 giorni", check_roi_7g, timeout_seconds=30),
+        Check("roi_totale", "risultati", "ROI totale", check_roi_totale, ttl_seconds=HEAVY_TTL_S, timeout_seconds=30),
+        Check("roi_30g", "risultati", "ROI 30 giorni", check_roi_30g, ttl_seconds=HEAVY_TTL_S, timeout_seconds=30),
+        Check("roi_7g", "risultati", "ROI 7 giorni", check_roi_7g, ttl_seconds=HEAVY_TTL_S, timeout_seconds=30),
         Check("picks_oggi", "risultati", "Pick di oggi", check_picks_oggi, timeout_seconds=25),
         Check("bankroll", "risultati", "Bankroll", check_bankroll, timeout_seconds=20),
         Check("history_orfane", "risultati", "Pick mostrate senza esito",
-              check_history_orfane, timeout_seconds=30),
+              check_history_orfane, ttl_seconds=HEAVY_TTL_S, timeout_seconds=30),
     ]

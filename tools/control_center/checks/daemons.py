@@ -11,7 +11,7 @@ import subprocess
 from collections import namedtuple
 from pathlib import Path
 
-from ..contract import Check, Verdict, amber, green, red, unknown
+from ..contract import HEAVY_TTL_S, Check, Verdict, amber, green, red, unknown
 from ..db import DbUnavailable, fetch_all
 
 SCOPE = (
@@ -306,7 +306,8 @@ def checks() -> list[Check]:
         for spec in CRONS
     ]
     fatti += [
-        Check(spec.id, "cron", spec.label, lambda s=spec: check_backlog(s), timeout_seconds=25)
+        Check(spec.id, "cron", spec.label, lambda s=spec: check_backlog(s),
+              ttl_seconds=HEAVY_TTL_S, timeout_seconds=25)
         for spec in BACKLOGS
     ]
     return fatti

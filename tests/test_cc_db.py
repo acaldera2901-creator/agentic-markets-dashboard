@@ -1,6 +1,16 @@
 import pytest
 
+from tools.control_center import db as _db
 from tools.control_center.db import load_env, normalize_db_url
+
+
+@pytest.fixture(autouse=True)
+def _gate_pulito():
+    # L'interruttore ricorda la sonda per GATE_TTL_S: fra un test e l'altro
+    # non deve passare nessuna misura.
+    _db._GATE.clear()
+    yield
+    _db._GATE.clear()
 
 
 def test_converte_la_forma_sqlalchemy():
@@ -100,3 +110,42 @@ def test_la_connessione_ha_keepalive_e_statement_timeout(mocker):
         eseguite = [c[0][0] for c in finto.execute.call_args_list]
         assert eseguite[0] == "SET TRANSACTION READ ONLY"
         assert eseguite[1].startswith("SET LOCAL statement_timeout")
+
+
+# #DB-BLACKOUT-1218: con il DB in crisi la torre continuava a lanciare ~40
+# query pesanti a giro. L'interruttore decide con una sola sonda.
+
+def test_db_giu_nessun_check_tocca_il_db(mocker):
+    from tools.control_center import db
+
+    sonda = mocker.patch.object(db, "measure_latency", side_effect=db.DbUnavailable("timeout"))
+    connetti = mocker.patch.object(db, "_connect")
+    for _ in range(5):
+        with pytest.raises(db.DbUnavailable, match="saltato.*timeout"):
+            db.fetch_all("select pesante")
+    connetti.assert_not_called()
+    assert sonda.call_count == 1  # una sonda per giro, non una per check
+
+
+def test_db_lento_nessun_check_tocca_il_db(mocker):
+    from tools.control_center import db
+
+    mocker.patch.object(db, "measure_latency", return_value=(0.7, db.GATE_QUERY_MAX_S + 1))
+    connetti = mocker.patch.object(db, "_connect")
+    with pytest.raises(db.DbUnavailable, match="DB lento"):
+        db.fetch_all("select pesante")
+    connetti.assert_not_called()
+
+
+def test_la_sonda_scade_e_si_ripete(mocker):
+    from tools.control_center import db
+
+    sonda = mocker.patch.object(db, "measure_latency", return_value=(0.7, 0.05))
+    orologio = mocker.patch.object(db.time, "monotonic", return_value=1000.0)
+    assert db.db_gate() is None
+    assert db.db_gate() is None
+    assert sonda.call_count == 1
+    orologio.return_value = 1000.0 + db.GATE_TTL_S + 1
+    sonda.side_effect = db.DbUnavailable("timeout")
+    assert "non raggiungibile" in db.db_gate()
+    assert sonda.call_count == 2

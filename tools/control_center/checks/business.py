@@ -1,6 +1,6 @@
 """Abbonati, incassi, traffico. Numeri, non verdetti."""
 
-from ..contract import Check, Verdict, info, unknown
+from ..contract import HEAVY_TTL_S, Check, Verdict, info, unknown
 from ..db import DbUnavailable, fetch_all
 
 PIANI_PAGANTI = ("base", "premium")
@@ -127,5 +127,5 @@ def checks() -> list[Check]:
         Check("abbonati", "business", "Abbonati", check_abbonati, timeout_seconds=20),
         Check("iscrizioni_7g", "business", "Nuove iscrizioni", check_iscrizioni, timeout_seconds=20),
         Check("incassato", "business", "Incassato", check_incassato, timeout_seconds=30),
-        Check("traffico_7g", "business", "Traffico", check_traffico, timeout_seconds=30),
+        Check("traffico_7g", "business", "Traffico", check_traffico, ttl_seconds=HEAVY_TTL_S, timeout_seconds=30),
     ]

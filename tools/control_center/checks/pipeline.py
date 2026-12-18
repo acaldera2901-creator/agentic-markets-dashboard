@@ -4,7 +4,7 @@ import json
 from collections import namedtuple
 from datetime import date
 
-from ..contract import Check, Verdict, amber, green, red, unknown
+from ..contract import HEAVY_TTL_S, Check, Verdict, amber, green, red, unknown
 from ..db import REPO_ROOT, DbUnavailable, fetch_all
 
 FreshSpec = namedtuple("FreshSpec", "id label table column red_after_s via_pkey")
@@ -266,7 +266,7 @@ def checks() -> list[Check]:
         for spec in FRESHNESS
     ]
     fatti.append(
-        Check("void_rate", "pipeline", "Void rate 30g", check_void_rate, timeout_seconds=25)
+        Check("void_rate", "pipeline", "Void rate 30g", check_void_rate, ttl_seconds=HEAVY_TTL_S, timeout_seconds=25)
     )
     fatti.append(
         Check("history_snapshot", "pipeline", "Storico 26 leghe", check_history_snapshot, timeout_seconds=10)

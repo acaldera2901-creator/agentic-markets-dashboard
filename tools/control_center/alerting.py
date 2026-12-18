@@ -41,7 +41,11 @@ def decide_alerts(
         notified_at = before.get("notified_at")
 
         if verdict.level == "red":
-            red_runs += 1
+            # Si contano MISURE rosse, non giri: un check con TTL riusa la
+            # stessa misura per piu' giri, e CONFIRM_RUNS deve restare "due
+            # misure", non "una misura vista due volte" (#DB-BLACKOUT-1218).
+            if verdict.measured_at != before.get("measured_at"):
+                red_runs += 1
             last = _parse(notified_at)
             scaduto = last is None or (now - last).total_seconds() >= REPEAT_AFTER_SECONDS
             if red_runs >= CONFIRM_RUNS and scaduto:
@@ -71,6 +75,7 @@ def decide_alerts(
             "level": verdict.level,
             "red_runs": red_runs,
             "notified_at": notified_at,
+            "measured_at": verdict.measured_at,
         }
 
     # I check scomparsi non restano nello stato: altrimenti un check rinominato
