@@ -113,6 +113,7 @@ import { displayTournament, probabilityLabel, PARTNER_MARKET_MODEL } from "@/lib
 import { useWatchlist } from "@/lib/watchlist";
 import {ClassicPrimaryNav} from "@/components/classic/ClassicPrimaryNav";
 import { CLASSIC } from "@/lib/classic/flag"; // #CLASSIC-COVERAGE-1014
+import { boardRetryDelayMs, isRetryableBoardStatus } from "@/lib/board-retry"; // #BOARD-RETRY-1218
 import { useMatchNews } from "@/components/news/use-news"; // #NEWS-FOTMOB-PROD-1026
 
 // #BUNDLE-SLIM-0702 (Fase 1): componenti pesanti caricati on-demand (chunk lazy),
@@ -10429,11 +10430,22 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
     } catch { /**/ } finally { setLoading(false); }
   }, [clientProfile]);
 
+  // #BOARD-RETRY-1218: a failed read (DB down) is retried on a backoff instead
+  // of leaving the board empty until the next hourly poll.
+  const predRetry = useRef<{ n: number; t: ReturnType<typeof setTimeout> | null; run: () => void }>({ n: 0, t: null, run: () => {} });
   const fetchPredictions = useCallback(async () => {
     // No access gate here: API returns per-card locked projection (Task 7)
     setPredLoading(true);
+    const retry = predRetry.current;
+    if (retry.t) { clearTimeout(retry.t); retry.t = null; }
+    const scheduleRetry = () => {
+      retry.t = setTimeout(() => retry.run(), boardRetryDelayMs(retry.n));
+      retry.n += 1;
+    };
     try {
       const resp = await fetch("/api/predictions", { credentials: "same-origin" });
+      if (resp.ok) retry.n = 0;
+      else if (isRetryableBoardStatus(resp.status)) scheduleRetry();
       if (resp.ok) {
         const data = await resp.json();
         const isOffSeason = data.is_off_season === true;
@@ -10446,9 +10458,10 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
       } else if (resp.status === 401 || resp.status === 403) {
         setPredictions([]);
       }
-    } catch { /**/ } finally { setPredLoading(false); }
+    } catch { scheduleRetry(); } finally { setPredLoading(false); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => { predRetry.current.run = () => { void fetchPredictions(); }; }, [fetchPredictions]);
 
   // #FORTUNEPLAY-LIVE-ODDS-1: quote live FortunePlay (server fa 1 fetch + TTL-cache
   // 30s; qui poll ~30s). Degrada in silenzio: su errore le card restano com'oggi.
@@ -10562,7 +10575,11 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
     queueMicrotask(() => { void fetchPredictions(); void fetchTennis(); });
     const predInt = setInterval(fetchPredictions, 3_600_000);
     const tennisInt = setInterval(fetchTennis, 120_000);
-    return () => { clearInterval(predInt); clearInterval(tennisInt); };
+    const retry = predRetry.current;
+    return () => {
+      clearInterval(predInt); clearInterval(tennisInt);
+      if (retry.t) { clearTimeout(retry.t); retry.t = null; }
+    };
   }, [needsBoard, clientPlan, fetchPredictions, fetchTennis]);
 
   // #LOGIN-WALL-0626: once the session reconcile resolved and there's no cookie
