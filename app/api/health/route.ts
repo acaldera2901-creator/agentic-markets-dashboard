@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { dbQuery } from "@/lib/db";
+import { dbQuery, dbQueryStrict } from "@/lib/db";
 import { verifyBearer } from "@/lib/admin-auth";
 // #HEALTH-ROSTER-0828: roster in lib/ so it can be asserted against the Python fleet.
 import { CORE_AGENTS, SIGNAL_ONLY_AGENTS, KNOWN_AGENTS } from "@/lib/agent-roster";
@@ -29,7 +29,42 @@ function parseStatus(lastSeen: string | null): "alive" | "stale" | "offline" {
   return age < 90 ? "alive" : age < 300 ? "stale" : "offline";
 }
 
+// #DB-OUTAGE-1217 — "database unreachable" is not "fleet stopped". On 17/12,
+// with Postgres down, every read below returned [] after ~20 s and this route
+// reported every agent offline: the right colour for the wrong reason. A short
+// probe runs first; if it fails the route answers 503 `db: "unreachable"` and
+// says nothing about the fleet, which it cannot see without the database.
+const DB_PROBE_TIMEOUT_MS = 3_000;
+
+async function probeDb(): Promise<{ reachable: true; latency_ms: number } | { reachable: false; error: string }> {
+  const started = Date.now();
+  try {
+    await dbQueryStrict(`SELECT 1 AS ok`, [], { timeoutMs: DB_PROBE_TIMEOUT_MS });
+    return { reachable: true, latency_ms: Date.now() - started };
+  } catch (error) {
+    return { reachable: false, error: String(error).slice(0, 200) };
+  }
+}
+
 export async function GET(req: Request) {
+  // Same 7-char sha as below (#LIVE-VERSION-1), needed on the early exit too.
+  const commitSha = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || null;
+  const db = await probeDb();
+  if (!db.reachable) {
+    const authorized = verifyBearer(req, process.env.RESEARCH_SECRET);
+    return NextResponse.json(
+      {
+        status: "degraded",
+        db: "unreachable",
+        liveness: "unknown",
+        commit: commitSha,
+        timestamp: new Date().toISOString(),
+        ...(authorized ? { db_error: db.error, fleet: "unknown: database unreachable" } : {}),
+      },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const [rows, tennisActivityRows, ahHistory] = await Promise.all([
     dbQuery<HeartbeatRow>(
       `SELECT agent_name, last_seen, status_detail FROM agent_heartbeats`
@@ -89,7 +124,7 @@ export async function GET(req: Request) {
   // #LIVE-VERSION-1: short sha of the deployed commit (auto-injected by Vercel).
   // Lets internal tooling verify the served version without manual deploy
   // announcements. 7 chars only; null outside Vercel (local dev).
-  const commit = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || null;
+  const commit = commitSha;
 
   // #FLEET-CODE-SHA-0908: the web and the fleet deploy separately (Vercel vs a
   // manual restart on a Mac). On 07/09 the fleet ran pre-#361 code for hours
@@ -111,11 +146,13 @@ export async function GET(req: Request) {
   // The fleet version stays behind auth too (review of #REQ-260908-betredge-01):
   // the only consumer is our own tooling, so a public field is surface with no benefit.
   if (!verifyBearer(req, process.env.RESEARCH_SECRET)) {
-    return NextResponse.json({ status, liveness, commit, timestamp: new Date().toISOString() });
+    return NextResponse.json({ status, db: "ok", liveness, commit, timestamp: new Date().toISOString() });
   }
 
   return NextResponse.json({
     status,
+    db: "ok",
+    db_latency_ms: db.latency_ms,
     liveness,
     readiness: { runtime, history },
     commit,
