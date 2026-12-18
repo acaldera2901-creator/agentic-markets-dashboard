@@ -131,10 +131,10 @@ def fetch_all(sql: str, params: tuple = ()) -> list[tuple]:
     strumento di osservazione di scrivere su produzione, anche per errore di
     chi aggiungera' un check fra sei mesi.
     """
-    import psycopg2  # noqa: PLC0415 - non e' in requirements-dev: vedi il perche' la'
     motivo = db_gate()
     if motivo:
         raise DbUnavailable(f"check saltato per non caricare il DB: {motivo}")
+    import psycopg2  # noqa: PLC0415 - non e' in requirements-dev: vedi il perche' la'
     try:
         with _connect() as conn:
             with conn.cursor() as cur:
