@@ -1,0 +1,8 @@
+-- Rollback of 20261217130000_db_outage_read_indexes.sql — run by hand, only with APPROVE of Andrea.
+-- DROP INDEX CONCURRENTLY: no write lock, one statement at a time, outside a transaction.
+-- Dropping an index changes no data; the queries go back to sequential scans.
+--
+-- DROP INDEX CONCURRENTLY IF EXISTS public.idx_tennis_predictions_scheduled_at;
+-- DROP INDEX CONCURRENTLY IF EXISTS public.idx_tennis_predictions_computed_at;
+-- DROP INDEX CONCURRENTLY IF EXISTS public.idx_events_type_created_at;
+-- VACUUM FULL on agent_heartbeats changes no data and needs no rollback.
