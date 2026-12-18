@@ -39,14 +39,27 @@ jobs:
         run: |
           set -u
           BASE="https://www.betredge.com"
-          h=$(curl -s -o health.json -m 30 -w "%{http_code} %{time_total}" "$BASE/api/health" || echo "000 30")
-          p=$(curl -s -o /dev/null -m 30 -w "%{http_code}" "$BASE/api/predictions" || echo "000")
-          code=${h% *}; secs=${h#* }
-          echo "health=$code in ${secs}s, predictions=$p"; head -c 300 health.json || true; echo
-          motivo=""
-          [ "$code" = "200" ] || motivo="health HTTP $code"
-          awk "BEGIN{exit !($secs > 10)}" && motivo="${motivo:+$motivo, }health lento ${secs}s"
-          [ "$p" = "503" ] && motivo="${motivo:+$motivo, }predictions 503 (DB giu')"
+          # Una misura rossa si ripete dopo 60 s e conta solo se resta rossa:
+          # il 18/12 alle 19:43Z un solo SELECT 1 oltre i 3 s ha dato un 503
+          # isolato, con il DB su (nessun crash nei log). Un allarme che scatta
+          # sui singoli blip smette presto di essere letto.
+          misura() {
+            h=$(curl -s -o health.json -m 30 -w "%{http_code} %{time_total}" "$BASE/api/health" || echo "000 30")
+            p=$(curl -s -o /dev/null -m 30 -w "%{http_code}" "$BASE/api/predictions" || echo "000")
+            code=${h% *}; secs=${h#* }
+            echo "health=$code in ${secs}s, predictions=$p"; head -c 300 health.json || true; echo
+            motivo=""
+            [ "$code" = "200" ] || motivo="health HTTP $code"
+            awk "BEGIN{exit !($secs > 10)}" && motivo="${motivo:+$motivo, }health lento ${secs}s"
+            [ "$p" = "503" ] && motivo="${motivo:+$motivo, }predictions 503 (DB giu')"
+            return 0
+          }
+          misura
+          if [ -n "$motivo" ]; then
+            echo "rosso alla prima misura ($motivo): riprovo fra 60 s"
+            sleep 60
+            misura
+          fi
           echo "motivo=$motivo" >> "$GITHUB_OUTPUT"
           echo "detail=health $code in ${secs}s, predictions $p" >> "$GITHUB_OUTPUT"
 
