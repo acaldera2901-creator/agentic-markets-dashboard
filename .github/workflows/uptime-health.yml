@@ -1,0 +1,87 @@
+# #DB-BLACKOUT-1218 — allarme esterno sulla salute del sito, che non dipende dal Mac.
+#
+# PERCHÉ ESISTE. Il 17/12 (5 h) e il 18/12 (oltre 14 h) Postgres è rimasto giù
+# senza un solo allarme: l'unico sorvegliante era la torre, che gira sul Mac di
+# Andrea e classificava «DB irraggiungibile» come unknown. Questo job gira su
+# GitHub ogni 5 minuti (GitHub può ritardarlo di qualche minuto: va bene per un
+# blackout di ore, non per un blip di secondi).
+#
+# COSA GUARDA. /api/health deve rispondere 200 entro 10 s (da #672 risponde 503
+# in ~3 s se il DB è giù) e /api/predictions non deve essere 503 (da #669 un DB
+# giù è 503, non «stagione in pausa»).
+#
+# COME AVVISA. Il run fallisce (GitHub manda la mail di run fallito) e, se nel
+# repo ci sono i secret TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID, scrive su
+# Telegram: al primo run rosso, poi una volta l'ora finché resta rosso, e una
+# volta al rientro. Lo stato viene dal run precedente di questo stesso workflow.
+name: Uptime health
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: uptime-health
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        id: probe
+        run: |
+          set -u
+          BASE="https://www.betredge.com"
+          h=$(curl -s -o health.json -m 30 -w "%{http_code} %{time_total}" "$BASE/api/health" || echo "000 30")
+          p=$(curl -s -o /dev/null -m 30 -w "%{http_code}" "$BASE/api/predictions" || echo "000")
+          code=${h% *}; secs=${h#* }
+          echo "health=$code in ${secs}s, predictions=$p"; head -c 300 health.json || true; echo
+          motivo=""
+          [ "$code" = "200" ] || motivo="health HTTP $code"
+          awk "BEGIN{exit !($secs > 10)}" && motivo="${motivo:+$motivo, }health lento ${secs}s"
+          [ "$p" = "503" ] && motivo="${motivo:+$motivo, }predictions 503 (DB giu')"
+          echo "motivo=$motivo" >> "$GITHUB_OUTPUT"
+          echo "detail=health $code in ${secs}s, predictions $p" >> "$GITHUB_OUTPUT"
+
+      - name: Previous run
+        id: prev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh api "repos/${{ github.repository }}/actions/workflows/uptime-health.yml/runs?status=completed&per_page=1" \
+            --jq '.workflow_runs[0].conclusion // "success"' 2>/dev/null || echo "success")
+          echo "conclusion=$prev" >> "$GITHUB_OUTPUT"
+
+      - name: Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MOTIVO: ${{ steps.probe.outputs.motivo }}
+          DETAIL: ${{ steps.probe.outputs.detail }}
+          PREV: ${{ steps.prev.outputs.conclusion }}
+        run: |
+          [ -n "${TOKEN:-}" ] && [ -n "${CHAT:-}" ] || { echo "secret Telegram assenti: solo mail di GitHub"; exit 0; }
+          testo=""
+          if [ -n "$MOTIVO" ]; then
+            if [ "$PREV" != "failure" ] || [ "$(date -u +%M)" -lt 5 ]; then
+              testo="🔴 BetRedge giu': $MOTIVO ($DETAIL)"
+            fi
+          elif [ "$PREV" = "failure" ]; then
+            testo="🟢 BetRedge rientrato: $DETAIL"
+          fi
+          [ -n "$testo" ] || { echo "nessun cambio da notificare"; exit 0; }
+          curl -sf -m 15 -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" --data-urlencode "text=${testo}" > /dev/null
+
+      - name: Verdict
+        if: steps.probe.outputs.motivo != ''
+        run: |
+          echo "::error::${{ steps.probe.outputs.motivo }}"
+          exit 1
