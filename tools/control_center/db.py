@@ -1,6 +1,7 @@
 """Accesso al DB di produzione, in sola lettura e senza sorprese di schema."""
 
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -94,7 +95,21 @@ def _dsn() -> str:
 # socket muto si chiude in ~25 s; statement_timeout ferma una query lenta.
 _CONNECT = {"connect_timeout": 8, "keepalives": 1, "keepalives_idle": 10,
             "keepalives_interval": 5, "keepalives_count": 3}
-STATEMENT_TIMEOUT_MS = 90_000
+# Era 90 s. Il 16-18/12 (#DB-BLACKOUT-1218) le query della torre erano quasi
+# tutte le query lente del DB di produzione (taglia Micro), fino a 88 s l'una:
+# un osservatore non puo' tenere occupato per un minuto e mezzo il database che
+# osserva. Una misura che non sta in 60 s diventa unknown, non un carico.
+STATEMENT_TIMEOUT_MS = 60_000
+
+# Interruttore (#DB-BLACKOUT-1218): una sola sonda `select 1` per giro decide se
+# i check possono interrogare il DB. Prima, con il DB in crisi, ogni giro
+# lanciava comunque ~40 query pesanti (e un unknown non si riusa, quindi
+# tornavano tutte al giro dopo): la torre spingeva un database che stava gia'
+# cadendo. Con la sonda fallita o lenta i check DB non partono affatto.
+GATE_QUERY_MAX_S = 3.0
+GATE_TTL_S = 60.0
+_GATE: dict = {}
+_GATE_LOCK = threading.Lock()
 
 
 def _connect():
@@ -117,6 +132,9 @@ def fetch_all(sql: str, params: tuple = ()) -> list[tuple]:
     chi aggiungera' un check fra sei mesi.
     """
     import psycopg2  # noqa: PLC0415 - non e' in requirements-dev: vedi il perche' la'
+    motivo = db_gate()
+    if motivo:
+        raise DbUnavailable(f"check saltato per non caricare il DB: {motivo}")
     try:
         with _connect() as conn:
             with conn.cursor() as cur:
@@ -153,3 +171,23 @@ def measure_latency() -> tuple[float, float]:
             return connesso - inizio, time.monotonic() - connesso
     except psycopg2.Error as exc:
         raise DbUnavailable(str(exc).strip().splitlines()[0]) from exc
+
+
+def db_gate() -> str | None:
+    """None se il DB e' sano, altrimenti il motivo. Una sonda ogni GATE_TTL_S.
+
+    Il collector e' un processo per giro, quindi in pratica una sonda per giro;
+    il TTL c'e' per i processi lunghi (server), che non devono restare chiusi o
+    aperti per sempre su una misura vecchia.
+    """
+    with _GATE_LOCK:
+        if _GATE and time.monotonic() - _GATE["at"] < GATE_TTL_S:
+            return _GATE["motivo"]
+        try:
+            _, query = measure_latency()
+            motivo = (None if query < GATE_QUERY_MAX_S
+                      else f"DB lento: select 1 in {query * 1000:.0f} ms")
+        except DbUnavailable as exc:
+            motivo = f"database non raggiungibile: {exc}"
+        _GATE.update(at=time.monotonic(), motivo=motivo)
+        return motivo

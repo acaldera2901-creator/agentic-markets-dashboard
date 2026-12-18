@@ -23,6 +23,20 @@ def test_il_secondo_run_rosso_notifica():
     assert stato["c"]["notified_at"] is not None
 
 
+def test_la_stessa_misura_riusata_non_conferma_il_rosso():
+    # #DB-BLACKOUT-1218: i check pesanti hanno un TTL di un'ora e il runner
+    # riusa la misura. Due giri con la stessa misura sono UNA misura rossa.
+    misura = red("giu'", "s", now=T0)
+    _, stato = decide_alerts({}, {"c": misura}, T0)
+    t1 = T0 + timedelta(minutes=5)
+    notifiche, stato = decide_alerts(stato, {"c": misura}, t1)
+    assert notifiche == []
+    assert stato["c"]["red_runs"] == 1
+    t2 = T0 + timedelta(minutes=60)
+    notifiche, _ = decide_alerts(stato, {"c": red("giu'", "s", now=t2)}, t2)
+    assert len(notifiche) == 1
+
+
 def test_un_rosso_lampeggiante_non_notifica():
     # rosso, poi verde, poi rosso: la conferma su due run consecutivi
     # e' esattamente cio' che uccide il falso positivo da timeout singolo.

@@ -266,11 +266,14 @@ def test_parita_conta_partite_distinte_e_segnala_i_duplicati():
         assert coerenza.check_parita("tennis").level == "red"
 
 
-def test_history_e_copertura_si_rimisurano_a_ogni_giro():
-    # CONFIRM_RUNS=2 deve voler dire due misure, non una riusata due volte.
+def test_history_e_copertura_si_rimisurano_una_volta_l_ora():
+    # #DB-BLACKOUT-1218: il dump dell'intera history era la query piu' pesante
+    # del DB di produzione. CONFIRM_RUNS=2 resta "due misure, non una riusata
+    # due volte": lo garantisce alerting (test_la_stessa_misura_riusata_...).
+    from tools.control_center.contract import HEAVY_TTL_S
     with patch("tools.control_center.checks.pipeline._providers", return_value=[]):
         ttl = {c.id: c.ttl_seconds for c in all_checks()}
-    assert ttl["history_coerente"] == 0 and ttl["copertura_onesta"] == 0
+    assert ttl["history_coerente"] == HEAVY_TTL_S and ttl["copertura_onesta"] == HEAVY_TTL_S
 
 
 def test_history_dichiara_cosa_prova():

@@ -22,7 +22,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from ..contract import Check, Verdict, amber, green, red, unknown
+from ..contract import HEAVY_TTL_S, Check, Verdict, amber, green, red, unknown
 from ..db import REPO_ROOT, DbUnavailable, fetch_all
 
 HISTORY_URL = "https://www.betredge.com/api/v2/history?limit=1"
@@ -498,9 +498,9 @@ def checks() -> list[Check]:
               check_fonti_risultato, timeout_seconds=25),
         # Stesso id di prima: la torre conserva la storia del check.
         Check("history_coerente", "risultati", "History coerente col DB",
-              check_history_coerente, timeout_seconds=120),
+              check_history_coerente, ttl_seconds=HEAVY_TTL_S, timeout_seconds=120),
         Check("copertura_onesta", "coerenza", "Copertura dichiarata onesta",
-              check_copertura_onesta, timeout_seconds=120),
+              check_copertura_onesta, ttl_seconds=HEAVY_TTL_S, timeout_seconds=120),
         # Un solo check per il registro, non uno per claim: ogni rosso notifica,
         # e 15 claim rotti noti sarebbero 15 notifiche ogni 6 ore.
         Check("claim_registry", "coerenza", "Claim pubblici vs dato",

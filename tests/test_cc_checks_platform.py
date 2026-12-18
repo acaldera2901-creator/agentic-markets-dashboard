@@ -64,8 +64,18 @@ def test_latenza_db_soglie_sulla_query_non_sulla_connessione(mocker):
     assert platform.check_db_latency().level == "red"
 
 
-def test_db_giu_e_unknown(mocker):
+def test_db_giu_col_sito_su_e_rosso(mocker):
+    # #DB-BLACKOUT-1218: un DB giu' era unknown, e unknown non notifica mai.
     mocker.patch.object(platform, "measure_latency", side_effect=DbUnavailable("timeout"))
+    mocker.patch.object(platform.requests, "get", return_value=mocker.Mock(status_code=200))
+    v = platform.check_db_latency()
+    assert v.level == "red"
+    assert "timeout" in v.headline
+
+
+def test_db_giu_e_rete_giu_resta_unknown(mocker):
+    mocker.patch.object(platform, "measure_latency", side_effect=DbUnavailable("timeout"))
+    mocker.patch.object(platform.requests, "get", side_effect=OSError("dns"))
     v = platform.check_db_latency()
     assert v.level == "unknown"
     assert "timeout" in v.headline
