@@ -6,7 +6,6 @@
 export const SOCIAL = {
   instagram: "https://www.instagram.com/betr.edge/",
   x: "https://x.com/BetrEdge",
-  facebook: "https://www.facebook.com/",
   /**
    * Canale Telegram pubblico, nella forma con lo username — NON un invito
    * `t.me/+HASH`.

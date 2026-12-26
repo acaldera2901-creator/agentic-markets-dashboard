@@ -8,7 +8,7 @@ import { activationEmail, welcomeEmail, receiptEmail } from "./email";
 
 describe("impressumLine", () => {
   it("dichiara marchio e indirizzo di corrispondenza", () => {
-    expect(impressumLine()).toBe("Betredge · 66 Paul Street, London EC2A 4NA");
+    expect(impressumLine()).toBe("BetRedge · 66 Paul Street, London EC2A 4NA");
   });
 
   it("NON nomina la societa' operativa ne' la sede svizzera", () => {

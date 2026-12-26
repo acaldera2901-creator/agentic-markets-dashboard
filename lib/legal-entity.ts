@@ -44,7 +44,7 @@ export const LEGAL_ENTITY = {
   /** Nome commerciale del prodotto. */
   brand: "BetRedge",
   /** Identità dichiarata nei footer (#EMAIL-SENDER-IDENTITY-0824). */
-  senderName: "Betredge",
+  senderName: "BetRedge",
   /** Indirizzo di corrispondenza — NON una sede legale. */
   correspondence: "66 Paul Street, London EC2A 4NA",
   /** Contatto pubblico, unico per sito ed email. */

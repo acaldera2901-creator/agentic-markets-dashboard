@@ -13,6 +13,7 @@ import "./mobile.css"; // #UI-MOBILE-0822 — agisce SOLO sotto i 640px
 import "./design-system.css"; // #RESTYLING-0921 — componenti br-*, solo token --am-*
 import { lazy } from "react";
 import { CLASSIC } from "@/lib/classic/flag";
+import { SOCIAL } from "@/lib/social-links";
 
 // #CLASSIC-CARD-1008 / #CLASSIC-INT-1008 — i CSS del filone «classic» solo a
 // build con NEXT_PUBLIC_CLASSIC=1. Il confronto va scritto per esteso (non
@@ -122,7 +123,8 @@ const orgJsonLd = {
   // #CONVERSION-COPY-0916 (audit §8): la distinzione stabile, ripetuta nei dati
   // strutturati — non un bookmaker, non un exchange, non piazza scommesse.
   description: "BetRedge is a sports probability engine for football and tennis. It is not a bookmaker or a betting exchange and does not place bets.",
-  sameAs: ["https://x.com/BetrEdge", "https://www.instagram.com/betr.edge/"],
+  // #SEO-AEO-1216: only profiles that exist (lib/social-links); the generic Facebook link was never a BetRedge page.
+  sameAs: [SOCIAL.x, SOCIAL.instagram, SOCIAL.telegram],
 };
 
 const serviceJsonLd = {
