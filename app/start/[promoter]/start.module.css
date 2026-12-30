@@ -1,0 +1,108 @@
+/* #PROMOTER-LANDING-1230 — one screen, no scroll. Colours are literal on purpose: an ad landing is always
+   navy, whatever theme the visitor saved. Lime appears on the button and on two words of the title only. */
+.page {
+  --lime: #c8ff00;
+  --cookie: 0px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 clamp(20px, 5vw, 88px) var(--cookie);
+  overflow: hidden;
+  background: #020919;
+  color: #fff;
+  font-family: var(--cl-font-ui, var(--font-display)), sans-serif;
+}
+/* The consent bar is fixed at the bottom: give it its own space instead of letting it cover the legal links. */
+:global(body:has(.cookie-consent)) .page { --cookie: 66px; }
+
+.photo { position: absolute; inset: 0; z-index: -1; }
+.photo img { object-fit: cover; object-position: right center; }
+
+.head { padding: clamp(14px, 2.6vh, 28px) 0; }
+.head img { display: block; width: clamp(118px, 12vw, 164px); height: auto; }
+
+.main { align-self: center; width: min(100%, 600px); }
+.main h1 {
+  margin: 0;
+  font-family: var(--cl-font-head, var(--font-display)), sans-serif;
+  font-size: clamp(34px, min(4.6vw, 8.6vh), 66px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: #fff;
+}
+.main h1 em { font-style: normal; color: var(--lime); }
+.lede { margin: clamp(8px, 1.8vh, 18px) 0 0; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.4; color: #c6d2ea; }
+
+.points { display: grid; gap: 8px; margin: clamp(14px, 3vh, 30px) 0 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.35; }
+.points li { display: flex; align-items: center; gap: 11px; }
+.points li::before {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid #6fa8ff;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: min(100%, 420px);
+  min-height: 60px;
+  margin-top: clamp(16px, 3.4vh, 34px);
+  border-radius: 10px;
+  background: var(--lime);
+  color: #071329;
+  font-size: 21px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.cta:hover { background: #d8ff4d; }
+.cta:focus-visible, .foot a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.price { width: min(100%, 420px); margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: #c6d2ea; }
+.price strong { font-size: 17px; color: #fff; }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 24px;
+  padding: clamp(8px, 1.8vh, 18px) 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #c6d2ea;
+}
+.foot p { margin: 0; }
+.foot nav { display: flex; gap: 20px; }
+.foot a { display: inline-flex; align-items: center; min-height: 28px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Portrait: the picture is the top of the screen, the text sits on the navy below it. */
+@media (max-width: 820px) and (orientation: portrait) {
+  .photo { bottom: auto; height: 50svh; }
+  .photo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 34% at 0 0, #020919e6 30%, transparent), linear-gradient(#02091966 0%, transparent 24%, transparent 48%, #020919 96%); }
+  .main { align-self: end; width: 100%; }
+  .main h1 { font-size: clamp(29px, min(9vw, 5.2vh), 54px); }
+  .points { gap: 5px; margin-top: clamp(8px, 1.6vh, 18px); font-size: 15px; }
+  .cta, .price { width: 100%; }
+  .cta { min-height: 56px; margin-top: clamp(12px, 2vh, 22px); }
+  .price { margin-top: 8px; font-size: 13px; }
+  .foot { font-size: 11.5px; }
+}
+/* Landscape phones and very short windows. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .points { display: none; }
+  .cta { min-height: 48px; }
+  .main h1 { font-size: 30px; }
+}

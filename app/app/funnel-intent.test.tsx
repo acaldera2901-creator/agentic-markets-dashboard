@@ -244,6 +244,31 @@ describe("#FUNNEL-INTENT-0908 — dall'anonimo al checkout", () => {
     expect(checkoutIsOpen(), "senza intento il rientro deve restare quello di prima").toBe(false);
   });
 
+  // #PROMOTER-LANDING-1230 — the only button of /start/<promoter> lands here.
+  const PROMOTER_LINK = "/plans?utm_source=mgid&utm_medium=promoter&utm_content=w42&auth=register&goto=plans:premium";
+
+  it("promoter link, anonymous: registration opens and carries both the Pro intent and the promoter", async () => {
+    const user = userEvent.setup();
+    emailGateOn = true;
+    mount(PROMOTER_LINK, "plans");
+    await waitFor(() => expect(wallIsUp()).toBe(true));
+    await register(user);
+    await waitFor(() => {
+      const reg = authPosts.find((b) => b.action === "register");
+      expect(reg?.signup_intent).toBe("plans:premium");
+      expect(reg?.acquisition).toMatchObject({ utm_source: "mgid", utm_medium: "promoter", utm_content: "w42" });
+    });
+    expect(window.location.search).not.toMatch(/auth=|goto=/);
+  });
+
+  it("promoter link, already signed in on Free: the Pro checkout opens, no registration", async () => {
+    mockSession();
+    mount(PROMOTER_LINK, "plans");
+    await waitFor(() => expect(checkoutIsOpen()).toBe(true), { timeout: 4000 });
+    expect(document.body.textContent).toContain("29.99");
+    expect(wallIsUp() && document.querySelector(".auth-mode-switch")).toBeFalsy();
+  });
+
   // `goto` arriva da un URL: chiunque puo' scriverlo.
   it.each(["plans:admin", "//evil.example.com", "../../admin", "PLANS:BASE"])(
     "un goto fuori allowlist (%s) viene ignorato", async (goto) => {
