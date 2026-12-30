@@ -3,7 +3,7 @@
 // sono importati dalle costanti già esistenti (niente duplicazione); slotsbonus
 // è l'unica URL centralizzata qui (spostata dal footer). Tutti i partner sono
 // gambling → il consumo è SEMPRE geo-gated fail-closed (vedi /api/geo-books).
-import { BETWINNER_GEO_URLS, CASEA_FALLBACK_URL, CASEA_GEO_URLS, FORTUNEPLAY_BET_URL, IBET_GEO_URLS, LANDING_PARTNERS, PUBS_URL, landingUrlOf } from "@/lib/affiliate";
+import { BETWINNER_GEO_URLS, CASEA_FALLBACK_URL, CASEA_GEO_URLS, FORTUNEPLAY_BET_URL, HOLLYWIN_GEO_URLS, IBET_GEO_URLS, LANDING_PARTNERS, N1_CA_GEO_URLS, PUBS_URL, landingUrlOf } from "@/lib/affiliate";
 import { BOOKS } from "@/lib/betconstruct-books";
 import { hrefFor } from "@/lib/affiliate-networks";
 
@@ -176,7 +176,7 @@ export const PARTNERS: Partner[] = [
   // più piccolo. Tutti e tre sono marchi quadrati/compatti (0.8:1–1.9:1) → emblema.
   // Se la rete ci manda i lockup ufficiali, si sostituiscono qui.
   { id: "rollxo", name: "RollXO", category: "casino", logo: "/logos/rollxo.svg", url: ROLLXO_URL, logoShape: "emblem" },
-  { id: "hollywin", name: "Hollywin", category: "casino", logo: "/logos/hollywin.svg", url: HOLLYWIN_URL, logoShape: "emblem" },
+  { id: "hollywin", name: "Hollywin", category: "casino", logo: "/logos/hollywin.svg", url: HOLLYWIN_URL, geoUrls: HOLLYWIN_GEO_URLS, logoShape: "emblem" },
   { id: "n1bet", name: "N1 Bet", category: "casino", logo: "/logos/n1bet.svg", url: N1BET_URL, logoShape: "emblem" },
   // #PARTNER-STONEVEGAS-0915 — rete Playfina, stessa forma di deal dei tre N1: link
   // unico letto da GEO_LANDING_PARTNERS, ora senza restrizione di geo (17/09).
@@ -191,6 +191,16 @@ export const PARTNERS: Partner[] = [
   // come gli altri solo-landing di questa famiglia: il link atterra sulla pagina di
   // registrazione, non sul prematch.
   { id: "stonevegas", name: "Stonevegas", category: "casino", logo: "/logos/stonevegas.png", url: STONEVEGAS_URL, logoShape: "emblem" },
+  // #PARTNERS-N1-1230 — rete N1, SOLO Canada (decisione di Andrea, vedi la nota accanto
+  // a N1_CA_GEO_URLS in lib/affiliate): niente `url`, quindi fuori dal Canada e a geo
+  // ignota la card non c'è e /go/<id> riporta a /partners.
+  // Loghi = lockup ufficiali dell'header dei brand (/images/logos/brand/default/long.svg),
+  // path invariati; tolto solo il margine vuoto dal viewBox e altezza intrinseca 88px.
+  // 2.4:1–3.6:1 al cap standard → nessun logoShape.
+  { id: "slotlounge", name: "Slotlounge", category: "casino", logo: "/logos/slotlounge.svg", geoUrls: N1_CA_GEO_URLS.slotlounge },
+  { id: "jet4bet", name: "Jet4Bet", category: "casino", logo: "/logos/jet4bet.svg", geoUrls: N1_CA_GEO_URLS.jet4bet },
+  { id: "goldex", name: "Goldex", category: "casino", logo: "/logos/goldex.svg", geoUrls: N1_CA_GEO_URLS.goldex },
+  { id: "luckyhunter", name: "Lucky Hunter", category: "casino", logo: "/logos/luckyhunter.svg", geoUrls: N1_CA_GEO_URLS.luckyhunter },
 ];
 
 // #PARTNERS-VELOBET-CASEA — UNICO modo di renderizzare la vetrina (pagina + footer).
@@ -324,7 +334,7 @@ export const PARTNERS_COPY: Record<PartnersLang, {
 // #PARTNER-OFFERS-1115 — welcome offer mostrata nella scheda del partner. Fonte: il
 // Deal Tracker (foglio "Betredge", colonna Welcome Offer, letto il 15/11), riportata
 // com'è: cifre e valute sono dell'operatore, non le traduciamo né le arrotondiamo.
-// Chi non ha una riga qui (ibet, slotsbonus) non mostra nulla. Regole:
+// Chi non ha una riga qui (ibet, slotsbonus, i quattro N1 solo-Canada) non mostra nulla. Regole:
 //  - `geo`: offerta per paese (BetWinner, che nel tracker ha un massimale per mercato);
 //    senza `text` di default l'offerta c'è SOLO in quei paesi.
 //  - `hideIn`: paesi in cui non si mostra. "" = geo ignota (fail-closed: Tonybet ha
@@ -344,7 +354,8 @@ export const PARTNER_OFFERS: Record<string, PartnerOffer> = {
   beazt: { text: "100% extra up to €100" },
   wildz: { text: "Up to €200 1st deposit match" },
   rollxo: { text: "350% up to €15,000 + 350 FS (4 deposits)" },
-  hollywin: { text: "350% up to €15,000 + 350 FS (4 deposits)" },
+  // #PARTNERS-N1-1230: this offer belongs to the NO/DACH deal; the tracker lists none for CA.
+  hollywin: { text: "350% up to €15,000 + 350 FS (4 deposits)", hideIn: ["CA"] },
   n1bet: { text: "300% up to 500,000 NOK + 200 FS" },
   stonevegas: { text: "100% up to €500 + 200 FS + 1 Bonus Crab" },
   ultrapari: { text: "200% up to 200 EUR" },
@@ -526,6 +537,36 @@ export const PARTNER_TAGLINES: Record<string, Record<PartnersLang, string>> = {
     es: "Casino online: slots y mesas en vivo.",
     fr: "Casino en ligne : machines et tables live.",
     ru: "Онлайн-казино: слоты и live-столы.",
+  },
+  // #PARTNERS-N1-1230: copy FTC-safe — nessun claim su bonus. Solo le sezioni viste sulle
+  // loro welcome-page il 30/12: lo sportsbook c'è solo su Lucky Hunter.
+  slotlounge: {
+    it: "Casino online: slot e tavoli live.",
+    en: "Online casino: slots and live tables.",
+    es: "Casino online: slots y mesas en vivo.",
+    fr: "Casino en ligne : machines et tables live.",
+    ru: "Онлайн-казино: слоты и live-столы.",
+  },
+  jet4bet: {
+    it: "Casino online: slot e tavoli live.",
+    en: "Online casino: slots and live tables.",
+    es: "Casino online: slots y mesas en vivo.",
+    fr: "Casino en ligne : machines et tables live.",
+    ru: "Онлайн-казино: слоты и live-столы.",
+  },
+  goldex: {
+    it: "Casino online: slot e tavoli live.",
+    en: "Online casino: slots and live tables.",
+    es: "Casino online: slots y mesas en vivo.",
+    fr: "Casino en ligne : machines et tables live.",
+    ru: "Онлайн-казино: слоты и live-столы.",
+  },
+  luckyhunter: {
+    it: "Casino e sportsbook: slot, tavoli live, sport ed esports.",
+    en: "Casino and sportsbook: slots, live tables, sports and esports.",
+    es: "Casino y sportsbook: slots, mesas en vivo, deportes y esports.",
+    fr: "Casino et sportsbook : machines, tables live, sport et esport.",
+    ru: "Казино и букмекер: слоты, live-столы, спорт и киберспорт.",
   },
   slotsbonus: {
     it: "Portale di bonus e offerte casino.",

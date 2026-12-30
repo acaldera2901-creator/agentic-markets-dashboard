@@ -16,7 +16,7 @@ const load = async () => (await import("./route")).GET;
 const { NETWORKS, PARTNER_NETWORK } = await import("@/lib/affiliate-networks");
 const { targetUrlFor } = await import("@/lib/partners");
 
-const CCS = ["", "NO", "CH", "FI", "IT", "IN", "BR", "NG"];
+const CCS = ["", "NO", "CH", "FI", "IT", "IN", "BR", "NG", "CA"];
 
 const call = async (partner: string, cc?: string) => {
   const headers: Record<string, string> = cc ? { "x-vercel-ip-country": cc } : {};
@@ -54,6 +54,20 @@ describe("GET /go/[partner]", () => {
   it("keeps BetWinner's encoded query intact (%2F is not re-serialised)", async () => {
     const res = await call("betwinner", "NG");
     expect(res.headers.get("location")).toBe("https://bwredir.com/3aME?p=%2Fregistration%2F");
+  });
+
+  // #PARTNERS-N1-1230 — Canada only, also when someone opens the /go URL by hand.
+  it("opens the Canada-only N1 partners in CA and nowhere else", async () => {
+    expect((await call("slotlounge", "CA")).headers.get("location")).toBe("https://slotloungemedia.com/n1quvaokmg");
+    expect((await call("hollywin", "CA")).headers.get("location")).toBe("https://hollywin.media/n13kxchenq");
+    expect((await call("hollywin", "NO")).headers.get("location")).toBe("https://hollywin.media/n1fy3vie5j");
+    dbQuery.mockClear();
+    for (const id of ["slotlounge", "jet4bet", "goldex", "luckyhunter"]) {
+      for (const cc of ["AU", "NZ", "NO", undefined]) {
+        expect((await call(id, cc)).headers.get("location"), `${id}/${cc}`).toBe("https://www.betredge.com/partners");
+      }
+    }
+    expect(dbQuery).not.toHaveBeenCalled();
   });
 
   it("appends our clickid only on the networks that declared the param", async () => {

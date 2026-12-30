@@ -204,6 +204,22 @@ export const GEO_LANDING_PARTNERS: readonly { name: string; url: string; geos: r
   { name: "Stonevegas", url: "https://stnvgs.pleotra.com/?mid=389978_2246288", geos: ["NO", "DE", "AT", "CH"] },
 ] as const;
 
+// #PARTNERS-N1-1230 — secondo deal N1: Slotlounge, Jet4Bet, Goldex,
+// Lucky Hunter e un secondo link per Hollywin. Il Deal Tracker dice CA, AU, NZ; Andrea
+// (30/12) li vuole SOLO in Canada, AU e NZ restano fuori per il rischio pubblicità.
+// I quattro nuovi hanno la forma di BetWinner/ibet (nessun link di default → fuori dal
+// Canada e a geo ignota non esistono) ma NON sono nel menu «Piazza la scommessa».
+// Hollywin tiene il suo link di sempre ovunque e apre quello nuovo in Canada.
+// Non aggiungere un paese qui senza una decisione di Andrea: il link risolve ovunque,
+// il perimetro è legale, non tecnico.
+export const N1_CA_GEO_URLS = {
+  slotlounge: { CA: "https://slotloungemedia.com/n1quvaokmg" },
+  jet4bet: { CA: "https://jet4betmedia.com/n1bdjk81vk" },
+  goldex: { CA: "https://goldexcasino.media/n1dypmhlzg" },
+  luckyhunter: { CA: "https://luckyhunter.media/n1dyomm0go" },
+} satisfies Record<string, Record<string, string>>;
+export const HOLLYWIN_GEO_URLS: Record<string, string> = { CA: "https://hollywin.media/n13kxchenq" };
+
 // #GEO-PARTNERS-ALWAYS-0917 — l'unico tracking link di un partner di questa
 // famiglia, valido ovunque. Sostituisce `geoUrlsOf` (che ne derivava una mappa
 // cc→url dal perimetro `geos`): la vetrina /partners non filtra più per geo, quindi
@@ -225,7 +241,10 @@ export function landingUrlOf(name: string): string | undefined {
 export function landingTargetsFor(country: string | null | undefined): LandingPartner[] {
   const cc = (country ?? "").trim().toUpperCase();
   const casea = (cc ? CASEA_GEO_URLS[cc] : undefined) ?? CASEA_FALLBACK_URL;
-  const n1 = GEO_LANDING_PARTNERS.map(({ name, url }) => ({ name, url }));
+  // #PARTNERS-N1-1230 — Hollywin has its own link in Canada, same one /go resolves.
+  const n1 = GEO_LANDING_PARTNERS.map(({ name, url }) => ({
+    name, url: (name === "Hollywin" ? HOLLYWIN_GEO_URLS[cc] : undefined) ?? url,
+  }));
   // #PARTNER-IBET-1020 (Andrea, 20/10: ogni partner anche nel menu) — ibet entra solo
   // dove ha un link suo (NO, FI). Nessun fallback: fuori lista e a geo ignota non c'è.
   const ibet = cc ? IBET_GEO_URLS[cc] : undefined;

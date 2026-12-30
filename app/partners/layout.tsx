@@ -38,12 +38,12 @@ export default function PartnersLayout({ children }: { children: React.ReactNode
           // Questa frase e la FAQ sotto finiscono nel JSON-LD (FAQPage): una frase
           // falsa qui è una dichiarazione falsa in structured data, non una svista di
           // copy. Si riscrive con la regola vera, non col caso particolare.
-          "Some of those platforms are commercial partners, and the links to them are affiliate links. Nearly all of them are listed wherever the page is opened from; where an operator runs a country-specific sign-up page, the link points at that country's one, and an operator that only runs sign-up pages for a few countries is listed in those countries only.",
+          "Some of those platforms are commercial partners, and the links to them are affiliate links. Most of them are listed wherever the page is opened from; where an operator runs a country-specific sign-up page, the link points at that country's one, and an operator we only work with in certain countries is listed in those countries only.",
         ]}
         faq={[
           [
             "Why is this page sometimes empty?",
-            "The page as a whole is geo-gated and fails closed: if the location check cannot be completed, or the links are not permitted where the page is opened from, the partner listings do not appear. The general information remains accessible. An operator whose sign-up page only exists for a few countries is listed in those countries only, so the list can be one entry shorter elsewhere.",
+            "The page as a whole is geo-gated and fails closed: if the location check cannot be completed, or the links are not permitted where the page is opened from, the partner listings do not appear. The general information remains accessible. An operator we only work with in certain countries is listed in those countries only, so the list can be a few entries shorter elsewhere.",
           ],
           [
             "Does BetRedge take bets?",
