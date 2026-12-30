@@ -9917,6 +9917,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
   // in silenzio (misurato l'08/09: 11 registrazioni, 0 aperture del checkout).
   // `authIntent` non serviva a questo — sceglie solo la scheda login/registrati.
   const [pendingIntent, setPendingIntent] = useState<PendingIntent>(null);
+  const [buyProLink, setBuyProLink] = useState(false); // #PROMOTER-LANDING-1230
   // HIGH-3: landing from the email activation link. On success the activate
   // endpoint already set the session cookie (the hydration effect logs the user
   // in); here we just surface a notice and clean the URL. On failure we open the
@@ -9970,14 +9971,21 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
   // modal is force-shown for anonymous visitors anyway; this only picks the tab.
   useEffect(() => {
     try {
-      const raw = new URLSearchParams(window.location.search).get("auth");
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("auth");
       if (raw !== "login" && raw !== "register") return;
       /* eslint-disable react-hooks/set-state-in-effect -- one-shot mount sync from the ?auth= deep-link param; paired with history.replaceState. */
-      setAuthIntent(raw === "register" ? "create" : "login");
-      setAuthOpen(true);
+      // #PROMOTER-LANDING-1230: ?auth=register&goto=plans:premium buys Pro; it waits for the session check (effect below openAuth).
+      if (raw === "register" && normalizeSignupIntent(params.get("goto")) === "plans:premium") {
+        setBuyProLink(true);
+      } else {
+        setAuthIntent(raw === "register" ? "create" : "login");
+        setAuthOpen(true);
+      }
       /* eslint-enable react-hooks/set-state-in-effect */
       const url = new URL(window.location.href);
       url.searchParams.delete("auth");
+      url.searchParams.delete("goto");
       window.history.replaceState({}, "", url.pathname + url.search);
     } catch { /* URL/storage unavailable */ }
   }, []);
@@ -10265,6 +10273,21 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
     setAuthIntent(intent);
     setAuthOpen(true);
   };
+
+  // #PROMOTER-LANDING-1230: an anonymous visitor registers with the Pro intent (it survives the activation
+  // email), a signed-in one goes straight to checkout, an active Pro just sees the plans page.
+  useEffect(() => {
+    if (!buyProLink || !authChecked) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-shot: consumes the deep link once the session check has resolved. */
+    setBuyProLink(false);
+    if (!hasSession) {
+      setPendingIntent({ kind: "plan", plan: "premium" });
+      openAuth("create");
+    } else if (clientProfile?.plan !== "premium" && clientProfile?.plan !== "admin_full") {
+      openCheckout("premium");
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [buyProLink, authChecked, hasSession, clientProfile?.plan]);
 
   // #FUNNEL-INTENT-0908: unico punto in cui il checkout si apre, così l'evento
   // `checkout_opened` non può divergere dal fatto. Fra "vedo il prezzo"
