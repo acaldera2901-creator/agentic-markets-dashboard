@@ -5,7 +5,7 @@
 // partner (/api/fortuneplay-odds, una fetch sola, quella del desk), il blocco
 // geo dei link (Decreto Dignità: /api/geo-books, fail-closed), il paese per i
 // partner solo-landing, il fuso dell'utente, l'ora della risposta /api/tennis.
-// Il desk lo monta una volta (app/app/page.tsx, solo a flag acceso); fuori dal
+// Il desk lo monta una volta (app/app/page.tsx); fuori dal
 // provider il default è «nessuna quota, link bloccati»: la scheda non mostra
 // mai un link affiliato che nessuno ha autorizzato.
 import { createContext, useContext, useMemo, type ReactNode } from "react";
@@ -26,8 +26,7 @@ export type ClassicPrices = {
   /** #CLASSIC-LOBBY-1008 — il board è in volo (lo legge solo la lobby classic). */
   boardLoading?: boolean;
   /** #CLASSIC-INT-1008 — la ricerca della lobby scrive nella STESSA query della
-   *  topbar del desk. Passa da qui, non dalle props del desk (#CLASSIC-PARITY-1008:
-   *  due props in più cambiavano HomeLobby anche a flag spento). */
+   *  topbar del desk. Passa da qui, non dalle props del desk. */
   onQueryChange?: (q: string) => void;
 };
 
@@ -42,11 +41,4 @@ export function ClassicPricesProvider({ fpOdds, booksBlocked, geoCountry, tz, te
   const fpIndex = useMemo(() => indicizzaPerGiorno(fpOdds), [fpOdds]);
   const value = useMemo(() => ({ fpOdds, fpIndex, booksBlocked, geoCountry, tz, tennisComputedAt, footballOldestAt, boardLoading, freePlan, onQueryChange }), [fpOdds, fpIndex, booksBlocked, geoCountry, tz, tennisComputedAt, footballOldestAt, boardLoading, freePlan, onQueryChange]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-}
-
-/** Il punto di montaggio nel desk: a flag spento è un frammento (nessun nodo, nessun effetto). */
-export function ClassicPricesScope(props: Omit<ClassicPrices, "fpIndex"> & { enabled: boolean; children: ReactNode }) {
-  const { enabled, children, ...rest } = props;
-  if (!enabled) return <>{children}</>;
-  return <ClassicPricesProvider {...rest}>{children}</ClassicPricesProvider>;
 }

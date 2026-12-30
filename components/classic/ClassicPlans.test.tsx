@@ -1,4 +1,4 @@
-// #CLASSIC-PLANS-1014 — la pagina piani a flag acceso: due piani, una CTA
+// #CLASSIC-PLANS-1014 — la pagina piani: due piani, una CTA
 // primaria, e gli stati per chi è già su Free / Base / Pro / in verifica.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup as cleanupAll, fireEvent, render, screen } from "@testing-library/react";

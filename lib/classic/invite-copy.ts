@@ -1,4 +1,4 @@
-// lib/classic/invite-copy.ts — #CLASSIC-INVITE-1014 · la tab Invita a flag acceso.
+// lib/classic/invite-copy.ts — #CLASSIC-INVITE-1014 · la tab Invita.
 //
 // Le cinque lingue del desk, come plans-copy (en it es fr ru). Tre gruppi:
 //   common — link, accesso, stati: valgono in entrambe le versioni;

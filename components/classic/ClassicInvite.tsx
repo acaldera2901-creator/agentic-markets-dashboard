@@ -1,5 +1,5 @@
 "use client";
-// components/classic/ClassicInvite.tsx — #CLASSIC-INVITE-1014 · la tab Invita a flag acceso.
+// components/classic/ClassicInvite.tsx — #CLASSIC-INVITE-1014 · la tab Invita.
 //
 // POV: un estratto conto onesto, non una pagina di reclutamento. Chi invita
 // vuole il suo link in un gesto e sapere com'è fatto il patto; non vuole essere

@@ -1,14 +1,9 @@
 // lib/classic/lobby-sections.ts — #CLASSIC-CARD-1008 / #CLASSIC-PARITY-1008
 //
-// Le sezioni della lobby a flag acceso (NEXT_PUBLIC_CLASSIC=1). «Top
-// opportunities» e «High edge» diventano UNA fascia, «Where our estimate
+// Le sezioni della lobby. «Top opportunities» e «High edge» sono UNA fascia, «Where our estimate
 // differs most»: dentro solo le righe che la protezione lascia passare
 // (modello grezzo ≤ 15 pp dal mercato, lib/classic/card-view.ts), ordinate per
 // |scarto|. `differsBy` torna |scarto| in pp, o null = fuori.
-//
-// Sta qui e non dentro buildLobbySections (lib/ui/lobby.ts) perché un
-// parametro in più là cambiava il modulo anche a flag spento: il desk la
-// chiama solo nel ramo classic, e a flag spento questo file non entra nel build.
 import { LOBBY_ROW_CAP, startingSoonLabel, type BuildLobbyInput, type LobbyItem, type LobbySection } from "@/lib/ui/lobby";
 
 function byKickoffAsc(a: LobbyItem, b: LobbyItem): number {

@@ -335,8 +335,8 @@ export function differsMostItems(
   const eligible = items
     .filter((it) => !it.data.isLive && startMs(it) > now)
     .filter((it) => {
-      // #CLASSIC-INT-1008 — con i numeri grezzi della riga (a flag acceso li
-      // porta lib/ui/desk-card) decide la STESSA protezione della scheda Slab
+      // #CLASSIC-INT-1008 — con i numeri grezzi della riga (li porta
+      // lib/ui/desk-card) decide la STESSA protezione della scheda Slab
       // (lib/classic/card-view differsBy: «estimate», guard ok ≤ 15 pp): così
       // nella fascia non entra mai una scheda che poi si dichiara protetta.
       // Senza, la stima per inversione del blend qui sopra.

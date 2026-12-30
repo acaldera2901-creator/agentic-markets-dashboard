@@ -4,9 +4,7 @@
 // Legge i quattro CSS del sito (globals, design-system, machina, mobile), trova
 // ogni regola che disegna una cornice (border*, outline*, box-shadow, clip-path a
 // smusso) e scrive in app/classic.generated.css la sua controparte spenta, tutta
-// sotto `html[data-frames="off"]` — l'attributo che app/layout.tsx mette SOLO
-// quando il build ha NEXT_PUBLIC_CLASSIC=1. A flag spento nessuna di queste
-// regole combacia con niente.
+// sotto `html[data-frames="off"]` — l'attributo che app/layout.tsx mette sempre.
 //
 // Perché un generatore e non 767 regole a mano: le regole sorgente cambiano
 // (altri filoni lavorano su globals.css); rigenerare è un comando, e la

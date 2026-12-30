@@ -1,13 +1,10 @@
 // lib/classic/home-faq.ts — #CLASSIC-INT-1008 / #CLASSIC-PARITY-1008
 //
-// La FAQ della Home a flag acceso. Sta qui e non in lib/home-faq.ts perché là,
-// valutata all'avvio del modulo, cambiava il chunk della Home anche a flag
-// spento: lib/home-faq.ts la carica con un `require` dentro il ramo del flag.
+// La FAQ della Home.
 import { HOME_FAQ, type FaqItem, type FaqLang } from "@/lib/home-faq";
-import { CLASSIC } from "@/lib/classic/flag";
 
-// #CLASSIC-INT-1008 — con NEXT_PUBLIC_CLASSIC=1 la Home mostra la scheda Slab,
-// e tre risposte di lib/home-faq.ts descriverebbero un prodotto che a flag acceso non
+// #CLASSIC-INT-1008 — la Home mostra la scheda Slab,
+// e tre risposte di lib/home-faq.ts descriverebbero un prodotto che non
 // c'è più. Si riscrivono SOLO quelle tre, coi fatti verificati nel codice l'8/10:
 //   2 · la scheda dice «Our estimate» (calcio: 30% modello + 70% mercato,
 //       lib/classic/guard MODEL_WEIGHT) o «Market only»/«Model only»; il tennis
@@ -18,8 +15,7 @@ import { CLASSIC } from "@/lib/classic/flag";
 //       fischio, prezzi e bottone partner spariscono al calcio d'inizio;
 //   6 · la scheda non porta più «un numero solo»: stima, mercato e prezzi partner.
 // Le altre tre restano identiche. EN e IT come sopra; le altre lingue ricadono
-// su EN, la stessa regola dichiarata in testa al file. A flag spento
-// homeFaqActive() È HOME_FAQ: la Home e il suo JSON-LD restano quelli di main.
+// su EN, la stessa regola dichiarata in testa al file.
 const CLASSIC_ANSWERS = {
   en: {
     1: "A reading identifies the source of its probability and shows a market comparison when the available data supports one. Some cards show a model-and-market estimate; others show a market-only reading. The public record tracks eligible pre-match predictions separately from unsealed display estimates. Pro analysis includes the statistical context available for that match. Not every displayed field is an input to the probability, and coverage varies. Eligible club-football estimates use a 30% model and 70% market blend; eligible tennis estimates use 10% Elo and 90% market and are labelled unsealed. These formulas do not describe every card or competition.",
@@ -42,7 +38,8 @@ function withClassic(items: readonly FaqItem[], answers: Record<number, string>)
 // HOME_FAQ letto all'avvio sarebbe un ciclo d'import.
 let classicFaq: Record<FaqLang, readonly FaqItem[]> | null = null;
 
-/** Le due lingue scritte (EN, IT) con le tre risposte della Slab. */
+/** Le due lingue scritte (EN, IT) con le tre risposte della Slab: la FAQ che la
+ *  Home mostra E che il suo JSON-LD dichiara. */
 export function homeFaqClassicAll(): Record<FaqLang, readonly FaqItem[]> {
   classicFaq ??= {
     en: withClassic(HOME_FAQ.en, CLASSIC_ANSWERS.en),
@@ -51,12 +48,7 @@ export function homeFaqClassicAll(): Record<FaqLang, readonly FaqItem[]> {
   return classicFaq;
 }
 
-/** La FAQ che la Home mostra E che il suo JSON-LD dichiara: una sola fonte. */
-export function homeFaqActive(): Record<FaqLang, readonly FaqItem[]> {
-  return CLASSIC ? homeFaqClassicAll() : HOME_FAQ;
-}
-
-/** lib/home-faq.ts → homeFaq() a flag acceso. Lingue senza traduzione propria → EN. */
+/** lib/home-faq.ts → homeFaq(). Lingue senza traduzione propria → EN. */
 export function homeFaqClassic(lang: string): readonly FaqItem[] {
   const faq = homeFaqClassicAll();
   return (Object.hasOwn(faq, lang) ? faq[lang as FaqLang] : faq.en);

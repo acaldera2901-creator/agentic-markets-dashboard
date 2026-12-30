@@ -1,7 +1,7 @@
 /* components/classic/classic-lobby.css — filone «classic», lobby (#CLASSIC-LOBBY-1008)
  *
  * Tutto sotto il prefisso `brc-` (cercato con grep l'8/10: zero usi altrove),
- * importato SOLO da ClassicLobby.tsx, che si monta solo a flag acceso.
+ * importato SOLO da ClassicLobby.tsx.
  *
  * Regola del filone: NESSUNA CORNICE. Niente border, niente box-shadow,
  * niente outline decorativi. I blocchi si separano con:

@@ -1,5 +1,5 @@
 "use client";
-// components/classic/ClassicPlans.tsx — #CLASSIC-PLANS-1014 · la pagina piani a flag acceso.
+// components/classic/ClassicPlans.tsx — #CLASSIC-PLANS-1014 · la pagina piani.
 //
 // Due piani, Free e Pro (Andrea, 14/10): un messaggio solo in testa, il Pro
 // come unico punto focale con la sua CTA lime, il Free come alternativa quieta

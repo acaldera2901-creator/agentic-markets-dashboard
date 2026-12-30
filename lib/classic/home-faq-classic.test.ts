@@ -1,12 +1,10 @@
-// #CLASSIC-INT-1008 — la FAQ della Home a flag acceso: stesse domande, tre
+// #CLASSIC-INT-1008 — la FAQ della Home: stesse domande, tre
 // risposte riscritte sui fatti della scheda Slab, nessuna frase falsa sul live.
 import { describe, expect, it } from "vitest";
 import { HOME_FAQ, homeFaq } from "@/lib/home-faq";
-import { homeFaqActive, homeFaqClassicAll } from "@/lib/classic/home-faq";
-import { CLASSIC } from "@/lib/classic/flag";
+import { homeFaqClassicAll } from "@/lib/classic/home-faq";
 
 const HOME_FAQ_CLASSIC = homeFaqClassicAll();
-const HOME_FAQ_ACTIVE = homeFaqActive();
 
 describe("home FAQ (classic)", () => {
   it("keeps every question and changes only answers 2, 4 and 6", () => {
@@ -26,10 +24,9 @@ describe("home FAQ (classic)", () => {
     }
   });
 
-  it("follows the build flag: main FAQ when off, classic when on", () => {
-    expect(HOME_FAQ_ACTIVE).toBe(CLASSIC ? HOME_FAQ_CLASSIC : HOME_FAQ);
-    // #CLASSIC-PARITY-1008 — e la FAQ che la Home rende segue la stessa scelta.
-    expect(homeFaq("en")).toBe(HOME_FAQ_ACTIVE.en);
-    expect(homeFaq("de")).toBe(HOME_FAQ_ACTIVE.en);
+  it("the FAQ the Home renders is the one its JSON-LD declares; unknown languages fall back to EN", () => {
+    expect(homeFaq("en")).toBe(HOME_FAQ_CLASSIC.en);
+    expect(homeFaq("it")).toBe(HOME_FAQ_CLASSIC.it);
+    expect(homeFaq("de")).toBe(HOME_FAQ_CLASSIC.en);
   });
 });

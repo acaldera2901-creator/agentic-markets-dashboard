@@ -1,7 +1,6 @@
 'use client';
 import {usePathname} from 'next/navigation';
 import {Fragment,useEffect,useState,type ReactNode} from 'react';
-import {CLASSIC} from '@/lib/classic/flag';
 import {classicCopy} from '@/lib/classic/lobby-copy';
 import {hasPublicNavigation,isDeskPath,lobbyDestination} from '@/lib/classic/site-navigation';
 import {ClassicIcon,type ClassicIconName} from './ClassicIcon';
@@ -17,9 +16,9 @@ export default function SiteNavigationFrame({children}:{children:ReactNode}){
  const path=usePathname()??'/';const [lang,setLang]=useState('en');
  const [lobby,setLobby]=useState<LobbyNavigationState|null>(null);
  // #NEWS-FOTMOB-PROD-1026 — «News» in the side menu only when the news is on (the server says so through /api/news; off → the menu is today's).
- const news=useNewsFeed(CLASSIC&&hasPublicNavigation(path));const newsOn=Boolean(news&&news.state!=='off');
+ const news=useNewsFeed(hasPublicNavigation(path));const newsOn=Boolean(news&&news.state!=='off');
  useEffect(()=>{const read=()=>{try{setLang(localStorage.getItem('agentic-lang')||'en');}catch{}};read();window.addEventListener('agentic-lang-change',read);return()=>window.removeEventListener('agentic-lang-change',read);},[]);
- if(!CLASSIC||!hasPublicNavigation(path))return <>{children}</>;
+ if(!hasPublicNavigation(path))return <>{children}</>;
  const toolsLocale=path.match(/^\/(?:([a-z]{2})\/)?tools(?:\/|$)/);
  const navLang=toolsLocale?(toolsLocale[1]||'en'):lang;
  const headerLang=(['it','es','fr','ru'].includes(navLang)?navLang:'en') as 'it'|'en'|'es'|'fr'|'ru';

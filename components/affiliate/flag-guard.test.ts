@@ -2,7 +2,7 @@
 // Test guardia: con NEXT_PUBLIC_AFFILIATE_V2 spento il comportamento attuale non
 // cambia di un pixel. Si verifica sul sorgente che (1) i componenti v2 entrano solo
 // via `lazy` sotto il confronto per esteso (così a flag spento il bundler toglie
-// import e CSS), (2) ReferralPanel resta il ramo di default, (3) l'admin a flag
+// import e CSS), (2) il desk passa il flag al router Invita testato, (3) l'admin a flag
 // spento ha le stesse quattro sezioni, (4) nessun altro file importa i componenti.
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -17,7 +17,6 @@ describe("flag NEXT_PUBLIC_AFFILIATE_V2", () => {
 
   it("desk passes explicit build flags to the tested invite router", () => {
     expect(desk).toContain('affiliate={process.env.NEXT_PUBLIC_AFFILIATE_V2 === "1"}');
-    expect(desk).toContain('legacy={<ReferralPanel />}');
     expect(desk).not.toContain('v2={process.env.NEXT_PUBLIC_AFFILIATE_V2');
   });
 
