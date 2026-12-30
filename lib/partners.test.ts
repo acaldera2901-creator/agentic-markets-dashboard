@@ -1,13 +1,20 @@
 import { describe, it, expect } from "vitest";
 import { BET_MENU_ORDER, PARTNERS, PARTNER_OFFERS, offerFor, PARTNERS_COPY, PARTNER_TAGLINES, partnerLogoByName, partnersFor, pickPartnersLang, sortBooksForMenu, targetUrlFor } from "@/lib/partners";
-import { BETWINNER_GEO_URLS, CASEA_FALLBACK_URL, CASEA_GEO_URLS, GEO_LANDING_PARTNERS, IBET_GEO_URLS } from "@/lib/affiliate";
+import { BETWINNER_GEO_URLS, CASEA_FALLBACK_URL, CASEA_GEO_URLS, GEO_LANDING_PARTNERS, HOLLYWIN_GEO_URLS, IBET_GEO_URLS } from "@/lib/affiliate";
 
 const LANGS = ["it", "en", "es", "fr", "ru"] as const;
+// #PARTNERS-N1-1230 — literal on purpose, see the test below.
+const N1_CA = {
+  slotlounge: "https://slotloungemedia.com/n1quvaokmg",
+  jet4bet: "https://jet4betmedia.com/n1bdjk81vk",
+  goldex: "https://goldexcasino.media/n1dypmhlzg",
+  luckyhunter: "https://luckyhunter.media/n1dyomm0go",
+};
 
 describe("partners catalog", () => {
   it("has exactly the approved partners, no Stake/Roobet", () => {
     const ids = PARTNERS.map((p) => p.id).sort();
-    expect(ids).toEqual(["beazt", "betscore", "betwinner", "casea", "felicebet", "fortuneplay", "ggbet", "hollywin", "ibet", "n1bet", "pubs", "rollxo", "slotsbonus", "stonevegas", "tonybet", "ultrapari", "velobet", "wildz", "ybets"]);
+    expect(ids).toEqual(["beazt", "betscore", "betwinner", "casea", "felicebet", "fortuneplay", "ggbet", "goldex", "hollywin", "ibet", "jet4bet", "luckyhunter", "n1bet", "pubs", "rollxo", "slotlounge", "slotsbonus", "stonevegas", "tonybet", "ultrapari", "velobet", "wildz", "ybets"]);
   });
 
   // #PARTNERS-NO-FEATURED (2026-07-29, Andrea): sono tutti partner, nessuno
@@ -72,7 +79,9 @@ describe("partners catalog", () => {
     // BetWinner nelle sue 9 geo) → lì l'atteso è «quelli con url» + ibet.
     it("la vetrina ha gli stessi id in ogni geo, IT ed ES comprese", () => {
       const atteso = PARTNERS.filter((p) => p.url).map((p) => p.id).sort();
-      for (const cc of ["DE", "AT", "CH", "IT", "ES", "CA", "GB", "", null, undefined]) {
+      // #PARTNERS-N1-1230: in CA si aggiungono i quattro N1 solo-Canada.
+      expect(idsIn("CA").sort()).toEqual([...atteso, ...Object.keys(N1_CA)].sort());
+      for (const cc of ["DE", "AT", "CH", "IT", "ES", "GB", "", null, undefined]) {
         expect(idsIn(cc).sort(), `elenco diverso in ${String(cc)}`).toEqual(atteso);
       }
       for (const cc of ["NO", "FI"]) {
@@ -124,6 +133,33 @@ describe("partners catalog", () => {
       expect(targetUrlFor("ibet", " fi ")).toBe(IBET_GEO_URLS.FI);
     });
 
+    // #PARTNERS-N1-1230 — il perimetro è legale (Andrea, 30/12): AU e NZ sono nel deal
+    // della rete ma NON sul sito. URL scritti per esteso: un refuso nella costante
+    // manderebbe i click a un'altra campagna senza che nessun altro test lo veda.
+    it("i quattro N1 nuovi ci sono solo in Canada, col loro link", () => {
+      for (const [id, url] of Object.entries(N1_CA)) {
+        for (const cc of ["CA", " ca "]) {
+          expect(partnersFor(cc).find((p) => p.id === id)?.url, `${id} in ${cc}`).toBe(`/go/${id}`);
+          expect(targetUrlFor(id, cc)).toBe(url);
+        }
+        for (const cc of ["AU", "NZ", "NO", "DE", "US", "GB", "IT", "", null, undefined]) {
+          expect(idsIn(cc), `${id} non dovrebbe esserci in ${String(cc)}`).not.toContain(id);
+          expect(targetUrlFor(id, cc)).toBeUndefined();
+        }
+        for (const cc of ["CA", "NO", ""]) expect(offerFor(id, cc), `${id}: offerta non presente nel tracker`).toBeUndefined();
+      }
+    });
+
+    it("Hollywin: link nuovo e nessuna offerta in Canada, altrove tutto come prima", () => {
+      expect(HOLLYWIN_GEO_URLS).toEqual({ CA: "https://hollywin.media/n13kxchenq" });
+      expect(targetUrlFor("hollywin", "CA")).toBe("https://hollywin.media/n13kxchenq");
+      expect(offerFor("hollywin", "CA")).toBeUndefined();
+      for (const cc of ["NO", "DE", "AT", "CH", "AU", "NZ", "IT", "", null, undefined]) {
+        expect(targetUrlFor("hollywin", cc), String(cc)).toBe("https://hollywin.media/n1fy3vie5j");
+        expect(offerFor("hollywin", cc), String(cc)).toBe("350% up to €15,000 + 350 FS (4 deposits)");
+      }
+    });
+
     it("Tonybet è in vetrina in ogni geo, con l'unico link della rete", () => {
       for (const cc of ["CA", "IE", "FI", "NO", "IT", "", null, undefined]) {
         expect(idsIn(cc), `Tonybet manca in ${String(cc)}`).toContain("tonybet");
@@ -139,7 +175,7 @@ describe("partners catalog", () => {
     });
 
     it("i quattro ex NO+DACH sono in vetrina in ogni geo, con l'unico link della rete", () => {
-      for (const cc of ["IT", "ES", "CA", ""]) {
+      for (const cc of ["IT", "ES", ""]) {
         for (const p of GEO_LANDING_PARTNERS) {
           const found = partnersFor(cc).find((x) => x.name === p.name);
           expect(found, `${p.name} manca in vetrina (${cc})`).toBeDefined();
@@ -228,10 +264,10 @@ describe("partners catalog", () => {
   });
   // #PARTNER-OFFERS-1115 — le welcome offer dal Deal Tracker.
   describe("offerFor(id, country)", () => {
-    it("ogni partner con una riga nel tracker ha un'offerta, ibet e slotsbonus no", () => {
+    it("ogni partner con una riga nel tracker ha un'offerta, ibet, slotsbonus e i quattro N1 solo-Canada no", () => {
       for (const p of PARTNERS) {
         const has = Boolean(offerFor(p.id, "DE") ?? offerFor(p.id, "IN"));
-        expect(has, p.id).toBe(!["ibet", "slotsbonus"].includes(p.id));
+        expect(has, p.id).toBe(!["ibet", "slotsbonus", ...Object.keys(N1_CA)].includes(p.id));
       }
       expect(Object.keys(PARTNER_OFFERS).every((id) => PARTNERS.some((p) => p.id === id))).toBe(true);
     });

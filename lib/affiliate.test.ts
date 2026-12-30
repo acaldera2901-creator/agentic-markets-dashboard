@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { CASEA_FALLBACK_URL, CASEA_GEO_URLS, GEO_LANDING_PARTNERS, IBET_GEO_URLS, LANDING_PARTNERS, landingPartnersFor, landingTargetsFor, landingUrlOf, slugOf } from "@/lib/affiliate";
+import { CASEA_FALLBACK_URL, CASEA_GEO_URLS, GEO_LANDING_PARTNERS, HOLLYWIN_GEO_URLS, IBET_GEO_URLS, N1_CA_GEO_URLS, LANDING_PARTNERS, landingPartnersFor, landingTargetsFor, landingUrlOf, slugOf } from "@/lib/affiliate";
 
 // #PARTNERS-VELOBET-CASEA — questi sono i partner "solo landing" che finiscono nel
 // menu "Piazza la scommessa" della scheda partita (football/tennis/World Cup).
@@ -71,7 +71,9 @@ describe("landingPartnersFor(country)", () => {
       for (const p of GEO_LANDING_PARTNERS) {
         const found = landingTargetsFor(cc).find((x) => x.name === p.name);
         expect(found, `${p.name} manca in ${String(cc)}`).toBeDefined();
-        expect(found?.url).toBe(p.url);
+        // #PARTNERS-N1-1230: Hollywin has a second link, Canada only.
+        const atteso = p.name === "Hollywin" && cc === "CA" ? HOLLYWIN_GEO_URLS.CA : p.url;
+        expect(found?.url, `${p.name} in ${String(cc)}`).toBe(atteso);
       }
     }
   });
@@ -104,6 +106,13 @@ describe("landingPartnersFor(country)", () => {
       expect(landingPartnersFor(cc), `lunghezza diversa in ${String(cc)}`).toHaveLength(atteso);
       expect(new Set(namesIn(cc)).size, `doppioni in ${String(cc)}`).toBe(atteso);
     }
+  });
+
+  // #PARTNERS-N1-1230 — l'ordine e le voci del menu sono una decisione di Andrea: i
+  // quattro N1 solo-Canada stanno in vetrina, non qui.
+  it("i quattro N1 solo-Canada non sono nel menu, nemmeno in CA", () => {
+    const slugs = landingPartnersFor("CA").map((p) => slugOf(p.name));
+    for (const id of Object.keys(N1_CA_GEO_URLS)) expect(slugs).not.toContain(id);
   });
 
   it("ibet è nel menu solo in NO e FI, col link del suo paese", () => {
@@ -142,7 +151,7 @@ describe("landingPartnersFor(country)", () => {
   it("ogni voce del menu passa da /go/<id> e /go apre lo stesso link del menu", async () => {
     const { PARTNERS, targetUrlFor } = await import("@/lib/partners");
     const ids = PARTNERS.map((p) => p.id);
-    for (const cc of ["NO", "CH", "FI", "IT", "", null]) {
+    for (const cc of ["NO", "CH", "FI", "IT", "CA", "", null]) {
       const hrefs = landingPartnersFor(cc);
       for (const [i, t] of landingTargetsFor(cc).entries()) {
         const id = slugOf(t.name);

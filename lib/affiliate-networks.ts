@@ -38,7 +38,8 @@ export const NETWORKS: Readonly<Record<NetworkId, Network>> = DEFS;
 export const PARTNER_NETWORK: Readonly<Record<string, NetworkId>> = {
   stonevegas: "playfina", betscore: "lynmonkel", casea: "lynmonkel",
   felicebet: "bluewin", velobet: "velobet", beazt: "rootz", wildz: "rootz",
-  rollxo: "n1", hollywin: "n1", n1bet: "n1", ggbet: "ggbet",
+  rollxo: "n1", hollywin: "n1", n1bet: "n1", slotlounge: "n1", jet4bet: "n1",
+  goldex: "n1", luckyhunter: "n1", ggbet: "ggbet",
   betwinner: "betwinner", fortuneplay: "rooster", ybets: "ybets",
   ibet: "ibet", tonybet: "tonybet", ultrapari: "ultrapari", pubs: "pubs",
 };
