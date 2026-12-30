@@ -67,6 +67,9 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: CSP_POLICY },
 ];
 
+// #SOLO-NUOVO-1230 — the new design is the default; unset or empty means "1".
+const CLASSIC_FLAG = process.env.NEXT_PUBLIC_CLASSIC || "1";
+
 const nextConfig: NextConfig = {
   // Pin the workspace root so dev/build always resolve from this directory
   // (a stray lockfile above the repo can otherwise make Next mis-infer it).
@@ -81,19 +84,21 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "izscgffubtakzvwxchqt.supabase.co", pathname: "/storage/v1/object/public/news-images/**" }],
   },
+  // #SOLO-NUOVO-1230 — senza variabile il build è quello NUOVO («classic»): il
+  // vecchio design si ottiene solo chiedendolo (NEXT_PUBLIC_CLASSIC=0).
   // #CLASSIC-LOBBY-1008 — il flag del filone «classic» è SEMPRE definito a
-  // build time ("" se non impostato). Una variabile NEXT_PUBLIC_ non definita
+  // build time. Una variabile NEXT_PUBLIC_ non definita
   // non viene inlinata: resta un `process.env.X` a runtime e il bundler non
   // può togliere il ramo spento (misurato: il CSS `brc-` finiva nel build OFF).
   // #CLASSIC-INVITE-1014 — stessa regola per il flag dell'anteprima Affiliati v2
   // (solo Preview, mai Production): definito sempre, così il ramo spento sparisce.
-  env: { NEXT_PUBLIC_CLASSIC: process.env.NEXT_PUBLIC_CLASSIC ?? "", NEXT_PUBLIC_AFFILIATE_V2: process.env.NEXT_PUBLIC_AFFILIATE_V2 ?? "" },
+  env: { NEXT_PUBLIC_CLASSIC: CLASSIC_FLAG, NEXT_PUBLIC_AFFILIATE_V2: process.env.NEXT_PUBLIC_AFFILIATE_V2 ?? "" },
   // #CLASSIC-PARITY-1008 — lo stesso flag come identificatore libero
   // (lib/classic/build-flag.d.ts), per i moduli condivisi col sito di main.
   // Misurato: ogni modulo client che nomina `process.env.X` riceve da Turbopack
   // l'import del polyfill di `process`, anche quando X è inlinato; con
   // `__CLASSIC_BUILD__` a flag spento il modulo esce identico a quello di main.
-  compiler: { define: { __CLASSIC_BUILD__: process.env.NEXT_PUBLIC_CLASSIC === "1" } },
+  compiler: { define: { __CLASSIC_BUILD__: CLASSIC_FLAG === "1" } },
   // #CONVERSION-ROUTES-0916: le due rotte di prodotto prendono il nome che la
   // home usa già (Weekly Model Case, Build a Probability View). La rotta vecchia
   // NON resta come pagina: un redirect permanente (Next risponde 308, che i

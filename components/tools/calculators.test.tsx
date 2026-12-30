@@ -16,6 +16,14 @@ function mount(slug: (typeof TOOL_SLUGS)[number]) {
   return render(<ToolCalculator slug={slug} copy={copy.tools[slug]} dash={copy.common.invalid} />);
 }
 
+// #SOLO-NUOVO-1230 — la cassa non ha un default (#CLASSIC-CARD-1008): chi vuole
+// gli importi la scrive.
+async function typeBankroll(user: ReturnType<typeof userEvent.setup>, amount: string) {
+  const bankroll = screen.getByLabelText("Bankroll");
+  expect(bankroll).toHaveValue("");
+  await user.type(bankroll, amount);
+}
+
 describe("tutti i calcolatori", () => {
   for (const slug of TOOL_SLUGS) {
     it(`${slug}: monta e non scrive mai NaN`, () => {
@@ -391,9 +399,12 @@ describe("yield calculator", () => {
 });
 
 describe("stake calculator", () => {
-  it("100 di profitto a 2.50 chiede 66.67 e impegna il 6.67% di una cassa da 1000", () => {
-    // I default SONO l'esempio lavorato della pagina: nessuna digitazione.
+  it("100 di profitto a 2.50 chiede 66.67 e impegna il 6.67% di una cassa da 1000", async () => {
+    const user = userEvent.setup();
     mount("stake-calculator");
+    // Quota e profitto partono dall'esempio lavorato; la fetta aspetta la cassa.
+    expect(screen.getByTestId("out-bankroll-share").textContent).toBe("—");
+    await typeBankroll(user, "1000");
     expect(screen.getByTestId("out-stake-needed").textContent).toBe("66.67");
     expect(screen.getByTestId("out-total-return").textContent).toBe("166.67");
     expect(screen.getByTestId("out-bankroll-share").textContent).toBe("6.67%");
@@ -402,6 +413,7 @@ describe("stake calculator", () => {
   it("a 2.00 la puntata è pari al profitto, a 1.25 è quattro volte quella di 2.00", async () => {
     const user = userEvent.setup();
     mount("stake-calculator");
+    await typeBankroll(user, "1000");
     const odds = screen.getByLabelText("Odds");
     await user.clear(odds);
     await user.type(odds, "2.00");
@@ -416,6 +428,7 @@ describe("stake calculator", () => {
   it("senza cassa lo stake resta, la fetta diventa il trattino", async () => {
     const user = userEvent.setup();
     mount("stake-calculator");
+    await typeBankroll(user, "1000");
     await user.clear(screen.getByLabelText("Bankroll"));
     expect(screen.getByTestId("out-stake-needed").textContent).toBe("66.67");
     expect(screen.getByTestId("out-bankroll-share").textContent).toBe("—");
@@ -424,7 +437,9 @@ describe("stake calculator", () => {
   it("sopra il 5% della cassa il verdetto avverte", async () => {
     const user = userEvent.setup();
     const { container } = mount("stake-calculator");
-    // 6.67% di default: la pagina si apre già sul caso da leggere due volte.
+    // Senza cassa nessun allarme; con 1000 la fetta è 6.67%, sopra la soglia.
+    expect(container.querySelector(".tl-verdict")!.className).not.toContain("is-warn");
+    await typeBankroll(user, "1000");
     expect(container.querySelector(".tl-verdict")!.className).toContain("is-warn");
     const bankroll = screen.getByLabelText("Bankroll");
     await user.clear(bankroll);
@@ -449,9 +464,12 @@ describe("stake calculator", () => {
 });
 
 describe("bankroll calculator", () => {
-  it("2000 al 2% dà unità 40, 20.00% di drawdown su dieci perse e 50 giocate a rovina", () => {
-    // I default SONO l'esempio lavorato della pagina: nessuna digitazione.
+  it("2000 al 2% dà unità 40, 20.00% di drawdown su dieci perse e 50 giocate a rovina", async () => {
+    const user = userEvent.setup();
     mount("bankroll-calculator");
+    // Percentuale e serie partono dall'esempio lavorato; gli importi aspettano la cassa.
+    expect(screen.getByTestId("out-unit").textContent).toBe("—");
+    await typeBankroll(user, "2000");
     expect(screen.getByTestId("out-unit").textContent).toBe("40.00");
     expect(screen.getByTestId("out-streak-loss").textContent).toBe("400.00");
     expect(screen.getByTestId("out-drawdown").textContent).toBe("20.00%");
@@ -462,6 +480,7 @@ describe("bankroll calculator", () => {
   it("al 5% la stessa serie si mangia metà della cassa", async () => {
     const user = userEvent.setup();
     mount("bankroll-calculator");
+    await typeBankroll(user, "2000");
     const unit = screen.getByLabelText("Unit size (%)");
     await user.clear(unit);
     await user.type(unit, "5");
@@ -486,6 +505,7 @@ describe("bankroll calculator", () => {
   it("sopra il 5% per unità il verdetto avverte", async () => {
     const user = userEvent.setup();
     const { container } = mount("bankroll-calculator");
+    await typeBankroll(user, "2000");
     expect(container.querySelector(".tl-verdict")!.className).not.toContain("is-warn");
     const unit = screen.getByLabelText("Unit size (%)");
     await user.clear(unit);
@@ -497,6 +517,8 @@ describe("bankroll calculator", () => {
   it("una serie non intera o spazzatura non produce NaN né Infinity", async () => {
     const user = userEvent.setup();
     mount("bankroll-calculator");
+    await typeBankroll(user, "2000");
+    expect(screen.getByTestId("out-unit").textContent).toBe("40.00");
     const streak = screen.getByLabelText("Losing streak");
     await user.clear(streak);
     await user.type(streak, "10.5");
