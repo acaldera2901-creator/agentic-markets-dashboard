@@ -22,7 +22,7 @@ export const runtime = "nodejs";
 // SEMPRE dalla sessione, mai dal body: è la chiave con cui il webhook orders/paid
 // mappa il grant, quindi un valore client-supplied permetterebbe di attivare il
 // piano di un altro account. Env-gated: senza store configurato risponde 503 e il
-// chiamante resta sul flusso PayGate esistente (deploy safe dark).
+// client dei piani mostra un errore (#DISDETTA-1230: nessun ripiego su PayGate).
 //
 // requested_plan: "base" | "premium" (abbonamento, period "monthly" | "annual")
 // oppure "weekly" (Weekly Pick, acquisto singolo della settimana corrente).
@@ -169,7 +169,12 @@ export async function POST(req: Request) {
   }
 
   if (!shopifyGrantAllowed(ctx.plan, source, ctx.plan_expires_at)) {
-    return deny(409, `grandfather: plan_source=${String(source)} expires=${String(ctx.plan_expires_at)}`, ctx);
+    return deny(
+      409,
+      `grandfather: plan_source=${String(source)} expires=${String(ctx.plan_expires_at)}`,
+      ctx,
+      "one_time_plan_active"
+    );
   }
 
   // #LAUNCH-PROMO-CARD-0805 — promo -50% sul primo ordine. Prima il rail carta

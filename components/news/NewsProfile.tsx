@@ -4,6 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { planLabel, type SupportedLang } from "@/lib/commercial-plan";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { BillingNote } from "@/components/account/BillingNote";
+import type { BillingKind } from "@/lib/billing-kind";
 import { HomeAuthModal } from "@/components/auth/HomeAuthModal";
 import { useSiteLang } from "./use-news";
 import "./news-profile.css";
@@ -12,7 +14,7 @@ type Profile = { displayName: string; username: string; bio: string; avatarUrl: 
 type Activity = { newsGuid: string; title: string; createdAt: string };
 type ProfileData = {
   profile: Profile;
-  account: { identifier: string; plan: string; createdAt: string | null; planExpiresAt: string | null };
+  account: { identifier: string; plan: string; createdAt: string | null; planExpiresAt: string | null; billing?: BillingKind };
   activity: { comments: (Activity & { id: string | number; body: string })[]; likes: Activity[]; commentCount: number; likeCount: number };
 };
 const english = {
@@ -102,8 +104,8 @@ export function NewsProfile() {
           <div><dt>Email</dt><dd>{data.account.identifier}</dd></div>
           <div><dt>{t.joined}</dt><dd>{date(data.account.createdAt)}</dd></div>
           <div><dt>{t.plan}</dt><dd><span className="np-plan">{data.account.plan === "base" || data.account.plan === "premium" ? planLabel(data.account.plan, (copies[lang] ? lang : "en") as SupportedLang) : data.account.plan || t.unknown}</span></dd></div>
-          {data.account.planExpiresAt && <div><dt>{t.expires}</dt><dd>{date(data.account.planExpiresAt)}</dd></div>}
-        </dl><Link className="np-plans" href="/plans">{t.plans}</Link></section>
+          {data.account.planExpiresAt && data.account.billing !== "card_subscription" && <div><dt>{t.expires}</dt><dd>{date(data.account.planExpiresAt)}</dd></div>}
+        </dl><BillingNote billing={data.account.billing} lang={lang} /><Link className="np-plans" href="/plans">{t.plans}</Link></section>
         <form className="np-form" onSubmit={save}>
           <label>{t.name}<input required maxLength={40} autoComplete="name" value={draft.displayName} disabled={busy} onChange={e => { setSaved(false); setDraft({ ...draft, displayName: e.target.value }); }} /></label>
           <label>{t.username}<input maxLength={20} pattern="[A-Za-z0-9_]{3,20}" title={t.format} aria-describedby="np-username-hint" autoCapitalize="none" spellCheck={false} value={draft.username} disabled={busy} onChange={e => { setSaved(false); setDraft({ ...draft, username: e.target.value }); }} /></label>

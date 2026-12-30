@@ -215,6 +215,27 @@ async function recordLifecycleEvent(topic: string, req: Request, payload: unknow
   }
 }
 
+// #DISDETTA-1230 — who a renewal belongs to. The first order carries our
+// `identifier` cart attribute, but a renewal order is created by the subscription
+// app and we have no proof the attribute survives there. Without it we fell back
+// to the order email, which the buyer can change at checkout: charged customer, no
+// plan. So the first order records customer id → identifier in shopify_events (no
+// schema change; every reader of that table filters on event_type).
+// Two different accounts for one Shopify customer = ambiguous: never guess, the
+// order stays unresolved and alerts a human.
+const customerKey = (customerId: string) => `customer:${customerId}`;
+
+async function linkCustomer(customerId: string, identifier: string): Promise<void> {
+  await dbExecute(
+    `INSERT INTO shopify_events (event_id, event_type, identifier, status)
+     VALUES ($1, 'customer-link', LOWER(TRIM($2)), 'linked')
+     ON CONFLICT (event_id) DO UPDATE
+       SET status = CASE WHEN shopify_events.identifier = EXCLUDED.identifier
+                         THEN shopify_events.status ELSE 'ambiguous' END`,
+    [customerKey(customerId), identifier]
+  );
+}
+
 export async function POST(req: Request) {
   if (!isShopifyConfigured()) {
     return NextResponse.json({ error: "shopify not configured" }, { status: 503 });
@@ -270,6 +291,22 @@ export async function POST(req: Request) {
   const order = extractOrder(payload);
   if (!order) {
     return NextResponse.json({ received: true, skipped: "no order id" });
+  }
+
+  let ambiguousCustomer = false;
+  if (!order.identifierFromCheckout && order.customerId) {
+    try {
+      const [link] = await dbQueryStrict<{ identifier: string | null; status: string | null }>(
+        `SELECT identifier, status FROM shopify_events WHERE event_id = $1 AND event_type = 'customer-link' LIMIT 1`,
+        [customerKey(order.customerId)]
+      );
+      ambiguousCustomer = link?.status === "ambiguous";
+      if (link) order.identifier = ambiguousCustomer ? null : link.identifier;
+    } catch (e) {
+      // Nothing written yet: a 500 makes Shopify redeliver the order.
+      console.error("[shopify/webhook] customer link lookup failed:", String(e));
+      return NextResponse.json({ error: "customer link unavailable" }, { status: 500 });
+    }
   }
 
   // Idempotenza ATOMICA: l'INSERT È il gate. ON CONFLICT DO NOTHING → chi non
@@ -388,6 +425,11 @@ export async function POST(req: Request) {
 
     const resolved = resolveOrderFromVariant(order.variantId);
     if (!order.identifier || !resolved) {
+      if (ambiguousCustomer) {
+        await opsAlert("shopify-ambiguous-customer", [
+          `order ${order.orderId}: Shopify customer ${order.customerId} pays for more than one account, grant by hand`,
+        ]);
+      }
       // Non mappabile: NON scartare in silenzio → resta 'unresolved' e la
       // reconcile lo ri-tenta (es. l'utente si registra DOPO aver pagato).
       console.error("[shopify/webhook] unresolved order", { order });
@@ -407,6 +449,11 @@ export async function POST(req: Request) {
       console.log(`[shopify/webhook] crypto order=${order.orderId}: grant owned by paygate callback`);
       await markEvent(order.orderId, "crypto-paygate");
       return NextResponse.json({ received: true, cryptoPaygate: true });
+    }
+    // Before the grant on purpose: if this throws, the rollback below lets
+    // Shopify retry the whole order without granting twice.
+    if (resolved.recurring && order.identifierFromCheckout && order.customerId) {
+      await linkCustomer(order.customerId, order.identifier);
     }
     // Il periodo viene dal variant id, non hardcoded: un ordine annuale deve
     // valere 365 giorni, non 30. `recurring:false` = SKU one-off (30 giorni

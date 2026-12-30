@@ -100,7 +100,7 @@ it("annuale: usa il prodotto annuale, non quello mensile", async () => {
   expect(inner.get("selling_plan")).toBe("99002");
 });
 
-it("503 sull'annuale se i prodotti annuali non sono configurati → fallback PayGate", async () => {
+it("503 sull'annuale se i prodotti annuali non sono configurati → errore al cliente", async () => {
   delete process.env.SHOPIFY_VARIANT_BASE_ANNUAL;
   const { POST } = await import("./route");
   expect((await POST(req({ requested_plan: "base", period: "annual" }))).status).toBe(503);
@@ -122,6 +122,7 @@ it("409 per l'abbonato PayGate ancora attivo (grandfather)", async () => {
   const { POST } = await import("./route");
   const res = await POST(req({ requested_plan: "premium", period: "monthly" }));
   expect(res.status).toBe(409);
+  expect((await res.json()).code).toBe("one_time_plan_active");
 });
 
 it("consente l'upgrade a chi ha un piano PayGate già scaduto", async () => {

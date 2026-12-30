@@ -6,6 +6,7 @@
 // governa settando CRM_INTERNAL_IDENTIFIERS / CRM_INTERNAL_DOMAINS.
 
 import { isInternalIdentifier } from "./crm-internal";
+import { SHOPIFY_RENEWAL_GRACE_DAYS } from "./shopify-renewal";
 
 export type CrmFlow = "onboarding" | "acquisition" | "retention" | "winback" | "none";
 
@@ -78,7 +79,10 @@ export function resolveFlow(p: CrmProfile, nowISO: string): { flow: CrmFlow; day
 
   // Retention: pagante non ancora scaduto. dayInFlow = giorni ALLA scadenza.
   if ((p.plan === "base" || p.plan === "premium") && p.plan_expires_at && new Date(p.plan_expires_at).getTime() > now) {
-    return { flow: "retention", dayInFlow: Math.max(0, daysUntil(p.plan_expires_at, now)) };
+    // #DISDETTA-1230: on a card subscription the stored expiry includes the renewal
+    // grace, while the email counts the days to the next CHARGE.
+    const grace = p.plan_source === "shopify" ? SHOPIFY_RENEWAL_GRACE_DAYS : 0;
+    return { flow: "retention", dayInFlow: Math.max(0, daysUntil(p.plan_expires_at, now) - grace) };
   }
 
   // Onboarding: registrato ma non attivato. dayInFlow = giorni da created_at.

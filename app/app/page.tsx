@@ -8,6 +8,8 @@ import type { Segment } from "@/lib/track-record-history";
 import {SitePageNavigation} from "@/components/classic/SiteNavigationContext";
 import { useEffect, useState, useCallback, useRef, useMemo, createContext, useContext, Fragment, lazy, Suspense } from "react";
 import Link from "next/link";
+import { BillingNote } from "@/components/account/BillingNote";
+import type { BillingKind } from "@/lib/billing-kind";
 import dynamic from "next/dynamic";
 import { PredictionDetailModal, useDetailModal } from "@/components/PredictionDetailModal";
 import { CryptoDirectPanel } from "@/components/CryptoDirectPanel";
@@ -1848,6 +1850,8 @@ type ClientProfile = {
   txHash?: string;
   requestedPlan?: "base" | "premium";
   planExpiresAt?: string | null;
+  /** #DISDETTA-1230: from GET /api/auth, see lib/billing-kind */
+  billing?: BillingKind;
   betfair?: {
     username?: string;
     appKeyLast4?: string;
@@ -3676,7 +3680,14 @@ function CheckoutModal({
   // finale dice "Complete order" e il pagamento resta da fare dopo), quindi
   // mandarci l'utente lo faceva credere di aver pagato. L'ordine Shopify per il
   // crypto lo creiamo NOI a pagamento confermato (mirror nel callback).
-  const startCheckout = async (rail: "card" | "crypto") => {
+  const payWithCard = async () => {
+    const cardUnavailable = pick5(lang, {
+      it: "Il pagamento con carta non è disponibile in questo momento. Non ti è stato addebitato nulla: riprova più tardi.",
+      en: "Card payment isn't available right now. You haven't been charged: please try again later.",
+      es: "El pago con tarjeta no está disponible ahora mismo. No se te ha cobrado nada: inténtalo más tarde.",
+      fr: "Le paiement par carte n'est pas disponible pour le moment. Rien ne vous a été débité : réessayez plus tard.",
+      ru: "Оплата картой сейчас недоступна. С вас ничего не списано: попробуйте позже.",
+    });
     // Guard sincrono: blocca i click ravvicinati PRIMA di creare un secondo ordine
     // (il disabled del bottone si applica solo dopo il re-render).
     if (payInFlight.current) return;
@@ -3687,64 +3698,40 @@ function CheckoutModal({
     // On success la pagina viene sostituita (redirect), quindi lo stato resta true.
     setRedirecting(true);
     try {
-      // #SHOPIFY-CHECKOUT-1: se lo store Shopify è configurato il rail carta è
-      // Shopify (abbonamento ricorrente + ricevuta). Qualunque altra risposta
-      // (503 non configurato / annuale, 409 grandfather o tier-guard) cade sul
-      // flusso PayGate esistente, che resta invariato. NB: nessun
-      // markPayPending() qui — su Shopify il piano lo concede il webhook.
-      // Il crypto salta interamente questo blocco: si paga dove si clicca.
-      if (rail === "card") try {
-        const sres = await checkoutRequest("/api/shopify/checkout", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          // `lang` decide la lingua del checkout Shopify: senza, esce sempre
-          // nella lingua di default dello store (spagnolo).
-          body: JSON.stringify({ requested_plan: plan, period, lang }),
-        }, {plan,period,rail:"shopify"});
-        if (sres.ok) {
-          const { url: shopUrl } = (await sres.json()) as { url?: string };
-          if (shopUrl) { window.location.href = shopUrl; return; }
-        } else if (sres.status === 409) {
-          // Abbonamento Shopify già attivo: cadere su PayGate sarebbe un SECONDO
-          // addebito su un altro rail. Qui si ferma e si dice cosa fare.
-          const { code } = (await sres.json().catch(() => ({}))) as { code?: string };
-          if (code === "shopify_subscription_active") {
-            setError(
-              (t as Record<string, string>).checkout_sub_active ||
-                "Hai già un abbonamento attivo. Per cambiare piano disdici quello attuale dal tuo account, poi riprova."
-            );
-            setRedirecting(false);
-            payInFlight.current = false;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error("shopify checkout unavailable, fallback paygate", e);
-      }
-      const res = await checkoutRequest("/api/paygate/checkout", {
+      // #DISDETTA-1230: card = the Shopify subscription, or an explicit error. The
+      // old silent fallback to PayGate sold a one-off payment under a "renews
+      // automatically" line. Nothing is charged before the redirect.
+      const res = await checkoutRequest("/api/shopify/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ requested_plan: plan, period }),
-      }, {plan,period,rail:"paygate"});
-      if (!res.ok) {
-        console.error("paygate checkout failed", res.status);
-        setError((t as Record<string, string>).checkout_error || "Pagamento non disponibile, riprova.");
-        setRedirecting(false);
-        payInFlight.current = false;
-        return;
-      }
-      const { url } = (await res.json()) as { url?: string };
-      if (url) { markPayPending(); window.location.href = url; }
-      else { setError((t as Record<string, string>).checkout_error || "Pagamento non disponibile, riprova."); setRedirecting(false); payInFlight.current = false; }
+        // `lang` decide la lingua del checkout Shopify: senza, esce sempre
+        // nella lingua di default dello store (spagnolo).
+        body: JSON.stringify({ requested_plan: plan, period, lang }),
+      }, {plan,period,rail:"shopify"});
+      const { url, code } = (await res.json().catch(() => ({}))) as { url?: string; code?: string };
+      if (res.ok && url) { window.location.href = url; return; }
+      console.error("shopify checkout failed", res.status, code);
+      setError(
+        code === "shopify_subscription_active"
+          ? (t as Record<string, string>).checkout_sub_active ||
+              "Hai già un abbonamento attivo. Per cambiare piano disdici quello attuale dal tuo account, poi riprova."
+          : code === "one_time_plan_active"
+          ? pick5(lang, {
+              it: "Hai già un piano attivo pagato una volta sola. Potrai passare alla carta quando scade.",
+              en: "You already have an active plan from a one-time payment. You can switch to card when it ends.",
+              es: "Ya tienes un plan activo de un pago único. Podrás pasar a tarjeta cuando termine.",
+              fr: "Vous avez déjà une offre active issue d'un paiement unique. Vous pourrez passer à la carte à son terme.",
+              ru: "У вас уже есть активный тариф, оплаченный разово. Перейти на карту можно после его окончания.",
+            })
+          : cardUnavailable
+      );
     } catch (e) {
-      console.error("paygate checkout error", e);
-      setError((t as Record<string, string>).checkout_error || "Pagamento non disponibile, riprova.");
-      setRedirecting(false);
-      payInFlight.current = false;
+      console.error("shopify checkout error", e);
+      setError(cardUnavailable);
     }
+    setRedirecting(false);
+    payInFlight.current = false;
   };
-
-  const payWithCard = () => startCheckout("card");
 
   return (
     <div className="auth-modal-backdrop" onClick={onClose}>
@@ -6556,7 +6543,8 @@ function AccountMenu({
 
   const isPremium = profileHasPremium(profile);
   const isAccess = profileHasAccess(profile);
-  const daysLeft = profile.planExpiresAt && isAccess && profile.plan !== "admin_full"
+  // A card subscription renews: "expires in N days" would be the wrong message.
+  const daysLeft = profile.planExpiresAt && isAccess && profile.plan !== "admin_full" && profile.billing !== "card_subscription"
     // eslint-disable-next-line react-hooks/purity -- "giorni alla scadenza" ha bisogno dell'ora corrente; spostarlo in un effect lo scambierebbe con set-state-in-effect e aggiungerebbe un render
     ? Math.max(0, Math.ceil((new Date(profile.planExpiresAt).getTime() - Date.now()) / 86400000))
     : null;
@@ -6594,12 +6582,16 @@ function AccountMenu({
             <div className="amp-info">
               <div className="amp-title">{planName}</div>
               <div className="amp-status">{planStatus}</div>
+              <BillingNote billing={profile.billing} lang={lang} />
             </div>
-            <button className="amp-action" onClick={() => { setOpen(false); onGoToPlans(); }}>
+            {/* one "manage" at a time: the card link above is the one that works */}
+            {!(isAccess && profile.billing === "card_subscription") && (
+              <button className="amp-action" onClick={() => { setOpen(false); onGoToPlans(); }}>
               {isPremium
                 ? pick5(lang, { it: "Gestisci", en: "Manage", es: "Gestionar", fr: "Gérer", ru: "Управлять" })
                 : pick5(lang, { it: "Vedi i piani", en: "See plans", es: "Ver planes", fr: "Voir les offres", ru: "Тарифы" })} →
             </button>
+            )}
           </div>
 
           {/* #RESTYLING-0921 — qui sono finite le destinazioni che prima
@@ -8418,7 +8410,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
         if (cancelled) return;
         if (resp.ok) {
           setHasSession(true); // #LOGIN-WALL-0626
-          const server = await resp.json() as { identifier?: string; plan?: ClientProfile["plan"]; name?: string | null; plan_expires_at?: string | null };
+          const server = await resp.json() as { identifier?: string; plan?: ClientProfile["plan"]; name?: string | null; plan_expires_at?: string | null; billing?: BillingKind };
           setClientProfile((prev) => {
             // BUG-003: a valid server session with no locally-stored profile
             // (fresh device, cleared storage) left the board chrome logged-out
@@ -8432,14 +8424,16 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                 email: server.identifier.trim().toLowerCase(),
                 plan: server.plan ?? "free",
                 planExpiresAt: server.plan_expires_at ?? null,
+                billing: server.billing ?? null,
               };
               try { window.localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify(hydrated)); } catch { /**/ }
               return hydrated;
             }
             const planChanged = server.plan && server.plan !== prev.plan;
             const expiryChanged = server.plan_expires_at !== prev.planExpiresAt;
-            if (planChanged || expiryChanged) {
-              const next = { ...prev, plan: server.plan ?? prev.plan, planExpiresAt: server.plan_expires_at ?? null };
+            const billingChanged = (server.billing ?? null) !== (prev.billing ?? null);
+            if (planChanged || expiryChanged || billingChanged) {
+              const next = { ...prev, plan: server.plan ?? prev.plan, planExpiresAt: server.plan_expires_at ?? null, billing: server.billing ?? null };
               try { window.localStorage.setItem(CLIENT_PROFILE_KEY, JSON.stringify(next)); } catch { /**/ }
               return next;
             }

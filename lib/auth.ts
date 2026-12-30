@@ -12,6 +12,8 @@ export type SessionContext = {
   plan: Plan;
   name: string | null;
   plan_expires_at: string | null;
+  /** payment rail that granted the plan (see lib/billing-kind); optional for test doubles */
+  plan_source?: string | null;
 };
 
 // Paid plans (base/premium) expire; admin_full and free do not. A plan past its
@@ -47,8 +49,8 @@ export async function getSessionPlan(req: Request): Promise<SessionContext | nul
   if (!payload) return null;
   // Strict read: a DB error throws (→ the route 500s and the client keeps its
   // local state) instead of returning [] and silently logging the user out.
-  const rows = await dbQueryStrict<{ identifier: string; plan: Plan; name: string | null; plan_expires_at: string | null; sessions_valid_from: string | null }>(
-    "SELECT identifier, plan, name, plan_expires_at, sessions_valid_from FROM profiles WHERE identifier = $1 OR LOWER(TRIM(identifier)) = $1 ORDER BY (identifier = $1) DESC, created_at ASC LIMIT 1",
+  const rows = await dbQueryStrict<{ identifier: string; plan: Plan; name: string | null; plan_expires_at: string | null; plan_source: string | null; sessions_valid_from: string | null }>(
+    "SELECT identifier, plan, name, plan_expires_at, plan_source, sessions_valid_from FROM profiles WHERE identifier = $1 OR LOWER(TRIM(identifier)) = $1 ORDER BY (identifier = $1) DESC, created_at ASC LIMIT 1",
     [payload.identifier]
   );
   if (!rows.length) return null;
@@ -63,6 +65,7 @@ export async function getSessionPlan(req: Request): Promise<SessionContext | nul
     plan: effectivePlan(rows[0].plan, expiresAt),
     name: rows[0].name ?? null,
     plan_expires_at: expiresAt,
+    plan_source: rows[0].plan_source ?? null,
   };
 }
 

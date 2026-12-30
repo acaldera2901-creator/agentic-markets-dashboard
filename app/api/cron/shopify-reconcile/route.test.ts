@@ -42,7 +42,7 @@ it("recupera il pagamento rimasto senza piano e lo segna granted", async () => {
   activateShopifyPlan.mockResolvedValue({ identifier: "u@t.com", name: null, plan: "base" });
   const { GET } = await import("./route");
   const body = await (await GET(req())).json();
-  expect(activateShopifyPlan).toHaveBeenCalledWith("u@t.com", "base", "monthly");
+  expect(activateShopifyPlan).toHaveBeenCalledWith("u@t.com", "base", "monthly", false);
   expect(body.granted).toBe(1);
   expect(dbExecute).toHaveBeenCalledWith(expect.stringContaining("status = 'granted'"), ["900"]);
 });
@@ -52,7 +52,16 @@ it("rispetta il periodo annuale anche in recupero (365 giorni, non 30)", async (
   activateShopifyPlan.mockResolvedValue({ identifier: "u@t.com", name: null, plan: "premium" });
   const { GET } = await import("./route");
   await GET(req());
-  expect(activateShopifyPlan).toHaveBeenCalledWith("u@t.com", "premium", "annual");
+  expect(activateShopifyPlan).toHaveBeenCalledWith("u@t.com", "premium", "annual", false);
+});
+
+it("a recovered one-off order stays one-off (#DISDETTA-1230)", async () => {
+  process.env.SHOPIFY_VARIANT_BASE_ONEOFF = "9111";
+  dbQuery.mockResolvedValueOnce([{ event_id: "903", identifier: "u@t.com", variant_id: "9111" }]);
+  activateShopifyPlan.mockResolvedValue({ identifier: "u@t.com", name: null, plan: "base" });
+  const { GET } = await import("./route");
+  await GET(req());
+  expect(activateShopifyPlan).toHaveBeenCalledWith("u@t.com", "base", "monthly", true);
 });
 
 it("se il profilo ancora non esiste lascia l'evento da ritentare e allerta", async () => {

@@ -318,7 +318,7 @@ describe("#FUNNEL-INTENT-0908 — dall'anonimo al checkout", () => {
   });
 });
 
-it('activation return → card attempt → provider errors stays retryable and measures both providers',async()=>{
+it('activation return → card attempt → Shopify error is shown, stays retryable, never falls back to PayGate',async()=>{
  vi.stubEnv('NEXT_PUBLIC_PAYGATE_ENABLED','true');
  localStorage.clear();localStorage.setItem('agentic-lang','en');beacons=[];
  mockSession();
@@ -333,8 +333,10 @@ it('activation return → card attempt → provider errors stays retryable and m
   await user.click(document.querySelector<HTMLInputElement>('#withdrawal-consent')!);
   const button=document.querySelector<HTMLButtonElement>('.checkout-modal button.checkout-payment')!;
   await user.click(button);
-  await waitFor(()=>expect(beacons.filter(e=>e==='checkout_failed')).toHaveLength(2));
-  expect(beacons.filter(e=>e==='checkout_attempt')).toHaveLength(2);
+  await waitFor(()=>expect(beacons.filter(e=>e==='checkout_failed')).toHaveLength(1));
+  expect(beacons.filter(e=>e==='checkout_attempt')).toHaveLength(1);
+  expect(vi.mocked(fetch).mock.calls.some(([u])=>String(u).includes('/api/paygate/checkout'))).toBe(false);
+  expect(document.querySelector('.checkout-modal')!.textContent).toContain("You haven't been charged");
   expect(beacons).not.toContain('checkout_ready');expect(beacons).not.toContain('purchase');
   expect(button.disabled).toBe(false);
  }finally{vi.unstubAllEnvs();vi.unstubAllGlobals();localStorage.clear();}
