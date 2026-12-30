@@ -6,7 +6,6 @@ import {SitePageNavigation} from './SiteNavigationContext';
 import {ClassicLobby} from './ClassicLobby';
 let pathname='/tools';
 vi.mock('next/navigation',()=>({usePathname:()=>pathname,useRouter:()=>({push:vi.fn(),back:vi.fn()})}));
-vi.mock('@/lib/classic/flag',()=>({CLASSIC:true}));
 vi.mock('@/lib/track-event',()=>({trackEvent:vi.fn()}));
 vi.mock('@/components/world-cup/SiteTopbar',()=>({default:()=> <div data-testid="shared-header"/>}));
 vi.mock('next/link',()=>({default:({href,children}:{href:string;children:React.ReactNode})=><a href={href}>{children}</a>}));

@@ -11,7 +11,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { PredictionDetailModal, useDetailModal } from "@/components/PredictionDetailModal";
 import { CryptoDirectPanel } from "@/components/CryptoDirectPanel";
-import { GlyphLock, GlyphCheck, GlyphInjury, GlyphModel } from "@/components/ui/glyphs"; // #UI-MACHINA-0802 · #NO-EMOJI-0822
+import { GlyphLock, GlyphInjury, GlyphModel } from "@/components/ui/glyphs"; // #UI-MACHINA-0802 · #NO-EMOJI-0822
 import { pickLanguage } from "@/lib/pick-language"; // #GEO-LANG-0821
 import type { MdsData, MdsGroup, MdsChip } from "@/components/MatchDetailSheet";
 import {
@@ -27,7 +27,7 @@ import { liveFootballOnBoard } from "@/lib/live-ticker";
 import { headlineRead } from "@/lib/headline-market"; // #HEADLINE-MARKET-0830
 import { goalPickSide, scorerPickEligible } from "@/lib/pick-eligibility"; // #PICK-FLOOR-0830
 import { currentRefCode, writeRefCode } from "@/lib/referral-code";
-import { launchPromoLive, launchPromoOfferFor, launchPromoPrice, useLaunchPromoNow } from "@/lib/launch-promo-client"; // #PROMO-DEADLINE-0904 · #PROMO50-PLANS-1207
+import { launchPromoOfferFor, launchPromoPrice, useLaunchPromoNow } from "@/lib/launch-promo-client"; // #PROMO-DEADLINE-0904 · #PROMO50-PLANS-1207
 import { storageGet, storageSet } from "@/lib/safe-storage";
 import { useBrowserTimeZone } from "@/lib/ui/use-browser-tz";
 import { normalizeSignupIntent, type SignupIntent } from "@/lib/signup-intent";
@@ -41,7 +41,7 @@ import { historyPopulationLimitNote, sourceBreakdownLine, sealedCohortFrom, seal
 import { resetAccessCache } from "@/lib/use-has-access";
 import { SportGlyphSprite } from "@/app/components/sport-glyphs";
 import { SportIcon, SportMark } from "@/app/components/sport-icon";
-import { MenuIcon, NavIcon, BottomNavIcon, type NavName, type BottomNavName } from "@/app/components/menu-icon";
+import { MenuIcon, BottomNavIcon, type BottomNavName } from "@/app/components/menu-icon";
 // #RESTYLING-0921 round 3: il set di icone della casa (nav, bottom-nav, search).
 import { IconSearch, IconArrow, IconCheck, IconSignIn, IconRegister } from "@/components/ui/icons";
 import { FORTUNEPLAY_BET_URL, landingPartnersFor } from "@/lib/affiliate";
@@ -61,7 +61,7 @@ import { HouseBanner } from "@/components/HouseBanner";
 import { SignupPopup } from "@/components/SignupPopup"; // #SIGNUP-POPUP-D-0928
 import { noteSignupPopupBlocker, signupPopupAudience } from "@/lib/signup-popup";
 import { SiteFooter } from "@/components/SiteFooter";
-import { campaignsFor, campaignSport, copyFor, ctaLabelFor } from "@/lib/house-banners";
+import { campaignsFor, campaignSport } from "@/lib/house-banners";
 import ThemeToggle from "@/components/ThemeToggle";
 import LangDropdown from "@/components/LangDropdown";
 // #RESTYLING-0921 — design system del redesign. La card nuova si importa con
@@ -69,50 +69,24 @@ import LangDropdown from "@/components/LangDropdown";
 // resta viva (è lei a possedere la scheda-dettaglio e la schedina).
 import {
   PredictionCard as BrPredictionCard,
-  ConfidenceIndicator,
   WatchlistButton,
 } from "@/components/ui";
 import { LobbySection } from "@/components/lobby/LobbySection";
 import { HomeFaq } from "@/components/lobby/HomeFaq";
-import { YesterdayRead } from "@/components/lobby/YesterdayRead"; // #HOOK-A-LITE-0928
-import { HeroPortrait, RailDeep } from "@/components/lobby/HeroPortrait";
-import { FieldTile, FieldTileGrid } from "@/components/lobby/FieldTile";
-import { DeepDiveCard, DeepDiveGrid } from "@/components/lobby/DeepDiveCard";
-import { UpcomingList, type UpcomingRow } from "@/components/lobby/UpcomingList";
 import { ProBand } from "@/components/lobby/ProBand";
-import { PageHeadline } from "@/components/lobby/PageHeadline";
 import { SportHero } from "@/components/lobby/SportHero";
-// #CLASSIC-LOBBY-1008 — la lobby «classic» (stile Roobet), solo a build con
-// NEXT_PUBLIC_CLASSIC=1. Import DINAMICO dentro la condizione: a flag spento
-// l'espressione è `"" === "1" ? … : null`, il bundler toglie l'import e né il
-// componente né il suo CSS entrano nel build (con un import statico Turbopack
-// li teneva: misurato, `brc-` nei chunk del build OFF). SSR acceso: nessun
-// lampo di caricamento a flag acceso.
-const ClassicLobby = process.env.NEXT_PUBLIC_CLASSIC === "1"
-  ? dynamic(() => import("@/components/classic/ClassicLobbyInDesk").then((m) => m.ClassicLobbyInDesk))
-  : null;
-// #CLASSIC-PARITY-1008 — il resto del filone classic che il desk usa, caricato
-// con un `require` nella STESSA condizione: a flag spento il bundler non lo
-// segue e questo modulo resta quello di main (gli import statici di prima
-// portavano flag, copy e card-view nel chunk di ogni pagina del desk). Ogni uso
-// qui sotto sta in un ramo `process.env.NEXT_PUBLIC_CLASSIC === "1"` scritto per
-// esteso, che a flag spento il minificatore toglie.
-// Il tipo dichiara il modulo anche a flag spento (dove vale null) perché ogni
-// uso è dentro quel ramo: così i componenti si scrivono come JSX (<CL.X />).
-const CL = (process.env.NEXT_PUBLIC_CLASSIC === "1"
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  ? require("@/components/classic/desk")
-  : null) as typeof import("@/components/classic/desk");
+import * as CL from "@/components/classic/desk";
+// #CLASSIC-LOBBY-1008 — la lobby «classic» (stile Roobet), in un chunk suo. SSR acceso.
+const ClassicLobby = dynamic(() => import("@/components/classic/ClassicLobbyInDesk").then((m) => m.ClassicLobbyInDesk));
 import { fromDeskFootball, fromDeskTennis } from "@/lib/ui/desk-card";
 import { footballWhyReasons, tennisWhyReasons, type WhyLang } from "@/lib/ui/why-reasons";
-import { buildLobbySections, lobbyKey, startingSoonLabel, LOBBY_ROW_CAP, type LobbyItem, type LobbySectionId, type LobbySection as LobbySectionData } from "@/lib/ui/lobby";
+import { lobbyKey, startingSoonLabel, type LobbyItem, type LobbySectionId, type LobbySection as LobbySectionData } from "@/lib/ui/lobby";
 import { quotaRuleCopy } from "@/lib/ui/quota-rule"; // #INCLUDED-TODAY-0928
 import { buildTeamNews } from "@/lib/ui/team-news"; // #INFORTUNI-1001
 import { tennisLiveScoreLabel } from "@/lib/ui/tennis-live-score"; // #LIVE-INVERTED-1007
 import { displayTournament, probabilityLabel, PARTNER_MARKET_MODEL } from "@/lib/partner-market"; // #COERENZA-1001
 import { useWatchlist } from "@/lib/watchlist";
 import {ClassicPrimaryNav} from "@/components/classic/ClassicPrimaryNav";
-import { CLASSIC } from "@/lib/classic/flag"; // #CLASSIC-COVERAGE-1014
 import { useMatchNews } from "@/components/news/use-news"; // #NEWS-FOTMOB-PROD-1026
 
 // #BUNDLE-SLIM-0702 (Fase 1): componenti pesanti caricati on-demand (chunk lazy),
@@ -164,13 +138,9 @@ const BASE_TRANSLATIONS = {
     auth_tos_pre: "Accetto i ", auth_tos_terms: "Termini di Servizio", auth_tos_mid: " e l'", auth_tos_privacy: "Informativa Privacy", auth_tos_post: ".",
     auth_hint_consent: "Conferma di essere maggiorenne e accetta i Termini per continuare.",
     // Plans
-    plans_eyebrow: "Client plans",
     // #PLANS-HOOK-C-0928: l'hero dice cosa distingue i tre piani (quanto del board
     // leggi), non «un piano pagante» sopra tre card. Il disclaimer sul mercato
     // scende in coda alla pagina (plans_footnote): resta, non fa più da titolo.
-    plans_title: "Scegli quanto a fondo leggere il board",
-    plans_subtitle: "Free apre ogni giorno le 3 migliori del modello per sport. Base arriva alle top 7. Pro apre tutto, con l'analisi completa.",
-    plans_cta: "Guarda il board di oggi",
     plans_footnote: "Probabilità del modello, non promesse di battere il mercato. 18+ · Non è consulenza · Non gestiamo scommesse né denaro.",
     plans_base_desc: "Fino a 7 prediction per sport al giorno, con spiegazioni complete.",
     plans_base_core: "Segnali e ricerca, non autopilot", plans_base_sub: "Decisione finale al cliente",
@@ -182,7 +152,7 @@ const BASE_TRANSLATIONS = {
     plans_base_f6: "Execution automatica reale",
     plans_base_f7: "Nessuna promessa di profitto garantito",
     // #PLANS-FLOW-OFF-0928: plans_flow1..4 non sono più rese (strip tolta da
-    // /plans). Restano finché #463 non è mergiata — vedi nota in PlansTab.
+    // /plans). Restano finché #463 non è mergiata.
     plans_flow1_title: "Signal", plans_flow1_desc: "Il modello stima la probabilità di ogni esito.",
     plans_flow2_title: "Explain", plans_flow2_desc: "Il cliente vede quota, edge e perché.",
     plans_flow3_title: "Decide", plans_flow3_desc: "Il cliente decide se entrare: niente execution automatica nel go-live.",
@@ -209,9 +179,6 @@ const BASE_TRANSLATIONS = {
     profile_upgrade_btn: "Upgrade to Pro",
     profile_logout: "Logout",
     // Settings
-    settings_empty_title: "Crea un profilo per configurare il servizio",
-    settings_empty_btn: "Crea profilo",
-    settings_save: "Salva impostazioni",
     // Pending payment
     pending_title: "Pagamento inviato",
     pending_subtitle: "TX hash ricevuto. Il piano resta in verifica finché non viene approvato internamente.",
@@ -332,8 +299,6 @@ const BASE_TRANSLATIONS = {
     price_month: "mese",
     // #PLANS-HOOK-C-0928: il prerequisito (account) è una nota sotto il prezzo,
     // non più l'etichetta del bottone; crypto_create_first non serve più.
-    crypto_profile_required: "Account e pagamento al passaggio successivo.",
-    crypto_activate: "Attiva",
     checkout_copy: "Copia",
     checkout_copied: "✓ Copiato",
     checkout_amount: "Importo",
@@ -368,8 +333,6 @@ const BASE_TRANSLATIONS = {
     partner_primary_name: "Sportsbook Partner",
     partner_primary_desc: "Casino e piattaforma di scommesse sportive — partner esclusivo del progetto. Link di accesso in fase di finalizzazione. Disponibile a breve.",
     partner_tag_exclusive: "Esclusivo",
-    language_it: "Italiano",
-    language_en: "Inglese",
     account_pending_detail: "Conto cliente non ancora collegato. Il saldo parte da zero.",
     // Topnav / shell (i18n migration)
     nav_markets: "Mercati", nav_predictions: "Previsioni", nav_account: "Account",
@@ -430,10 +393,6 @@ const BASE_TRANSLATIONS = {
     auth_tos_pre: "I accept the ", auth_tos_terms: "Terms of Service", auth_tos_mid: " and the ", auth_tos_privacy: "Privacy Policy", auth_tos_post: ".",
     auth_hint_consent: "Confirm you are of legal age and accept the Terms to continue.",
     // Plans
-    plans_eyebrow: "Client plans",
-    plans_title: "Choose how deep you read the board",
-    plans_subtitle: "Free opens the model's top 3 per sport every day. Base goes to the top 7. Pro opens everything, with full analysis.",
-    plans_cta: "See today's board",
     plans_footnote: "Model probabilities, not a promise to beat the market. 18+ · Not advice · We don't place bets or handle money.",
     plans_base_desc: "Up to 7 predictions per sport a day, with full explanations.",
     plans_base_core: "Signals and research, not autopilot", plans_base_sub: "Final decision stays with the client",
@@ -470,9 +429,6 @@ const BASE_TRANSLATIONS = {
     profile_upgrade_btn: "Upgrade to Pro",
     profile_logout: "Logout",
     // Settings
-    settings_empty_title: "Create a profile to configure your service",
-    settings_empty_btn: "Create profile",
-    settings_save: "Save settings",
     // Pending payment
     pending_title: "Payment submitted",
     pending_subtitle: "TX hash received. The plan stays under review until it is approved internally.",
@@ -591,8 +547,6 @@ const BASE_TRANSLATIONS = {
     portfolio_starting_capital: "Starting Capital",
     portfolio_trend: "Portfolio trend",
     price_month: "month",
-    crypto_profile_required: "Account and payment at the next step.",
-    crypto_activate: "Activate",
     checkout_copy: "Copy",
     checkout_copied: "✓ Copied",
     checkout_amount: "Amount",
@@ -627,8 +581,6 @@ const BASE_TRANSLATIONS = {
     partner_primary_name: "Sportsbook Partner",
     partner_primary_desc: "Casino and sportsbook platform — exclusive project partner. Access link being finalised. Available shortly.",
     partner_tag_exclusive: "Exclusive",
-    language_it: "Italian",
-    language_en: "English",
     account_pending_detail: "Client account not connected yet. Balance starts at zero.",
     // Topnav / shell (i18n migration)
     nav_markets: "Markets", nav_predictions: "Predictions", nav_account: "Account",
@@ -693,10 +645,6 @@ const EXTRA_TRANSLATIONS = {
     auth_tos_pre: "Acepto los ", auth_tos_terms: "Términos del Servicio", auth_tos_mid: " y la ", auth_tos_privacy: "Política de Privacidad", auth_tos_post: ".",
     auth_hint_consent: "Confirma que eres mayor de edad y acepta los Términos para continuar.",
     // Plans
-    plans_eyebrow: "Planes cliente",
-    plans_title: "Elige hasta dónde leer el board",
-    plans_subtitle: "Free abre cada día las 3 mejores del modelo por deporte. Base llega a las top 7. Pro abre todo, con el análisis completo.",
-    plans_cta: "Ver el board de hoy",
     plans_footnote: "Probabilidades del modelo, no promesas de batir al mercado. 18+ · No es asesoramiento · No gestionamos apuestas ni dinero.",
     plans_base_desc: "Hasta 7 predicciones por deporte al día, con explicaciones completas.",
     plans_base_core: "Señales e investigación, no piloto automático", plans_base_sub: "La decisión final es del cliente",
@@ -733,9 +681,6 @@ const EXTRA_TRANSLATIONS = {
     profile_upgrade_btn: "Pasar a Pro",
     profile_logout: "Cerrar sesión",
     // Settings
-    settings_empty_title: "Crea un perfil para configurar tu servicio",
-    settings_empty_btn: "Crear perfil",
-    settings_save: "Guardar ajustes",
     // Pending payment
     pending_title: "Pago enviado",
     pending_subtitle: "Hash de TX recibido. El plan permanece en revisión hasta su aprobación interna.",
@@ -854,8 +799,6 @@ const EXTRA_TRANSLATIONS = {
     portfolio_starting_capital: "Capital Inicial",
     portfolio_trend: "Tendencia del portfolio",
     price_month: "mes",
-    crypto_profile_required: "Cuenta y pago en el siguiente paso.",
-    crypto_activate: "Activar",
     checkout_copy: "Copiar",
     checkout_copied: "✓ Copiado",
     checkout_amount: "Importe",
@@ -890,7 +833,6 @@ const EXTRA_TRANSLATIONS = {
     partner_primary_name: "Sportsbook Partner",
     partner_primary_desc: "Casino y plataforma de apuestas deportivas — partner exclusivo del proyecto. Enlace de acceso en fase de finalización. Disponible en breve.",
     partner_tag_exclusive: "Exclusivo",
-    language_it: "Italiano", language_en: "Inglés", language_es: "Español", language_fr: "Francés", language_ru: "Ruso",
     account_pending_detail: "Cuenta de cliente aún no conectada. El saldo empieza en cero.",
     // Topnav / shell (i18n migration)
     nav_markets: "Mercados", nav_predictions: "Predicciones", nav_account: "Cuenta",
@@ -952,10 +894,6 @@ const EXTRA_TRANSLATIONS = {
     auth_tos_pre: "J'accepte les ", auth_tos_terms: "Conditions de Service", auth_tos_mid: " et la ", auth_tos_privacy: "Politique de Confidentialité", auth_tos_post: ".",
     auth_hint_consent: "Confirme que tu es majeur et accepte les Conditions pour continuer.",
     // Plans
-    plans_eyebrow: "Plans client",
-    plans_title: "Choisissez jusqu'où lire le board",
-    plans_subtitle: "Free ouvre chaque jour les 3 meilleures du modèle par sport. Base va jusqu'au top 7. Pro ouvre tout, avec l'analyse complète.",
-    plans_cta: "Voir le board du jour",
     plans_footnote: "Des probabilités du modèle, pas une promesse de battre le marché. 18+ · Pas un conseil · Nous ne gérons ni paris ni argent.",
     plans_base_desc: "Jusqu'à 7 prédictions par sport par jour, avec explications complètes.",
     plans_base_core: "Signaux et recherche, pas un pilote automatique", plans_base_sub: "La décision finale reste au client",
@@ -992,9 +930,6 @@ const EXTRA_TRANSLATIONS = {
     profile_upgrade_btn: "Passer à Pro",
     profile_logout: "Déconnexion",
     // Settings
-    settings_empty_title: "Crée un profil pour configurer ton service",
-    settings_empty_btn: "Créer profil",
-    settings_save: "Enregistrer les paramètres",
     // Pending payment
     pending_title: "Paiement envoyé",
     pending_subtitle: "Hash de TX reçu. Le plan reste en cours de vérification jusqu'à son approbation interne.",
@@ -1113,8 +1048,6 @@ const EXTRA_TRANSLATIONS = {
     portfolio_starting_capital: "Capital de Départ",
     portfolio_trend: "Tendance du portfolio",
     price_month: "mois",
-    crypto_profile_required: "Compte et paiement à l'étape suivante.",
-    crypto_activate: "Activer",
     checkout_copy: "Copier",
     checkout_copied: "✓ Copié",
     checkout_amount: "Montant",
@@ -1149,7 +1082,6 @@ const EXTRA_TRANSLATIONS = {
     partner_primary_name: "Sportsbook Partner",
     partner_primary_desc: "Casino et plateforme de paris sportifs — partner exclusif du projet. Lien d'accès en cours de finalisation. Disponible bientôt.",
     partner_tag_exclusive: "Exclusif",
-    language_it: "Italien", language_en: "Anglais", language_es: "Espagnol", language_fr: "Français", language_ru: "Russe",
     account_pending_detail: "Compte client pas encore connecté. Le solde démarre à zéro.",
     // Topnav / shell (i18n migration)
     nav_markets: "Marchés", nav_predictions: "Prédictions", nav_account: "Compte",
@@ -1211,10 +1143,6 @@ const EXTRA_TRANSLATIONS = {
     auth_tos_pre: "Я принимаю ", auth_tos_terms: "Условия использования", auth_tos_mid: " и ", auth_tos_privacy: "Политику конфиденциальности", auth_tos_post: ".",
     auth_hint_consent: "Подтверди совершеннолетие и прими Условия, чтобы продолжить.",
     // Plans
-    plans_eyebrow: "Планы клиента",
-    plans_title: "Выберите, насколько глубоко читать борд",
-    plans_subtitle: "Free каждый день открывает 3 лучших прогноза модели по каждому виду спорта. Base — до топ-7. Pro открывает всё, с полным анализом.",
-    plans_cta: "Смотреть борд на сегодня",
     plans_footnote: "Вероятности модели, а не обещание обыграть рынок. 18+ · Не является советом · Мы не принимаем ставки и не работаем с деньгами.",
     plans_base_desc: "До 7 прогнозов на вид спорта в день, с полными пояснениями.",
     plans_base_core: "Сигналы и исследования, не автопилот", plans_base_sub: "Финальное решение за клиентом",
@@ -1251,9 +1179,6 @@ const EXTRA_TRANSLATIONS = {
     profile_upgrade_btn: "Перейти на Pro",
     profile_logout: "Выйти",
     // Settings
-    settings_empty_title: "Создай профиль, чтобы настроить сервис",
-    settings_empty_btn: "Создать профиль",
-    settings_save: "Сохранить настройки",
     // Pending payment
     pending_title: "Платёж отправлен",
     pending_subtitle: "Хэш TX получен. План остаётся на проверке до внутреннего одобрения.",
@@ -1372,8 +1297,6 @@ const EXTRA_TRANSLATIONS = {
     portfolio_starting_capital: "Начальный капитал",
     portfolio_trend: "Динамика портфеля",
     price_month: "месяц",
-    crypto_profile_required: "Аккаунт и оплата на следующем шаге.",
-    crypto_activate: "Активировать",
     checkout_copy: "Копировать",
     checkout_copied: "✓ Скопировано",
     checkout_amount: "Сумма",
@@ -1408,7 +1331,6 @@ const EXTRA_TRANSLATIONS = {
     partner_primary_name: "Sportsbook Partner",
     partner_primary_desc: "Казино и платформа спортивных ставок — эксклюзивный партнёр проекта. Ссылка доступа дорабатывается. Будет доступна вскоре.",
     partner_tag_exclusive: "Эксклюзив",
-    language_it: "Итальянский", language_en: "Английский", language_es: "Испанский", language_fr: "Французский", language_ru: "Русский",
     account_pending_detail: "Аккаунт клиента ещё не подключён. Баланс начинается с нуля.",
     // Topnav / shell (i18n migration)
     nav_markets: "Рынки", nav_predictions: "Прогнозы", nav_account: "Аккаунт",
@@ -1516,16 +1438,6 @@ function useT() { return TRANSLATIONS[useLang()]; }
 // Replaces the `lang === "it" ? IT : EN` ternaries so es/fr/ru no longer fall
 // back to English. Pass the value per language; `pick` selects by current lang.
 function pick5<T>(lang: Lang, v: { it: T; en: T; es: T; fr: T; ru: T }): T { return v[lang]; }
-function languageLabel(code: Lang, t: (typeof TRANSLATIONS)[Lang]) {
-  const labels: Record<Lang, string> = {
-    it: t.language_it,
-    en: t.language_en,
-    es: "language_es" in t ? t.language_es : "Español",
-    fr: "language_fr" in t ? t.language_fr : "Français",
-    ru: "language_ru" in t ? t.language_ru : "Русский",
-  };
-  return labels[code];
-}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1829,7 +1741,6 @@ const MATCH_TYPE_META: Record<string, { label: string; color: string; priority: 
 };
 
 type Tab = "bets" | "plans" | "history" | "match-builder" | "invita";
-type AccountSection = "account" | "piani";
 
 // ─── Tennis Types ─────────────────────────────────────────────────────────────
 
@@ -3499,69 +3410,6 @@ function FAQSupportSection({ items }: { items: string[][] }) {
   );
 }
 
-function PlanFeature({ children, locked = false }: { children: React.ReactNode; locked?: boolean }) {
-  // #UI-MACHINA-0802: al posto delle parole "OK"/"LOCK" un SEGNO. Erano due
-  // parole inglesi mostrate anche in italiano e spagnolo, ed erano testo dove
-  // serviva un simbolo. L'etichetta accessibile resta.
-  return (
-    <li className={locked ? "is-locked" : ""}>
-      <span aria-label={locked ? "locked" : "included"} role="img">
-        {locked ? <GlyphLock size={13} /> : <GlyphCheck size={13} />}
-      </span>
-      <strong>{children}</strong>
-    </li>
-  );
-}
-
-function CryptoPaymentBox({
-  profile,
-  plan,
-  onSubmit,
-}: {
-  profile: ClientProfile | null;
-  plan: PublicPlanKey;
-  onSubmit: (plan: PublicPlanKey) => void;
-}) {
-  const t = useT();
-  const lang = useLang();
-  // Solo il piano ESATTO è "attuale": un utente base deve poter fare upgrade a pro.
-  const isCurrentPlan = profile?.plan === plan;
-  // Base → Pro è un upgrade; Pro → Base sarebbe un downgrade (lo etichettiamo).
-  const isDowngrade = plan === "base" && profile?.plan === "premium";
-  return (
-    <div className="crypto-pay-box">
-      <div>
-        {/* Il badge diceva "USDT TRC20" ma questo bottone apre il checkout con la
-            CARTA (abbonamento Shopify); il crypto e' l'alternativa. Etichettare
-            il rail sbagliato accanto al prezzo e' la stessa copy falsa del
-            price-line, in un secondo punto. */}
-        <span>{pick5(lang, { it: "Carta o crypto", en: "Card or crypto", es: "Tarjeta o crypto", fr: "Carte ou crypto", ru: "Карта или крипто" })}</span>
-        <strong>{planPriceCopy(plan, lang)}</strong>
-        {!profile && <em>{t.crypto_profile_required}</em>}
-      </div>
-      {/* #FUNNEL-INTENT-0908: `!profile` rendeva questo bottone DISABILITATO per
-          l'anonimo, quindi l'unico CTA d'acquisto della pagina era un vicolo cieco
-          e il ramo anonimo di submitCryptoPayment era codice morto. Ora il clic
-          parte: l'intento viene messo da parte, si autentica, e il checkout si
-          riapre sul piano scelto. */}
-      {/* #PLANS-HOOK-C-0928: da anonimo il bottone diceva «Crea profilo prima» su
-          tutti i piani — un prerequisito, non un'offerta. Ora vende il piano; la
-          sequenza (account → pagamento) sta nella nota sotto il prezzo. */}
-      <button disabled={isCurrentPlan || isDowngrade} onClick={() => onSubmit(plan)}>
-        {isCurrentPlan
-          ? pick5(lang, { it: "Piano attuale", en: "Current plan", es: "Plan actual", fr: "Plan actuel", ru: "Текущий план" })
-          : isDowngrade
-            ? pick5(lang, { it: "Già su Pro", en: "Already on Pro", es: "Ya en Pro", fr: "Déjà sur Pro", ru: "Уже на Pro" })
-            : profile
-              ? `${t.crypto_activate} ${planLabel(plan, lang)}`
-              : plan === "base"
-                ? pick5(lang, { it: "Inizia con Base", en: "Start with Base", es: "Empieza con Base", fr: "Commencer avec Base", ru: "Начать с Base" })
-                : pick5(lang, { it: "Inizia con Pro", en: "Start with Pro", es: "Empieza con Pro", fr: "Commencer avec Pro", ru: "Начать с Pro" })}
-      </button>
-    </div>
-  );
-}
-
 // PayPal JS SDK loader — cached on window.paypal, loaded once per page.
 // components=buttons,applepay: applepay adds the window.paypal.Applepay()
 // component used by the Apple Pay button below (Task 8).
@@ -4228,431 +4076,6 @@ function PendingPaymentView({
   );
 }
 
-// #PRICING-CREATORS-0706 (rev. Michele, A4): banner PROMO DI LANCIO -50% sul
-// primo mese — vale per TUTTI (nessuna condizione referral; il link creator
-// /r/CODICE fa solo attribuzione). DARK finché NEXT_PUBLIC_LAUNCH_PROMO_ENABLED
-// non è "true". Il countdown è sulla DEADLINE UNICA della campagna di lancio
-// (NEXT_PUBLIC_LAUNCH_PROMO_DEADLINE, data reale ~1 mese): mai un timer
-// per-utente che si resetta (dark pattern FTC). Display only: il prezzo
-// scontato vero viene applicato SERVER-SIDE al checkout (lib/creator-promo +
-// discountedAmountFor).
-function LaunchPromoBanner() {
-  const lang = useLang();
-  const enabled = process.env.NEXT_PUBLIC_LAUNCH_PROMO_ENABLED === "true";
-  const deadlineIso = process.env.NEXT_PUBLIC_LAUNCH_PROMO_DEADLINE || "";
-  const deadline = enabled && deadlineIso ? new Date(deadlineIso).getTime() : NaN;
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!enabled) return;
-    const iv = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(iv);
-  }, [enabled]);
-  if (!enabled || !Number.isFinite(deadline) || now >= deadline) return null;
-  const left = deadline - now;
-  const dd = Math.floor(left / 86_400_000);
-  const hh = Math.floor((left % 86_400_000) / 3_600_000);
-  const mm = Math.floor((left % 3_600_000) / 60_000);
-  const countdown = dd > 0 ? `${dd}d ${hh}h` : hh > 0 ? `${hh}h ${mm}m` : `${mm}m`;
-  return (
-    <section className="plans-hero" style={{ borderColor: "var(--coral, #ff6b5e)" }}>
-      <div>
-        <p className="eyebrow">{pick5(lang, { it: "Offerta di lancio", en: "Launch offer", es: "Oferta de lanzamiento", fr: "Offre de lancement", ru: "Стартовое предложение" })}</p>
-        <h3>{pick5(lang, { it: "-50% sul primo acquisto", en: "-50% on your first purchase", es: "-50% en tu primera compra", fr: "-50% sur votre premier achat", ru: "-50% на первую покупку" })}</h3>
-        <span>
-          {pick5(lang, {
-            it: "Per il lancio, il primo acquisto — mensile o annuale — è a metà prezzo per tutti: lo sconto si applica da solo al checkout. L'offerta scade tra ",
-            en: "For launch, your first purchase — monthly or annual — is half price for everyone: the discount applies automatically at checkout. Offer ends in ",
-            es: "Por el lanzamiento, tu primera compra — mensual o anual — está a mitad de precio para todos: el descuento se aplica solo al pagar. La oferta termina en ",
-            fr: "Pour le lancement, votre premier achat — mensuel ou annuel — est à moitié prix pour tous : la remise s'applique automatiquement au paiement. L'offre expire dans ",
-            ru: "В честь запуска первая покупка — месячная или годовая — за полцены для всех: скидка применится автоматически при оплате. Предложение истекает через ",
-          })}
-          <strong>{countdown}</strong>.
-        </span>
-      </div>
-    </section>
-  );
-}
-
-function PlansTab({
-  profile,
-  onOpenDesk,
-  onPaymentSubmit,
-  onActivateFree,
-}: {
-  profile: ClientProfile | null;
-  onOpenDesk: () => void;
-  onPaymentSubmit: (plan: PublicPlanKey) => void;
-  onActivateFree: () => void;
-}) {
-  const t = useT();
-  const lang = useLang();
-  return (
-    <div className="plans-view" id="client-plans">
-      <section className="plans-hero">
-        <div>
-          <p className="eyebrow">{t.plans_eyebrow}</p>
-          <h3>{t.plans_title}</h3>
-          <span>{t.plans_subtitle}</span>
-        </div>
-        <button onClick={onOpenDesk}>{t.plans_cta}</button>
-      </section>
-
-      <LaunchPromoBanner />
-
-      {/* #PAYGATE-TEST-2USD: sezione NASCOSTA per una prova di pagamento reale da $5.
-          Visibile SOLO con NEXT_PUBLIC_PAYGATE_TEST=1; il charge è gated a sua volta
-          lato server da PAYGATE_TEST_ENABLED. Rimuovere entrambe le env dopo il test.
-          Crea un ordine PayGate reale da $5 (mappa a Base 30gg) → verifica il flusso
-          checkout→callback→grant end-to-end. Nessun prezzo pubblico toccato. */}
-      {process.env.NEXT_PUBLIC_PAYGATE_TEST === "1" && (
-        <section className="plans-hero" style={{ marginBottom: 14 }}>
-          <div>
-            <p className="eyebrow">Test pagamento</p>
-            <h3>Prova checkout · $5</h3>
-            <span>Ordine reale da $5 su PayGate per verificare il flusso end-to-end (attiva Base 30gg). Solo per test.</span>
-          </div>
-          <button
-            className="btn-primary"
-            onClick={async () => {
-              try {
-                const res = await fetch("/api/paygate/checkout", {
-                  method: "POST",
-                  headers: { "content-type": "application/json" },
-                  body: JSON.stringify({ requested_plan: "test", period: "monthly" }),
-                });
-                if (!res.ok) { console.error("[paygate-test] checkout failed", res.status); return; }
-                const { url } = (await res.json()) as { url?: string };
-                if (url) { markPayPending(); window.location.href = url; }
-              } catch (e) { console.error("[paygate-test] error", e); }
-            }}
-          >
-            Paga $5 (test)
-          </button>
-        </section>
-      )}
-
-      <section className="plans-grid plans-grid-3">
-        {/* ── FREE ── */}
-        <article className="plan-card">
-          <div className="plan-card-head">
-            <div>
-              <p className="eyebrow">Free</p>
-              <h4>BetRedge Free</h4>
-            </div>
-            <span>$0</span>
-          </div>
-          <p className="plan-description">
-            {pick5(lang, {
-              it: "Fino a tre prediction per sport al giorno, sbloccate del tutto. Profilo e storico pubblico.",
-              en: "Up to three predictions per sport a day, fully unlocked. Profile and public history.",
-              es: "Hasta tres predicciones por deporte al día, totalmente desbloqueadas. Perfil e historial público.",
-              fr: "Jusqu'à trois prédictions par sport par jour, entièrement débloquées. Profil et historique public.",
-              ru: "До трёх прогнозов на вид спорта в день, полностью открыты. Профиль и публичная история.",
-            })}
-          </p>
-          <div className="price-line">
-            <strong>$0</strong>
-            <span>{pick5(lang, { it: "Per sempre", en: "Forever", es: "Para siempre", fr: "Pour toujours", ru: "Навсегда" })}</span>
-          </div>
-          <div className="plan-core-line">
-            <strong>{pick5(lang, { it: "Fino a 3 per sport / giorno", en: "Up to 3 per sport / day", es: "Hasta 3 por deporte / día", fr: "Jusqu'à 3 par sport / jour", ru: "До 3 на вид спорта / день" })}</strong>
-            <em>{pick5(lang, { it: "Le migliori del modello di oggi, calcio e tennis.", en: "The model's best of today, football and tennis.", es: "Las mejores del modelo de hoy, fútbol y tenis.", fr: "Les meilleures du modèle du jour, football et tennis.", ru: "Лучшее от модели на сегодня — футбол и теннис." })}</em>
-          </div>
-          <ul className="plan-feature-list">
-            <PlanFeature>{pick5(lang, { it: "Fino a 3 calcio + 3 tennis, tra le partite del giorno", en: "Up to 3 football + 3 tennis, from the day's matches", es: "Hasta 3 de fútbol + 3 de tenis, entre los partidos del día", fr: "Jusqu'à 3 football + 3 tennis, parmi les matchs du jour", ru: "До 3 по футболу + 3 по теннису из матчей дня" })}</PlanFeature>
-            <PlanFeature>{pick5(lang, { it: "Pick, probabilità e spiegazione su quelle", en: "Pick, probabilities and explanation on those", es: "Selección, probabilidades y explicación sobre ellas", fr: "Choix, probabilités et explication sur ceux-ci", ru: "Выбор, вероятности и пояснение по ним" })}</PlanFeature>
-            <PlanFeature>{pick5(lang, { it: "Profilo e lingua salvati · storico pubblico", en: "Profile and language saved · public history", es: "Perfil e idioma guardados · historial público", fr: "Profil et langue enregistrés · historique public", ru: "Профиль и язык сохранены · публичная история" })}</PlanFeature>
-            {/* #PLANS-HOOK-C-0928: «edge» tolto anche dalla riga chiusa del Free —
-                nessuna scheda mostra un numero di edge (#EDGE-COPY-0928); si nomina
-                ciò che i piani pagati aprono davvero: il resto del board e l'analisi. */}
-            <PlanFeature locked>{pick5(lang, { it: "Il resto del board e l'analisi completa (→ Base / Pro)", en: "The rest of the board and full analysis (→ Base / Pro)", es: "El resto del board y el análisis completo (→ Base / Pro)", fr: "Le reste du board et l'analyse complète (→ Base / Pro)", ru: "Остальной борд и полный анализ (→ Base / Pro)" })}</PlanFeature>
-          </ul>
-          {/* #FUNNEL-INTENT-0908: idem qui — da anonimo il CTA del Free era spento,
-              quindi dopo la registrazione l'utente non otteneva nemmeno il piano free. */}
-          <button className="plan-action" disabled={profile?.plan === "free"} onClick={onActivateFree}>
-            {!profile ? pick5(lang, { it: "Inizia gratis", en: "Start free", es: "Empieza gratis", fr: "Commencer gratuitement", ru: "Начать бесплатно" }) : profile.plan === "free" ? pick5(lang, { it: "Free attivo", en: "Free active", es: "Free activo", fr: "Free actif", ru: "Free активен" }) : pick5(lang, { it: "Attiva Free", en: "Activate Free", es: "Activar Free", fr: "Activer Free", ru: "Активировать Free" })}
-          </button>
-        </article>
-
-        {/* ── BASE ── */}
-        <article className="plan-card">
-          <div className="plan-card-head">
-            <div>
-              {/* #CLAIMS-FIX-0928: «Most popular» tolto — nessun pagante reale su cui
-                  basarlo (e Pro batte Base anche sui piani assegnati). Eyebrow neutro
-                  come quello del Free, nessun superlativo al suo posto. */}
-              <p className="eyebrow">Base</p>
-              <h4>{planLabel("base", lang)}</h4>
-            </div>
-            <span>{planPriceCopy("base", lang)}</span>
-          </div>
-          <p className="plan-description">
-            {/* #EDGE-COPY-0928 — via «edge»: dal round 14 del restyling nessuna
-                scheda mostra un numero di edge, per nessun piano (vedi
-                components/MatchDetailSheet.tsx, nota su MdsHead). La promessa
-                resta su ciò che Base vede davvero: le spiegazioni. */}
-            {pick5(lang, {
-              it: "Fino a 7 prediction per sport al giorno, con spiegazioni complete.",
-              en: "Up to 7 predictions per sport a day, with full explanations.",
-              es: "Hasta 7 predicciones por deporte al día, con explicaciones completas.",
-              fr: "Jusqu'à 7 prédictions par sport par jour, avec explications complètes.",
-              ru: "До 7 прогнозов на вид спорта в день, с полными пояснениями.",
-            })}
-          </p>
-          <div className="price-line">
-            <strong>{planPriceCopy("base", lang)}</strong>
-            {/* #PLANS-HOOK-C-0928: prezzo anche in unità d'uso, ACCANTO al mensile,
-                mai al suo posto (14.99/30 ≈ 0,50; 7 calcio + 7 tennis = fino a 14).
-                «Fino a» perché nei giorni con poche partite le top 7 non sono 7. */}
-            <small className="price-unit">{pick5(lang, { it: "≈ $0,50 al giorno · fino a 14 letture", en: "≈ $0.50 a day · up to 14 readings", es: "≈ $0,50 al día · hasta 14 lecturas", fr: "≈ 0,50 $ par jour · jusqu'à 14 lectures", ru: "≈ $0,50 в день · до 14 прогнозов" })}</small>
-            {/* Non piu' "solo crypto": il rail principale e' la carta (abbonamento
-                Shopify). Il crypto resta disponibile come alternativa. */}
-            <span>{pick5(lang, { it: "Carta o crypto · rinnovo automatico", en: "Card or crypto · auto-renewing", es: "Tarjeta o crypto · renovación automática", fr: "Carte ou crypto · renouvellement automatique", ru: "Карта или крипто · автопродление" })}</span>
-          </div>
-          <div className="plan-core-line">
-            <strong>{pick5(lang, { it: "Fino a 7 per sport / giorno", en: "Up to 7 per sport / day", es: "Hasta 7 por deporte / día", fr: "Jusqu'à 7 par sport / jour", ru: "До 7 на вид спорта / день" })}</strong>
-            <em>{pick5(lang, { it: "Fino a 4 in più per sport rispetto al Free, le migliori del modello.", en: "Up to 4 more per sport than Free, the model's best.", es: "Hasta 4 más por deporte que en Free, las mejores del modelo.", fr: "Jusqu'à 4 de plus par sport qu'en Free, les meilleures du modèle.", ru: "До 4 прогнозов больше на вид спорта, чем во Free, — лучшее от модели." })}</em>
-          </div>
-          <ul className="plan-feature-list">
-            <PlanFeature>{pick5(lang, { it: "Fino a 7 calcio + 7 tennis, tra le partite del giorno", en: "Up to 7 football + 7 tennis, from the day's matches", es: "Hasta 7 de fútbol + 7 de tenis, entre los partidos del día", fr: "Jusqu'à 7 football + 7 tennis, parmi les matchs du jour", ru: "До 7 по футболу + 7 по теннису из матчей дня" })}</PlanFeature>
-            <PlanFeature>{pick5(lang, { it: "Pick, probabilità e spiegazione", en: "Pick, probabilities and explanation", es: "Selección, probabilidades y explicación", fr: "Choix, probabilités et explication", ru: "Выбор, вероятности и пояснение" })}</PlanFeature>
-            {/* #CLV-CLAIM-0831: «closing line value» tolto — stesso claim del chip
-                rimosso dalla landing il 31/08, misurato senza dato dietro. */}
-            {/* #CLAIMS-FIX-0928: riga «Edge % e contesto di stake» tolta — «stake» è
-                linguaggio da scommessa, fuori dalla pricing page. */}
-            <PlanFeature>{pick5(lang, { it: "Registro pubblico completo", en: "Full public record", es: "Registro público completo", fr: "Registre public complet", ru: "Полный публичный реестр" })}</PlanFeature>
-            <PlanFeature locked>{pick5(lang, { it: "Tutto il board e l'analisi completa (→ Pro)", en: "The whole board and full analysis (→ Pro)", es: "Todo el board y el análisis completo (→ Pro)", fr: "Tout le board et l'analyse complète (→ Pro)", ru: "Весь борд и полный анализ (→ Pro)" })}</PlanFeature>
-          </ul>
-          <CryptoPaymentBox profile={profile} plan="base" onSubmit={onPaymentSubmit} />
-        </article>
-
-        {/* ── PRO (premium) ── */}
-        <article className="plan-card is-premium">
-          <div className="plan-card-head">
-            <div>
-              <p className="eyebrow">{pick5(lang, { it: "Tutto incluso", en: "Everything", es: "Todo incluido", fr: "Tout inclus", ru: "Всё включено" })}</p>
-              <h4>{planLabel("premium", lang)}</h4>
-            </div>
-            <span>{planPriceCopy("premium", lang)}</span>
-          </div>
-          <p className="plan-description">
-            {pick5(lang, {
-              it: "Il board di ricerca completo: tutte le prediction, illimitate, su ogni sport, con la massima profondità.",
-              en: "The full research board: all predictions, unlimited, across every sport, at maximum depth.",
-              es: "El board de investigación completo: todas las predicciones, ilimitadas, en cada deporte, con la máxima profundidad.",
-              fr: "Le board de recherche complet : toutes les prédictions, illimitées, sur chaque sport, avec la profondeur maximale.",
-              ru: "Полный исследовательский борд: все прогнозы, без лимита, по каждому виду спорта, с максимальной глубиной.",
-            })}
-          </p>
-          <div className="price-line">
-            <strong>{planPriceCopy("premium", lang)}</strong>
-            {/* #PLANS-HOOK-C-0928: 29.99/30 ≈ 1 al giorno. */}
-            <small className="price-unit">{pick5(lang, { it: "≈ $1 al giorno · tutto il board", en: "≈ $1 a day · the whole board", es: "≈ $1 al día · todo el board", fr: "≈ 1 $ par jour · tout le board", ru: "≈ $1 в день · весь борд" })}</small>
-            {/* Non piu' "solo crypto": il rail principale e' la carta (abbonamento
-                Shopify). Il crypto resta disponibile come alternativa. */}
-            <span>{pick5(lang, { it: "Carta o crypto · rinnovo automatico", en: "Card or crypto · auto-renewing", es: "Tarjeta o crypto · renovación automática", fr: "Carte ou crypto · renouvellement automatique", ru: "Карта или крипто · автопродление" })}</span>
-          </div>
-          <div className="plan-core-line">
-            <strong>{pick5(lang, { it: "Illimitato", en: "Unlimited", es: "Ilimitado", fr: "Illimité", ru: "Безлимитно" })}</strong>
-            <em>{pick5(lang, { it: "Nessun tetto giornaliero, tutta la piattaforma.", en: "No daily cap, the whole platform.", es: "Sin límite diario, toda la plataforma.", fr: "Aucun plafond quotidien, toute la plateforme.", ru: "Без дневного лимита, вся платформа." })}</em>
-          </div>
-          <ul className="plan-feature-list">
-            <PlanFeature>{pick5(lang, { it: "TUTTE le prediction, illimitate", en: "ALL predictions, unlimited", es: "TODAS las predicciones, ilimitadas", fr: "TOUTES les prédictions, illimitées", ru: "ВСЕ прогнозы, без лимита" })}</PlanFeature>
-            {/* #PLANS-HOOK-C-0928: feature in linguaggio di esito, non di gergo
-                interno («Live V4», «Model Edges +EV», «Deep Analysis»). Ogni riga
-                nomina ciò che l'utente vede: il perché, l'aggiornamento live, il
-                confronto modello-mercato (probabilità e quota, già sulla card) e
-                la vista combinata (/probability-view, #MB-1). Nessuna promessa di
-                numero di edge: non lo mostra nessuna scheda (#EDGE-COPY-0928). */}
-            <PlanFeature>{pick5(lang, { it: "Perché il modello la vede così: forma e campo", en: "Why the model sees it this way: form and venue", es: "Por qué el modelo lo ve así: forma y estadio", fr: "Pourquoi le modèle le voit ainsi : forme et stade", ru: "Почему модель видит это так: форма и арена" })}</PlanFeature>
-            <PlanFeature>{pick5(lang, { it: "Probabilità che si aggiornano durante la partita", en: "Probabilities that update during the match", es: "Probabilidades que se actualizan durante el partido", fr: "Des probabilités mises à jour pendant le match", ru: "Вероятности, обновляющиеся по ходу матча" })}</PlanFeature>
-            <PlanFeature>{pick5(lang, { it: "Combina più mercati sulla stessa partita e confronta il modello col mercato", en: "Combine markets on one match and compare the model with the market", es: "Combina varios mercados del mismo partido y compara el modelo con el mercado", fr: "Combinez plusieurs marchés d'un même match et comparez le modèle au marché", ru: "Комбинируйте рынки одного матча и сравнивайте модель с рынком" })}</PlanFeature>
-            {/* #CLAIMS-FIX-0928: riga «Edge e stake su tutto» tolta, stesso motivo. */}
-            <PlanFeature><Link href="/weekly-model-case" style={{ textDecoration: "underline" }}>{pick5(lang, { it: "Weekly Model Case inclusa (il modello combinato della settimana)", en: "Weekly Model Case included (the weekly combination model)", es: "Weekly Model Case incluida (el modelo combinado de la semana)", fr: "Weekly Model Case inclus (le modèle combiné de la semaine)", ru: "Weekly Model Case включён (недельная комбинированная модель)" })}</Link></PlanFeature>
-          </ul>
-          <CryptoPaymentBox profile={profile} plan="premium" onSubmit={onPaymentSubmit} />
-        </article>
-      </section>
-
-      {/* TODO track-record strip: pending ml-engineer-agentic sign-off sul significato
-          del dato (dedup, model_version, righe ricalcolate post-kickoff, dato tennis),
-          vedi project_conversion_hooks.md. Andrebbe qui, tra le card e la nota.
-          Mai hit rate, mai «vs mercato». */}
-
-      {/* #PLANS-FLOW-OFF-0928 — Andrea, 28/09: la strip 01–04 (Signal / Explain /
-          Decide / Track) sotto le card è tolta. Le chiavi plans_flow* restano nei
-          blocchi di traduzione finché #463 (che le tocca e le conta nel suo test)
-          non è mergiata; poi via chiavi e CSS .plan-flow in un commit di pulizia. */}
-
-      {/* #PLANS-HOOK-C-0928: il disclaimer che faceva da headline («nessuna promessa
-          aggressiva di battere il mercato») resta, ma in coda: una riga di testo
-          nudo, non un altro pannello — l'unica cosa in pagina senza cornice. */}
-      <p className="plans-footnote">{t.plans_footnote}</p>
-    </div>
-  );
-}
-
-function SettingsTab({
-  profile,
-  onUnlock,
-  onSave,
-}: {
-  profile: ClientProfile | null;
-  onUnlock: () => void;
-  onSave: (profile: ClientProfile) => void;
-}) {
-  const [draft, setDraft] = useState<ClientProfile | null>(profile);
-
-  useEffect(() => {
-    queueMicrotask(() => setDraft(profile));
-  }, [profile]);
-
-  const t = useT();
-  const lang = useLang();
-
-  if (!draft) {
-    return (
-      <section className="settings-empty">
-        <p className="eyebrow">Account</p>
-        <h3>{t.settings_empty_title}</h3>
-        <button onClick={onUnlock}>{t.settings_empty_btn}</button>
-      </section>
-    );
-  }
-
-  const settingsTimezone = draft.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-  const copy = pick5(lang, {
-    it: {
-      profile: "Profilo",
-      accountDetails: "Dettagli account",
-      name: "Nome",
-      language: "Lingua",
-      timezone: "Timezone",
-      notifications: "Notifiche",
-      valueBets: "Nuovi value bet",
-      dailyReport: "Report giornaliero",
-      paymentUpdates: "Pagamenti e accesso",
-      securityAlerts: "Sicurezza account",
-      enabled: "Attivo",
-      disabled: "Disattivo",
-      emailNote: "Per cambiare email contatta il supporto",
-      sportPrefs: "Sport preferiti",
-      sportPrefsDesc: "Ricevi prediction solo per gli sport selezionati.",
-    },
-    en: {
-      profile: "Profile",
-      accountDetails: "Account details",
-      name: "Name",
-      language: "Language",
-      timezone: "Timezone",
-      notifications: "Notifications",
-      valueBets: "New value bets",
-      dailyReport: "Daily report",
-      paymentUpdates: "Payment and access",
-      securityAlerts: "Account security",
-      enabled: "Enabled",
-      disabled: "Disabled",
-      emailNote: "Contact support to change your email",
-      sportPrefs: "Sport preferences",
-      sportPrefsDesc: "Receive predictions only for selected sports.",
-    },
-    es: {
-      profile: "Perfil",
-      accountDetails: "Detalles de la cuenta",
-      name: "Nombre",
-      language: "Idioma",
-      timezone: "Zona horaria",
-      notifications: "Notificaciones",
-      valueBets: "Nuevos value bets",
-      dailyReport: "Informe diario",
-      paymentUpdates: "Pagos y acceso",
-      securityAlerts: "Seguridad de la cuenta",
-      enabled: "Activo",
-      disabled: "Inactivo",
-      emailNote: "Para cambiar el email contacta con soporte",
-      sportPrefs: "Deportes preferidos",
-      sportPrefsDesc: "Recibe predicciones solo de los deportes seleccionados.",
-    },
-    fr: {
-      profile: "Profil",
-      accountDetails: "Détails du compte",
-      name: "Nom",
-      language: "Langue",
-      timezone: "Fuseau horaire",
-      notifications: "Notifications",
-      valueBets: "Nouveaux value bets",
-      dailyReport: "Rapport quotidien",
-      paymentUpdates: "Paiements et accès",
-      securityAlerts: "Sécurité du compte",
-      enabled: "Activé",
-      disabled: "Désactivé",
-      emailNote: "Pour changer d'email, contactez le support",
-      sportPrefs: "Sports préférés",
-      sportPrefsDesc: "Recevez des prédictions uniquement pour les sports sélectionnés.",
-    },
-    ru: {
-      profile: "Профиль",
-      accountDetails: "Данные аккаунта",
-      name: "Имя",
-      language: "Язык",
-      timezone: "Часовой пояс",
-      notifications: "Уведомления",
-      valueBets: "Новые value bets",
-      dailyReport: "Ежедневный отчёт",
-      paymentUpdates: "Платежи и доступ",
-      securityAlerts: "Безопасность аккаунта",
-      enabled: "Включено",
-      disabled: "Выключено",
-      emailNote: "Чтобы сменить email, обратитесь в поддержку",
-      sportPrefs: "Любимые виды спорта",
-      sportPrefsDesc: "Получайте прогнозы только по выбранным видам спорта.",
-    },
-  });
-
-  return (
-    <div className="settings-view">
-      <section className="settings-panel">
-        <div className="settings-panel-head">
-          <div>
-            <p className="eyebrow">{copy.profile}</p>
-            <h3>{copy.accountDetails}</h3>
-          </div>
-          <span>{draft.plan.replace("_", " ")}</span>
-        </div>
-        <div className="settings-grid">
-          <label>
-            <span>{copy.name}</span>
-            <input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-          </label>
-          <label>
-            <span>Email</span>
-            <input value={draft.email} readOnly disabled />
-            <small style={{ display: "block", marginTop: "0.35rem", fontSize: "0.7rem", opacity: 0.55 }}>{copy.emailNote}</small>
-          </label>
-          <label>
-            <span>{copy.language}</span>
-            <select value={draft.language ?? "en"} onChange={(event) => setDraft({ ...draft, language: event.target.value as Lang })}>
-              {LANGUAGES.map((code) => (
-                <option key={code} value={code}>{languageLabel(code, t)}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>{copy.timezone}</span>
-            <select value={settingsTimezone} onChange={(event) => setDraft({ ...draft, timezone: event.target.value })}>
-              {TIMEZONE_OPTIONS.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-            </select>
-          </label>
-        </div>
-      </section>
-
-
-      <button className="settings-save" onClick={() => onSave(draft)}>{t.settings_save}</button>
-    </div>
-  );
-}
-
 // #INVITE-AFFILIATE-UX-1022 (M2): sul tab /invite il modale parla da affiliato. Termini §1: serve solo
 // un account valido — niente «Accesso clienti», niente «Continua verso i piani», niente nota su come si
 // paga Pro. Solo copy: stessa /api/auth, stessi consensi. es/fr/ru ricadono sull'inglese come il pannello.
@@ -4699,7 +4122,6 @@ function ClientAuthModal({
   // sul BODY: un utente da tastiera/screen reader non sapeva che il muro c'era).
   const dialogRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (!CLASSIC) return;
     dialogRef.current?.querySelector<HTMLElement>("input")?.focus();
     // Focus trap: Tab / Shift+Tab girano dentro il dialog (aria-modal da solo non
     // basta: il browser lascia uscire il focus sulla pagina dietro). Il listener sta
@@ -4865,7 +4287,7 @@ function ClientAuthModal({
   if (forgot) {
     return (
       <div className="auth-modal-backdrop">
-        <form ref={dialogRef} className="auth-modal" {...(CLASSIC ? { role: "dialog", "aria-modal": true, "aria-label": it ? "Recupera la password" : "Recover your password" } : {})} onSubmit={(e) => { e.preventDefault(); submitForgot(); }} style={{ position: "relative" }}>
+        <form ref={dialogRef} className="auth-modal" role="dialog" aria-modal={true} aria-label={it ? "Recupera la password" : "Recover your password"} onSubmit={(e) => { e.preventDefault(); submitForgot(); }} style={{ position: "relative" }}>
           {dismissible && (
             <button type="button" onClick={onClose} aria-label={it ? "Chiudi" : "Close"}
               style={{ position: "absolute", top: 12, right: 12, background: "none", border: "none",
@@ -4906,7 +4328,7 @@ function ClientAuthModal({
 
   return (
     <div className="auth-modal-backdrop">
-      <form ref={dialogRef} className="auth-modal" {...(CLASSIC ? { role: "dialog", "aria-modal": true, "aria-label": mode === "login" ? t.auth_login_title : t.auth_create_title } : {})}
+      <form ref={dialogRef} className="auth-modal" role="dialog" aria-modal={true} aria-label={mode === "login" ? t.auth_login_title : t.auth_create_title}
         onSubmit={(e) => { e.preventDefault(); submit(); }} style={{ position: "relative" }}>
         {dismissible && (
           <button type="button" onClick={onClose} aria-label={it ? "Chiudi" : "Close"}
@@ -5000,12 +4422,12 @@ function ClientAuthModal({
         <p>{aff ? aff.footer : t.auth_footer}</p>
         {/* #CLASSIC-COVERAGE-1014 — il muro non ha ×: senza una porta chi non vuole
             accedere resta intrappolato (niente Esc, niente clic fuori). La porta è
-            la home, che è pubblica. Solo sul muro e solo a flag acceso. */}
+            la home, che è pubblica. Solo sul muro. */}
         {/* navigazione vera (ricarica su «/»): con <Link> la home e la tab montano lo stesso
             Dashboard, `tab` restava «history/leaderboard» e l'effetto URL↔tab riscriveva
             la barra, riportando sul muro (8 casi su 8).
             #INVITE-AFFILIATE-UX-1022 (L3): «Back to home» come nelle altre uscite del desk e come l'italiano. */}
-        {CLASSIC && !dismissible && (
+        {!dismissible && (
           <button type="button" className="auth-wall-back" onClick={() => { window.location.assign("/"); }}>{it ? "← Torna alla home" : "← Back to home"}</button>
         )}
       </form>
@@ -5031,8 +4453,6 @@ function profileHasPremium(profile: ClientProfile | null) {
 function profileIsPending(profile: ClientProfile | null) {
   return Boolean(profile && profile.plan === "pending_payment");
 }
-
-const TIMEZONE_OPTIONS = ["Europe/Rome", "Europe/Oslo", "Europe/London", "America/New_York", "America/Sao_Paulo", "Asia/Dubai"];
 
 function defaultNotifications(): NonNullable<ClientProfile["notifications"]> {
   return {
@@ -5644,7 +5064,7 @@ function PredictionCard({ p, fp, onSelect, onBetNow, isPreview, isPremium, isFre
       return null;
     };
     // #CLASSIC-CARD-1008 — i tag «+X%» solo con la protezione ok (lib/classic/card-view.ts).
-    const valueOk = !(process.env.NEXT_PUBLIC_CLASSIC === "1") || CL.sheetValueAllowed(cardData, fp);
+    const valueOk = CL.sheetValueAllowed(cardData, fp);
     const pv = (v: number | null) => (valueOk && v != null && v > 0 ? `+${(v * 100).toFixed(0)}%` : null);
     const groups: MdsGroup[] = [];
 
@@ -5870,7 +5290,7 @@ function PredictionCard({ p, fp, onSelect, onBetNow, isPreview, isPremium, isFre
       },
     };
     // #CLASSIC-CARD-1008 — il numero è 30% modello + 70% mercato: si chiama stima.
-    if (process.env.NEXT_PUBLIC_CLASSIC === "1" && sheet.head) sheet.head.probabilityLabel = CL.classicCopy(lang).ourEstimate;
+    if (sheet.head) sheet.head.probabilityLabel = CL.classicCopy(lang).ourEstimate;
     return sheet;
   })();
 
@@ -5929,7 +5349,6 @@ function PredictionCard({ p, fp, onSelect, onBetNow, isPreview, isPremium, isFre
             trackEvent("card_open", { meta: { surface: "board", sport: "football" } });
             openModal();
           }}
-          extra={cardData.confidence != null && !p.locked ? <ConfidenceIndicator score={cardData.confidence} /> : undefined}
         />
       </div>
       )}
@@ -6072,7 +5491,7 @@ export function TennisMatchCard({ m, fp, onSelect, onBetNow, isPreview, isPremiu
     : confScore >= 70 ? "high" : confScore >= 45 ? "med" : "low";
 
   // #FORTUNEPLAY-LIVE-ODDS-1: quota live FortunePlay allineata al giocatore della
-  // pick (per nome canonico) + value. Tennis = 2 vie, niente draw.
+  // pick (per nome canonico). Tennis = 2 vie, niente draw.
   const fpPickOdds: number | null = (() => {
     if (!fp || isPreview || m.locked) return null;
     const k = canonicalPlayerKey(pickPlayer === "P1" ? m.player1 : m.player2);
@@ -6080,7 +5499,6 @@ export function TennisMatchCard({ m, fp, onSelect, onBetNow, isPreview, isPremiu
     if (k && k === fp.awayKey) return fp.oddsAway;
     return null;
   })();
-  const fpValue = pickProb != null ? fpEdge(pickProb, fpPickOdds) : null;
 
   // Dati della card del design system, calcolati prima della scheda: la testa
   // della scheda li legge (#PICK-COERENTE-0928, vedi la card calcio).
@@ -6100,13 +5518,11 @@ export function TennisMatchCard({ m, fp, onSelect, onBetNow, isPreview, isPremiu
       if (k && k === fp.awayKey) return fp.oddsAway;
       return null;
     };
-    // #CLASSIC-CARD-1008 — tennis: lo scarto Elo non è mai un segnale di valore.
-    const valueOk = !(process.env.NEXT_PUBLIC_CLASSIC === "1");
-    const pv = (v: number | null) => (valueOk && v != null && v > 0 ? `+${(v * 100).toFixed(0)}%` : null);
     const esito: Array<{ key: "P1" | "P2"; sel: string; prob: number }> = [
       { key: "P1", sel: m.player1, prob: m.p1 },
       { key: "P2", sel: m.player2, prob: m.p2 },
     ];
+    // #CLASSIC-CARD-1008 — tennis: lo scarto Elo non è mai un segnale di valore (`value` sempre null).
     const groups: MdsGroup[] = [{
       key: "esito", icon: "result", title: pick5(lang, { it: "Vincente match", en: "Match winner", es: "Ganador del partido", fr: "Vainqueur du match", ru: "Победитель матча" }),
       // #NO-FP-BADGE-0916: vedi la card calcio — targhetta solo quando il
@@ -6114,7 +5530,7 @@ export function TennisMatchCard({ m, fp, onSelect, onBetNow, isPreview, isPremiu
       src: fp ? undefined : { kind: "est", label: pick5(lang, { it: "solo modello", en: "model only", es: "solo modelo", fr: "modèle seul", ru: "только модель" }) },
       chips: esito.map((o) => {
         const q = fpq(o.key);
-        return { id: `esito-${o.key}`, mkt: pick5(lang, { it: "Vincente", en: "Winner", es: "Ganador", fr: "Vainqueur", ru: "Победитель" }), sel: o.sel, prob: o.prob != null ? pct(o.prob) : null, q, value: q != null ? pv(fpEdge(o.prob, q)) : null, rec: !belowFloor && pickPlayer === o.key };
+        return { id: `esito-${o.key}`, mkt: pick5(lang, { it: "Vincente", en: "Winner", es: "Ganador", fr: "Vainqueur", ru: "Победитель" }), sel: o.sel, prob: o.prob != null ? pct(o.prob) : null, q, value: null, rec: !belowFloor && pickPlayer === o.key };
       }),
     }];
     // #RESTYLING-0921 — testa nuova + «perché».
@@ -6171,8 +5587,7 @@ export function TennisMatchCard({ m, fp, onSelect, onBetNow, isPreview, isPremiu
         confDots,
         quotaLabel: pick5(lang, { it: "Quota FortunePlay", en: "FortunePlay odds", es: "Cuota FortunePlay", fr: "Cote FortunePlay", ru: "Коэф. FortunePlay" }),
         quota: fpPickOdds != null ? fpPickOdds.toFixed(2) : null,
-        // #FLOOR-VALUE-0821 — sotto il floor NIENTE value (vedi il calcio).
-        value: valueOk && !belowFloor && fpValue != null && fpValue > 0 ? `value ${(fpValue * 100).toFixed(1)}%` : null,
+        value: null,
       },
       groups,
       matchUrl: fp?.matchUrl || FORTUNEPLAY_BET_URL,
@@ -6242,7 +5657,6 @@ export function TennisMatchCard({ m, fp, onSelect, onBetNow, isPreview, isPremiu
             trackEvent("card_open", { meta: { surface: "board", sport: "tennis" } });
             openModal();
           }}
-          extra={cardData.confidence != null && !m.locked ? <ConfidenceIndicator score={cardData.confidence} /> : undefined}
         />
       </div>
       )}
@@ -7052,10 +6466,6 @@ function HistoryTab({ history, stats, loading }: {
 
 // ─── Assistance Tab ───────────────────────────────────────────────────────────
 
-function AssistanceTab() {
-  return <SupportHub />;
-}
-
 // ─── FAQ Tab ──────────────────────────────────────────────────────────────────
 
 function FAQTab() {
@@ -7106,224 +6516,6 @@ function FAQTab() {
 }
 
 // ─── Client Area Tab ──────────────────────────────────────────────────────────
-
-function ClientAreaTab({
-  profile,
-  onActivateFree,
-  onUpgrade,
-}: {
-  profile: ClientProfile | null;
-  onActivateFree: () => void;
-  // #UI-PLANS-CTA-0623: porta DIRETTAMENTE alla vista piani. Prima un onUpgrade
-  // era referenziato in ProfilePanel ma ClientAreaTab non lo accettava/inoltrava
-  // → il bottone Upgrade era morto. Ora è cablato fino al cambio di sezione piani.
-  onUpgrade: () => void;
-}) {
-  const lang = useLang();
-  const t = useT();
-  // #GOLIVE-QW-A: surface billing-portal failures inline instead of returning silently.
-  const [billingError, setBillingError] = useState("");
-
-  const openBillingPortal = async () => {
-    setBillingError("");
-    const portalError = pick5(lang, {
-      it: "Impossibile aprire la gestione abbonamento, riprova.",
-      en: "Couldn't open subscription management, please try again.",
-      es: "No se pudo abrir la gestión de suscripción, inténtalo de nuevo.",
-      fr: "Impossible d'ouvrir la gestion de l'abonnement, réessayez.",
-      ru: "Не удалось открыть управление подпиской, попробуйте снова.",
-    });
-    try {
-      const res = await fetch("/api/stripe/portal", { method: "POST" });
-      if (!res.ok) { setBillingError(portalError); return; }
-      const { url } = (await res.json()) as { url?: string };
-      if (url) window.location.href = url;
-      else setBillingError(portalError);
-    } catch {
-      setBillingError(portalError);
-    }
-  };
-
-  const plan = profile?.plan ?? "unpaid";
-  const accessState = profileHasPremium(profile)
-    ? "Premium"
-    : profileHasAccess(profile)
-      ? "Pro"
-      : profile?.plan === "free"
-        ? "Free"
-        : profile?.plan === "pending_payment"
-          ? "Review"
-          : "Login";
-  const notifications = profile?.notifications ?? defaultNotifications();
-  const statusCopy = pick5(lang, {
-    it: {
-      title: "Dashboard cliente",
-      subtitle: "Profilo, piano e stato accesso in un solo posto.",
-      currentPlan: "Piano attuale",
-      access: "Stato accesso",
-      exchange: "Conto exchange",
-      timezone: "Timezone",
-      notifications: "Notifiche attive",
-      payment: "Pagamento",
-      paymentOk: "Accesso attivo",
-      paymentFree: "Free attivo",
-      paymentReview: "TX ricevuto",
-      paymentMissing: "Nessun piano selezionato",
-      connected: "Collegato",
-      notConnected: "Da collegare",
-      openDesk: "Apri desk",
-      logout: "Esci dall'account",
-    },
-    en: {
-      title: "Client dashboard",
-      subtitle: "Profile, plan and access status in one place.",
-      currentPlan: "Current plan",
-      access: "Access status",
-      exchange: "Exchange account",
-      timezone: "Timezone",
-      notifications: "Active notifications",
-      payment: "Payment",
-      paymentOk: "Access active",
-      paymentFree: "Free active",
-      paymentReview: "TX received",
-      paymentMissing: "No plan selected",
-      connected: "Connected",
-      notConnected: "Needs setup",
-      openDesk: "Open desk",
-      logout: "Log out",
-    },
-    es: {
-      title: "Dashboard del cliente",
-      subtitle: "Perfil, plan y estado de acceso en un solo lugar.",
-      currentPlan: "Plan actual",
-      access: "Estado de acceso",
-      exchange: "Cuenta exchange",
-      timezone: "Zona horaria",
-      notifications: "Notificaciones activas",
-      payment: "Pago",
-      paymentOk: "Acceso activo",
-      paymentFree: "Free activo",
-      paymentReview: "TX recibido",
-      paymentMissing: "Ningún plan seleccionado",
-      connected: "Conectado",
-      notConnected: "Por conectar",
-      openDesk: "Abrir desk",
-      logout: "Cerrar sesión",
-    },
-    fr: {
-      title: "Dashboard client",
-      subtitle: "Profil, plan et statut d'accès au même endroit.",
-      currentPlan: "Plan actuel",
-      access: "Statut d'accès",
-      exchange: "Compte exchange",
-      timezone: "Fuseau horaire",
-      notifications: "Notifications actives",
-      payment: "Paiement",
-      paymentOk: "Accès actif",
-      paymentFree: "Free actif",
-      paymentReview: "TX reçu",
-      paymentMissing: "Aucun plan sélectionné",
-      connected: "Connecté",
-      notConnected: "À connecter",
-      openDesk: "Ouvrir le desk",
-      logout: "Se déconnecter",
-    },
-    ru: {
-      title: "Дашборд клиента",
-      subtitle: "Профиль, план и статус доступа в одном месте.",
-      currentPlan: "Текущий план",
-      access: "Статус доступа",
-      exchange: "Аккаунт exchange",
-      timezone: "Часовой пояс",
-      notifications: "Активные уведомления",
-      payment: "Оплата",
-      paymentOk: "Доступ активен",
-      paymentFree: "Free активен",
-      paymentReview: "TX получен",
-      paymentMissing: "План не выбран",
-      connected: "Подключено",
-      notConnected: "Требует подключения",
-      openDesk: "Открыть desk",
-      logout: "Выйти из аккаунта",
-    },
-  });
-  const paymentState = plan === "pending_payment"
-    ? statusCopy.paymentReview
-    : profileHasAccess(profile)
-      ? statusCopy.paymentOk
-      : plan === "free"
-        ? statusCopy.paymentFree
-        : statusCopy.paymentMissing;
-
-  if (!profile) {
-    return (
-      <section className="settings-empty">
-        <p className="eyebrow">Client profile</p>
-        <h3>{t.settings_empty_title}</h3>
-        <button onClick={onActivateFree}>{t.settings_empty_btn}</button>
-      </section>
-    );
-  }
-
-  return (
-    <section className="client-account-summary">
-      <div className="client-account-main">
-        <div className="profile-avatar">{profile.name.slice(0, 1).toUpperCase()}</div>
-        <div>
-          <p className="eyebrow">{profile.email}</p>
-          <h3>{profile.name}</h3>
-          <span>{statusCopy.currentPlan}: {plan.replace("_", " ")}</span>
-        </div>
-      </div>
-      <div className="client-account-kpis">
-        <article><span>{statusCopy.access}</span><strong>{accessState}</strong></article>
-        <article><span>{statusCopy.payment}</span><strong>{paymentState}</strong></article>
-        <article><span>{statusCopy.timezone}</span><strong>{profile.timezone ?? "Europe/Rome"}</strong></article>
-        <article><span>{statusCopy.notifications}</span><strong>{(["valueBets", "dailyReport", "paymentUpdates", "securityAlerts"] as const).filter(k => notifications[k]).length}/4</strong></article>
-      </div>
-      {plan === "pending_payment" && profile.txHash && profile.txHash !== "test" && (
-        <div className="client-account-note">
-          <span>{t.pending_tx_label}</span>
-          <code>{profile.txHash.length > 24 ? `${profile.txHash.slice(0, 12)}...${profile.txHash.slice(-8)}` : profile.txHash}</code>
-        </div>
-      )}
-      {/* #UI-PLANS-CTA-0623: CTA upgrade diretto ai piani per chi non è ancora Pro */}
-      {!profileHasPremium(profile) && (
-        <button className="plan-action" type="button" onClick={onUpgrade}>
-          {profileHasAccess(profile)
-            ? pick5(lang, { it: "Passa a Pro", en: "Upgrade to Pro", es: "Pasar a Pro", fr: "Passer à Pro", ru: "Перейти на Pro" })
-            : pick5(lang, { it: "Vedi i piani", en: "See plans", es: "Ver planes", fr: "Voir les offres", ru: "Смотреть тарифы" })}
-        </button>
-      )}
-      {process.env.NEXT_PUBLIC_STRIPE_ENABLED === "true" && profileHasAccess(profile) && (
-        <button className="btn-secondary" type="button" onClick={openBillingPortal}>
-          {pick5(lang, { it: "Gestisci abbonamento", en: "Manage subscription", es: "Gestionar suscripción", fr: "Gérer l'abonnement", ru: "Управление подпиской" })}
-        </button>
-      )}
-      {billingError && (
-        <p style={{ fontSize: 12, color: "var(--am-negative)", margin: "8px 0 0", fontFamily: "var(--font-mono), ui-monospace, monospace" }}>{billingError}</p>
-      )}
-    </section>
-  );
-}
-
-// FAQ + Assistenza in fondo alla scheda Account — blocchi collassabili, non
-// sotto-tab a sé: contenuto riusato (SupportHub + FAQ), zero route nuove.
-function AccountHelpFooter() {
-  const lang = useLang();
-  return (
-    <div className="account-help-footer">
-      <details className="account-help-acc">
-        <summary>FAQ</summary>
-        <FAQTab />
-      </details>
-      <details className="account-help-acc">
-        <summary>{pick5(lang, { it: "Assistenza", en: "Support", es: "Asistencia", fr: "Assistance", ru: "Поддержка" })}</summary>
-        <AssistanceTab />
-      </details>
-    </div>
-  );
-}
 
 // ─── Account Tab (unione Client Area + Impostazioni + Assistenza + FAQ) ─────────
 
@@ -7458,431 +6650,6 @@ function AccountMenu({
             </button>
           </div>
         </div>
-      )}
-    </div>
-  );
-}
-
-// #REFERRAL-PANEL (item 3) — Account → "Invita". Model per #PRICING-CREATORS-0706:
-// the creator shares betredge.com/r/CODE; sign-ups with that code are attributed
-// via profiles.referred_by (first-touch). Follower gets the launch −50% (same for
-// everyone), creator sees a counter; per-code revenue is a backend toggle on
-// request. Code is self-declared + remembered in localStorage — persisting a
-// referral_code on the profile is a gated follow-up.
-//
-// #REFERRAL-V2-0808: il pannello ora mostra il PROGRESSO verso il gradino
-// successivo (2 → 29gg PRO · 5 → altri 60gg · 10 → stanza Telegram) e cosa
-// riceve l'amico. Numeri e gradini arrivano tutti da /api/referral/stats: qui
-// non si hardcoda nessun premio, altrimenti la copy mente appena la scala cambia.
-// Il −50% di lancio è scritto come informazione, non come vantaggio dell'invito:
-// lo riceve chiunque si iscriva, ed era il difetto originale del programma.
-type ReferralTierStat = {
-  tier: number;
-  reached: boolean;
-  granted_at: string | null;
-  rewardDays: number | null;
-  grantsRoom: boolean;
-};
-
-function ReferralPanel() {
-  const lang = useLang();
-  // #REFERRAL-HARDENING: il codice ora si CLAIMA una volta sola sul profilo
-  // (POST /api/referral/claim, migration 013) e le stats rispondono SOLO per
-  // il proprio codice claimato: niente piu' ?code= arbitrario (enumerazione,
-  // audit #1). Stati: loading -> unclaimed (input+claim) -> claimed (link+stats).
-  //
-  // #REFERRAL-KPI-0808 — la fase "error" esiste perché un 5xx NON dice se hai un
-  // codice. Prima ogni errore non-403 cadeva su "unclaimed": chi AVEVA già un
-  // codice vedeva il form «scegli il tuo codice», e rivendicandone uno prendeva
-  // un 409. Solo il 403 significa davvero "nessun codice claimato"; per tutto il
-  // resto lo stato è ignoto e si dice, con un retry.
-  const [phase, setPhase] = useState<"loading" | "unclaimed" | "claimed" | "error">("loading");
-  const [code, setCode] = useState("");
-  const [claimedCode, setClaimedCode] = useState<string | null>(null);
-  const [stats, setStats] = useState<{
-    signups: number;
-    paying: number;
-    inviteeBonusDays: number;
-    tiers: ReferralTierStat[];
-  } | null>(null);
-  const [statsErr, setStatsErr] = useState(false);
-  const [claimErr, setClaimErr] = useState<"taken" | "invalid" | "generic" | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const loadStats = () => {
-    fetch("/api/referral/stats", { credentials: "same-origin", cache: "no-store" })
-      .then(async (r) => {
-        if (r.ok) {
-          const d = await r.json();
-          setClaimedCode(typeof d?.code === "string" ? d.code : null);
-          setStats({
-            signups: Number(d?.signups) || 0,
-            paying: Number(d?.paying) || 0,
-            inviteeBonusDays: Number(d?.inviteeBonusDays) || 0,
-            tiers: Array.isArray(d?.tiers)
-              ? (d.tiers as ReferralTierStat[]).map((t) => ({
-                  tier: Number(t?.tier) || 0,
-                  reached: t?.reached === true,
-                  granted_at: typeof t?.granted_at === "string" ? t.granted_at : null,
-                  // `null` = il premio non è tempo (la stanza). Number(null) è 0,
-                  // quindi il null va riconosciuto prima della conversione.
-                  rewardDays: typeof t?.rewardDays === "number" ? t.rewardDays : null,
-                  grantsRoom: t?.grantsRoom === true,
-                }))
-              : [],
-          });
-          setPhase("claimed");
-        } else if (r.status === 403) {
-          setPhase("unclaimed"); // nessun codice claimato: mostra il claim
-        } else {
-          // Stato IGNOTO: offrire il claim qui è dannoso (chi ha già un codice
-          // prenderebbe un 409). Se un codice lo sappiamo già, si resta su
-          // "claimed" e le KPI mostrano il trattino.
-          setStatsErr(true);
-          setPhase(claimedCode ? "claimed" : "error");
-        }
-      })
-      .catch(() => {
-        setStatsErr(true);
-        setPhase(claimedCode ? "claimed" : "error");
-      });
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot mount load
-  useEffect(() => { loadStats(); }, []);
-
-  const normalized = code.trim().toUpperCase();
-  const valid = /^[A-Z0-9_-]{2,20}$/.test(normalized);
-  const shownCode = claimedCode ?? "";
-  const link = shownCode && typeof window !== "undefined" ? `${window.location.origin}/r/${shownCode}` : "";
-  // Il primo gradino non ancora raggiunto: è quello di cui si mostra la distanza.
-  const nextTier = stats?.tiers.find((t) => !t.reached) ?? null;
-  // #REFERRAL-KPI-0808 — le KPI personali, tutte derivate da /api/referral/stats:
-  // nessun premio e nessuna soglia sono scritti qui (il primo gradino vale 29
-  // giorni, non 30: hardcodarli farebbe mentire il pannello appena la scala cambia).
-  //
-  // Giorni di PRO GUADAGNATI: si contano solo i gradini con `granted_at` valorizzato,
-  // non quelli `reached`. `reached` è aritmetica sul conteggio; `granted_at` è la
-  // prova che il grant è avvenuto — dire "guadagnati" per un premio non concesso
-  // sarebbe una bugia. Il gradino 10 ha rewardDays null (la stanza): non è tempo e
-  // non entra nella somma (Number(null) sarebbe 0, ma il null va escluso a monte).
-  const earnedDays = (stats?.tiers ?? []).reduce(
-    (sum, t) => sum + (t.granted_at !== null && t.rewardDays !== null ? t.rewardDays : 0),
-    0
-  );
-  // Con zero iscritti il rapporto non esiste: trattino, mai NaN e mai uno 0% che
-  // suonerebbe come "il tuo pubblico non converte" quando non c'è ancora pubblico.
-  //
-  // NESSUN clamp a 100%, e non è una dimenticanza: `paying` ⊆ `signups` per
-  // costruzione — /api/referral/stats le calcola con lo STESSO
-  // `WHERE UPPER(referred_by) = $1 AND identifier <> $2`, e `paying` aggiunge solo
-  // il requisito dell'ordine granted. Un rapporto >100% è irraggiungibile, quindi
-  // difendersene sarebbe codice morto. ⚠️ Se un giorno le due query vengono
-  // disaccoppiate, questa KPI perde la sua garanzia: rimettere un guard qui.
-  const convPct = stats && stats.signups > 0 ? Math.round((stats.paying / stats.signups) * 100) : null;
-  // Frazione verso il gradino successivo, clampata: tutti i gradini raggiunti → piena.
-  const progressPct =
-    nextTier && nextTier.tier > 0
-      ? Math.min(100, Math.max(0, Math.round(((stats?.paying ?? 0) / nextTier.tier) * 100)))
-      : 100;
-  // Loading → "…", errore stats → "—". Lo zero resta uno zero: è un valore
-  // legittimo il primo giorno, non uno stato rotto.
-  const kpiVal = (v: number | null, suffix = "") =>
-    statsErr ? "—" : !stats ? "…" : v === null ? "—" : `${v}${suffix}`;
-
-  const claim = async () => {
-    if (!valid || busy) return;
-    setBusy(true); setClaimErr(null);
-    try {
-      const r = await fetch("/api/referral/claim", {
-        method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ code: normalized }),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (r.ok) {
-        setClaimedCode(String(d?.code ?? normalized));
-        setPhase("claimed");
-        loadStats();
-        // Niente `code` nel meta: gli usage event sono dichiarati anonimi in
-        // /privacy e il referral_code è riconducibile a un profilo. Ci serve
-        // quante volte accade, non quale codice.
-        trackEvent("referral_code_claimed");
-      } else if (r.status === 409 && d?.code) {
-        // Avevi gia' un codice (magari claimato da un altro device): usalo.
-        setClaimedCode(String(d.code));
-        setPhase("claimed");
-        loadStats();
-      } else if (r.status === 409) {
-        setClaimErr("taken");
-      } else if (r.status === 400) {
-        setClaimErr("invalid");
-      } else {
-        setClaimErr("generic");
-      }
-    } catch {
-      setClaimErr("generic");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const copyLink = async () => {
-    if (!link) return;
-    try { await navigator.clipboard.writeText(link); } catch { /* clipboard denied: link shown below anyway */ }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    trackEvent("referral_link_copied"); // vedi sopra: nessun codice nel meta
-  };
-
-  const c = pick5(lang, {
-    it: { title: "Invita", intro: "Condividi il tuo link: ogni amico che si iscrive e paga ti avvicina al premio successivo.", promo: "La promo di lancio −50% sul primo acquisto vale per chiunque si iscriva, con o senza invito: non è un vantaggio del tuo link.", codeLabel: "Scegli il tuo codice creator", placeholder: "ILTUOCODICE", hint: "2–20 caratteri: lettere, numeri, - _ · una volta scelto non si cambia", claimBtn: "Riserva il codice", claimBusy: "Riservo…", errTaken: "Codice già preso: scegline un altro.", errInvalid: "Codice non valido (2–20 caratteri: lettere, numeri, - _).", errGeneric: "Errore momentaneo, riprova.", yourCode: "Il tuo codice", linkLabel: "Il tuo link di invito", copy: "Copia link", copied: "Copiato ✓", signups: "Iscritti col tuo codice", paying: "Amici paganti", kpiConv: "Conversione", kpiEarned: "Giorni PRO ottenuti", zeroState: "Ancora nessun iscritto col tuo codice: manda il link qui sopra a chi ti chiede già i pronostici.", statsErr: "Statistiche non disponibili al momento.", retry: "Riprova", pending: "in arrivo", loading: "Carico…", friendGets: (d: number) => `Chi si iscrive col tuo link riceve ${d} giorni di PRO gratis: è l'argomento con cui convincerlo.`, rewardsTitle: "I tuoi premi", progress: (n: number, k: number) => `${n === 1 ? "1 amico pagante" : `${n} amici paganti`} · ${k} al prossimo premio`, progressDone: (n: number) => `${n} amici paganti · tutti i premi sbloccati`, tierAt: (n: number) => `a ${n} amici`, rewardDays: (d: number) => `+${d} giorni di PRO`, rewardRoom: "Stanza Telegram riservata", nextUp: (r: string, n: number) => `Prossimo: ${r} · a ${n} amici paganti`, note: "Opzione creator: guadagni sugli abbonamenti dei tuoi iscritti solo se attiviamo la revenue sul tuo codice — scrivici per richiederla." },
-    en: { title: "Invite", intro: "Share your link: every friend who signs up and pays brings you closer to the next reward.", promo: "The −50% launch promo on the first purchase applies to anyone who signs up, invited or not: it is not a perk of your link.", codeLabel: "Choose your creator code", placeholder: "YOURCODE", hint: "2–20 chars: letters, numbers, - _ · cannot be changed once claimed", claimBtn: "Claim code", claimBusy: "Claiming…", errTaken: "Code already taken — pick another.", errInvalid: "Invalid code (2–20 chars: letters, numbers, - _).", errGeneric: "Temporary error, try again.", yourCode: "Your code", linkLabel: "Your invite link", copy: "Copy link", copied: "Copied ✓", signups: "Sign-ups with your code", paying: "Paying friends", kpiConv: "Conversion", kpiEarned: "PRO days earned", zeroState: "No sign-ups yet: send the link above to the people who already ask you for picks.", statsErr: "Stats unavailable right now.", retry: "Retry", pending: "on its way", loading: "Loading…", friendGets: (d: number) => `Anyone who signs up with your link gets ${d} free days of PRO — that is your argument to convince them.`, rewardsTitle: "Your rewards", progress: (n: number, k: number) => `${n === 1 ? "1 paying friend" : `${n} paying friends`} · ${k} to the next reward`, progressDone: (n: number) => `${n} paying friends · all rewards unlocked`, tierAt: (n: number) => `at ${n} friends`, rewardDays: (d: number) => `+${d} days of PRO`, rewardRoom: "Private Telegram room", nextUp: (r: string, n: number) => `Next: ${r} · at ${n} paying friends`, note: "Creator option: you earn on your sign-ups' subscriptions only if we enable revenue on your code — reach out to request it." },
-    es: { title: "Invitar", intro: "Comparte tu link: cada amigo que se registra y paga te acerca al siguiente premio.", promo: "La promo de lanzamiento −50% en la primera compra la recibe cualquiera que se registre, con o sin invitación: no es una ventaja de tu link.", codeLabel: "Elige tu código de creator", placeholder: "TUCODIGO", hint: "2–20 caracteres: letras, números, - _ · no se puede cambiar", claimBtn: "Reservar código", claimBusy: "Reservando…", errTaken: "Código ya ocupado: elige otro.", errInvalid: "Código no válido (2–20 caracteres: letras, números, - _).", errGeneric: "Error momentáneo, reintenta.", yourCode: "Tu código", linkLabel: "Tu link de invitación", copy: "Copiar link", copied: "Copiado ✓", signups: "Registros con tu código", paying: "Amigos que pagan", kpiConv: "Conversión", kpiEarned: "Días PRO obtenidos", zeroState: "Aún sin registros con tu código: manda el link de arriba a quien ya te pide pronósticos.", statsErr: "Estadísticas no disponibles ahora.", retry: "Reintentar", pending: "en camino", loading: "Cargando…", friendGets: (d: number) => `Quien se registre con tu link recibe ${d} días de PRO gratis: es el argumento para convencerlo.`, rewardsTitle: "Tus premios", progress: (n: number, k: number) => `${n === 1 ? "1 amigo que paga" : `${n} amigos que pagan`} · ${k} para el próximo premio`, progressDone: (n: number) => `${n} amigos que pagan · todos los premios desbloqueados`, tierAt: (n: number) => `con ${n} amigos`, rewardDays: (d: number) => `+${d} días de PRO`, rewardRoom: "Sala privada de Telegram", nextUp: (r: string, n: number) => `Siguiente: ${r} · con ${n} amigos que pagan`, note: "Opción creator: ganas con las suscripciones de tus registros solo si activamos la revenue en tu código — escríbenos para solicitarla." },
-    fr: { title: "Inviter", intro: "Partagez votre lien : chaque ami qui s'inscrit et paie vous rapproche de la récompense suivante.", promo: "La promo de lancement −50% sur le premier achat s'applique à toute personne qui s'inscrit, avec ou sans invitation : ce n'est pas un avantage de votre lien.", codeLabel: "Choisissez votre code creator", placeholder: "VOTRECODE", hint: "2–20 caractères : lettres, chiffres, - _ · définitif une fois réservé", claimBtn: "Réserver le code", claimBusy: "Réservation…", errTaken: "Code déjà pris — choisissez-en un autre.", errInvalid: "Code invalide (2–20 caractères : lettres, chiffres, - _).", errGeneric: "Erreur momentanée, réessayez.", yourCode: "Votre code", linkLabel: "Votre lien d'invitation", copy: "Copier le lien", copied: "Copié ✓", signups: "Inscriptions avec votre code", paying: "Amis payants", kpiConv: "Conversion", kpiEarned: "Jours PRO obtenus", zeroState: "Aucune inscription pour l'instant : envoyez le lien ci-dessus à ceux qui vous demandent déjà des pronostics.", statsErr: "Statistiques indisponibles pour le moment.", retry: "Réessayer", pending: "en cours", loading: "Chargement…", friendGets: (d: number) => `Toute personne inscrite via votre lien reçoit ${d} jours de PRO offerts : c'est votre argument pour la convaincre.`, rewardsTitle: "Vos récompenses", progress: (n: number, k: number) => `${n === 1 ? "1 ami payant" : `${n} amis payants`} · ${k} avant la prochaine récompense`, progressDone: (n: number) => `${n} amis payants · toutes les récompenses débloquées`, tierAt: (n: number) => `à ${n} amis`, rewardDays: (d: number) => `+${d} jours de PRO`, rewardRoom: "Salon Telegram privé", nextUp: (r: string, n: number) => `Suivant : ${r} · à ${n} amis payants`, note: "Option créateur : vous gagnez sur les abonnements de vos inscrits uniquement si nous activons la revenue sur votre code — contactez-nous pour la demander." },
-    ru: { title: "Пригласить", intro: "Поделитесь ссылкой: каждый друг, который зарегистрируется и оплатит, приближает вас к следующей награде.", promo: "Промо запуска −50% на первую покупку получает любой, кто зарегистрируется, — с приглашением или без: это не преимущество вашей ссылки.", codeLabel: "Выберите ваш код креатора", placeholder: "YOURCODE", hint: "2–20 символов: латинские буквы, цифры, - _ · нельзя изменить после", claimBtn: "Занять код", claimBusy: "Резервирую…", errTaken: "Код уже занят — выберите другой.", errInvalid: "Неверный код (2–20 символов).", errGeneric: "Временная ошибка, попробуйте ещё раз.", yourCode: "Ваш код", linkLabel: "Ваша ссылка-приглашение", copy: "Скопировать ссылку", copied: "Скопировано ✓", signups: "Регистраций по вашему коду", paying: "Оплатившие друзья", kpiConv: "Конверсия", kpiEarned: "Получено дней PRO", zeroState: "Регистраций пока нет: отправьте ссылку выше тем, кто уже спрашивает у вас прогнозы.", statsErr: "Статистика сейчас недоступна.", retry: "Повторить", pending: "в пути", loading: "Загрузка…", friendGets: (d: number) => `Каждый, кто зарегистрируется по вашей ссылке, получает ${d} дней PRO бесплатно — это ваш главный аргумент.`, rewardsTitle: "Ваши награды", progress: (n: number, k: number) => `Оплатившие друзья: ${n} · до следующей награды: ${k}`, progressDone: (n: number) => `Оплатившие друзья: ${n} · все награды получены`, tierAt: (n: number) => `при ${n} друзьях`, rewardDays: (d: number) => `+${d} дней PRO`, rewardRoom: "Закрытая комната в Telegram", nextUp: (r: string, n: number) => `Далее: ${r} · при ${n} оплативших друзьях`, note: "Опция для креаторов: вы зарабатываете на подписках приглашённых только если мы включим revenue для вашего кода — напишите нам." },
-  });
-
-  return (
-    <div className="account-bento">
-      <div className="am-card p-5 space-y-4" style={{ gridColumn: "1 / -1" }}>
-        <div className="space-y-1">
-          <p className="eyebrow">{c.title}</p>
-          <p className="text-xs font-mono text-[var(--am-muted-2)] max-w-lg">{c.intro}</p>
-        </div>
-        {phase === "loading" && (
-          <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.loading}</p>
-        )}
-        {/* Stato ignoto (5xx/rete al primo caricamento): NON si offre il claim —
-            vedi il commento su `phase`. Si dice cosa è successo e si riprova. */}
-        {phase === "error" && (
-          <div className="space-y-2">
-            <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.statsErr}</p>
-            <button
-              type="button"
-              onClick={() => { setStatsErr(false); setPhase("loading"); loadStats(); }}
-              className="mb-cta"
-            >
-              {c.retry}
-            </button>
-          </div>
-        )}
-        {phase === "unclaimed" && (
-          <div className="space-y-2">
-            <p className="text-[10px] font-mono text-[var(--am-muted)]">{c.codeLabel}</p>
-            <input
-              type="text"
-              value={code}
-              onChange={(e) => { setCode(e.target.value); setClaimErr(null); }}
-              placeholder={c.placeholder}
-              className="mb-input"
-              maxLength={20}
-            />
-            <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.hint}</p>
-            <button onClick={claim} disabled={!valid || busy} className="mb-cta">
-              {busy ? c.claimBusy : c.claimBtn}
-            </button>
-            {claimErr && (
-              <p className="text-[10px] font-mono" style={{ color: "var(--am-coral)" }}>
-                {claimErr === "taken" ? c.errTaken : claimErr === "invalid" ? c.errInvalid : c.errGeneric}
-              </p>
-            )}
-          </div>
-        )}
-        {phase === "claimed" && (
-          <>
-            <div className="space-y-2">
-              <p className="text-[10px] font-mono text-[var(--am-muted)]">{c.yourCode}</p>
-              <p className="mb-link">{shownCode}</p>
-            </div>
-            <div className="space-y-2">
-              <p className="text-[10px] font-mono text-[var(--am-muted)]">{c.linkLabel}</p>
-              <p className="mb-link">{link}</p>
-              <button onClick={copyLink} className="mb-cta">{copied ? c.copied : c.copy}</button>
-              {/* Cosa ottiene l'AMICO: sta accanto al link perché è la frase che chi
-                  invita copia nel messaggio. */}
-              {!!stats?.inviteeBonusDays && (
-                <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.friendGets(stats.inviteeBonusDays)}</p>
-              )}
-            </div>
-            {/* #REFERRAL-KPI-0808 — stat-tile `am-kpi chamfer-sm`, le stesse della
-                statbar di /app: qui con --surf=inset perché stanno DENTRO una card
-                (su tema chiaro un tile --am-panel sarebbe bianco su bianco).
-                Un solo valore coral — i giorni ottenuti, cioè il premio — mentre i
-                conteggi grezzi restano neutri: prima erano coral entrambi e la
-                gerarchia non si leggeva. Il coral qui significa "premio", nient'altro.
-                Mobile-first: 2 colonne a 390px, riga che avvolge il contenuto da 640px
-                (come .am-statbar) invece di 4 box stirati. */}
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
-              <div className="am-kpi chamfer-sm" style={{ ["--surf" as string]: "var(--am-inset)" }}>
-                <span className="v">{kpiVal(stats?.signups ?? null)}</span>
-                <span className="l">{c.signups}</span>
-              </div>
-              <div className="am-kpi chamfer-sm" style={{ ["--surf" as string]: "var(--am-inset)" }}>
-                <span className="v">{kpiVal(stats?.paying ?? null)}</span>
-                <span className="l">{c.paying}</span>
-              </div>
-              <div className="am-kpi chamfer-sm" style={{ ["--surf" as string]: "var(--am-inset)" }}>
-                <span className="v">{kpiVal(convPct, "%")}</span>
-                <span className="l">{c.kpiConv}</span>
-              </div>
-              <div className="am-kpi chamfer-sm" style={{ ["--surf" as string]: "var(--am-inset)" }}>
-                <span className="v sig">{kpiVal(earnedDays)}</span>
-                <span className="l">{c.kpiEarned}</span>
-              </div>
-            </div>
-            {/* Zero iscritti non è un errore: lo si dice, con l'azione da fare. */}
-            {!statsErr && stats?.signups === 0 && (
-              <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.zeroState}</p>
-            )}
-            {/* Il progresso è il motore del programma: senza, l'utente non sa di
-                essere a metà strada. I premi arrivano dall'API — mai hardcodati. */}
-            {!!stats?.tiers.length && (
-              <div className="am-surface-inset p-3 space-y-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <p className="text-[10px] font-mono text-[var(--am-muted)]">{c.rewardsTitle}</p>
-                  <p className="text-[10px] font-mono text-[var(--am-coral)]">
-                    {nextTier
-                      ? c.progress(stats.paying, Math.max(1, nextTier.tier - stats.paying))
-                      : c.progressDone(stats.paying)}
-                  </p>
-                </div>
-                {/* La barra è un SUPPORTO: ogni numero che rappresenta è già scritto
-                    sopra (paganti · quanti mancano) e sotto (il premio, nominato).
-                    Quindi aria-hidden — a un lettore di schermo non toglie niente.
-                    Track su --am-line-2 e non --am-inset: il blocco È già inset e un
-                    track dello stesso colore sarebbe invisibile (chiaro e scuro).
-                    maxWidth: oltre ~420px la lunghezza non aggiunge informazione — a
-                    1440px una barra piena da 1090px leggeva come un filetto decorativo
-                    attraverso il pannello, non come una misura. */}
-                <div
-                  aria-hidden="true"
-                  style={{ height: 6, maxWidth: 420, borderRadius: 999, background: "var(--am-line-2)", overflow: "hidden" }}
-                >
-                  <div style={{ width: `${progressPct}%`, height: "100%", borderRadius: 999, background: "var(--am-coral)" }} />
-                </div>
-                {/* Il prossimo premio, NOMINATO: prima bisognava leggere la lista per
-                    capire cosa veniva dopo. Il testo del premio è la stessa stringa
-                    della lista → una sola fonte, niente numeri riscritti a mano. */}
-                {nextTier && (
-                  <p className="text-[10px] font-mono text-[var(--am-muted)]">
-                    {c.nextUp(
-                      nextTier.rewardDays !== null ? c.rewardDays(nextTier.rewardDays) : c.rewardRoom,
-                      nextTier.tier
-                    )}
-                  </p>
-                )}
-                <ul className="space-y-1">
-                  {stats.tiers.map((t) => (
-                    <li
-                      key={t.tier}
-                      className="flex items-baseline gap-2 text-[10px] font-mono"
-                      style={{ color: t.reached ? "var(--am-coral)" : "var(--am-muted-2)" }}
-                    >
-                      <span aria-hidden="true" style={{ width: 10, flex: "0 0 auto" }}>{t.reached ? "✓" : "·"}</span>
-                      <span style={{ flex: "0 0 auto", minWidth: 76 }}>{c.tierAt(t.tier)}</span>
-                      <span style={{ minWidth: 0 }}>
-                        {t.rewardDays !== null ? c.rewardDays(t.rewardDays) : c.rewardRoom}
-                        {/* Soglia raggiunta ma premio non ancora concesso: senza
-                            questo si leggeva «✓ a 2 amici» accanto a «giorni
-                            ottenuti 0» e il buco restava senza spiegazione.
-                            I giorni si contano da granted_at, non da reached. */}
-                        {t.reached && !t.granted_at && (
-                          <span style={{ color: "var(--am-muted-2)" }}> · {c.pending}</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {statsErr && (
-              <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.statsErr}</p>
-            )}
-          </>
-        )}
-        {/* Tono minore, sotto la linea: la rev-share è un'opzione per creator, non
-            l'offerta; il −50% è un'informazione sul prezzo, non un premio.
-            #PRELAUNCH-AUDIT: il claim −50% appare SOLO quando la promo è davvero
-            attiva (stesso flag del LaunchPromoBanner) → niente deceptive pricing.
-            #PROMO-DEADLINE-0904: "stesso flag" NON bastava — qui si leggeva solo
-            il flag, mentre il banner controlla flag E deadline. Alla scadenza il
-            banner spariva e il checkout tornava a prezzo pieno, ma questa riga
-            continuava a promettere il −50%. Ora la condizione è una sola, in
-            lib/launch-promo-client. */}
-        <div className="space-y-1 border-t pt-3" style={{ borderColor: "var(--am-line)" }}>
-          <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.note}</p>
-          {launchPromoLive() && (
-            <p className="text-[10px] font-mono text-[var(--am-muted-2)]">{c.promo}</p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function AccountTab({
-  profile,
-  onOpenDesk,
-  onPaymentSubmit,
-  onActivateFree,
-  onLogout,
-  onUnlock,
-  onSave,
-  section,
-  onSectionChange,
-}: {
-  profile: ClientProfile | null;
-  onOpenDesk: () => void;
-  onPaymentSubmit: (plan: PublicPlanKey) => void;
-  onActivateFree: () => void;
-  onLogout: () => void;
-  onUnlock: () => void;
-  onSave: (profile: ClientProfile) => void;
-  section: AccountSection;
-  onSectionChange: (s: AccountSection) => void;
-}) {
-  const lang = useLang();
-  const sections: { key: AccountSection; label: string }[] = [
-    { key: "account", label: "Account" },
-    { key: "piani",   label: pick5(lang, { it: "Piani", en: "Plans", es: "Planes", fr: "Offres", ru: "Тарифы" }) },
-  ];
-  return (
-    <div className="account-tab">
-      <div className="segmented-filter account-subnav">
-        {sections.map((s) => (
-          <button
-            key={s.key}
-            className={section === s.key ? "is-active" : ""}
-            onClick={() => onSectionChange(s.key)}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-      {section === "account" && (
-        <div className="account-bento">
-          <div className="ab-plan"><ClientAreaTab profile={profile} onActivateFree={onActivateFree} onUpgrade={() => onSectionChange("piani")} /></div>
-          <div className="ab-settings"><SettingsTab profile={profile} onUnlock={onUnlock} onSave={onSave} /></div>
-          {profile && (
-            <div className="am-card ab-logout p-4 flex items-center justify-between gap-3">
-              <span className="text-xs font-mono text-[var(--am-muted-2)]">
-                {pick5(lang, { it: "Sessione", en: "Session", es: "Sesión", fr: "Session", ru: "Сессия" })}
-              </span>
-              <button className="btn-secondary" onClick={onLogout}>
-                {pick5(lang, { it: "Esci dall'account", en: "Log out", es: "Cerrar sesión", fr: "Se déconnecter", ru: "Выйти" })}
-              </button>
-            </div>
-          )}
-          <div className="ab-help"><AccountHelpFooter /></div>
-        </div>
-      )}
-      {section === "piani" && (
-        <PlansTab
-          profile={profile}
-          onOpenDesk={onOpenDesk}
-          onPaymentSubmit={onPaymentSubmit}
-          onActivateFree={onActivateFree}
-        />
       )}
     </div>
   );
@@ -8325,11 +7092,6 @@ const LOBBY_COPY: Record<LobbySectionId, { it: string; en: string; hintIt: strin
     it: "Si parte a breve", en: "Starting soon",
     hintIt: "Nelle prossime tre ore.", hintEn: "In the next three hours.",
   },
-  edge: {
-    it: "Edge alto", en: "High edge",
-    hintIt: "Almeno 5 punti di differenza fra la probabilità del modello e quella del mercato.",
-    hintEn: "At least 5 points between the model's probability and the market's.",
-  },
   football: { it: "Calcio", en: "Football", hintIt: "", hintEn: "" },
   tennis: { it: "Tennis", en: "Tennis", hintIt: "", hintEn: "" },
   watchlist: {
@@ -8361,19 +7123,12 @@ function HomeLobby({
   onSeeAll,
   onGoHome,
   onGoPro,
-  isLoggedIn,
-  onRegister,
   plan,
 }: {
   view: DeskView;
   /** #RESTYLING-0921 round 7 — chi ha già il Pro non vede la pubblicità del
    *  Pro. Era il debito dichiarato del round 6. */
   isPro: boolean;
-  /** #HOOK-A-LITE-0928 — il riquadro «la lettura di ieri» è per chi NON ha un
-   *  account: chi ce l'ha ha già le sue letture aperte oggi (free 3, base 7). */
-  isLoggedIn: boolean;
-  /** Apre la registrazione in-place (la CTA del riquadro di ieri). */
-  onRegister: () => void;
   /** #XMAS-BANNER-1211 — il piano del profilo (null da anonimo): le campagne
    *  legate alla promo non si mostrano a chi ha già pagato o ha un pagamento
    *  in verifica (launchPromoOfferFor). */
@@ -8534,20 +7289,12 @@ function HomeLobby({
   const sections = useMemo(
     () => {
       // #CLASSIC-CARD-1008 — una fascia sola, protetta (lib/classic/card-view.ts differsBy)
-      if (process.env.NEXT_PUBLIC_CLASSIC === "1") {
-        return CL.buildClassicLobbySections({
-          football: footballItems,
-          tennis: tennisItems,
-          saved: watchSaved,
-          fullSportLists: view === "football" || view === "tennis",
-          differsBy: (it) => CL.differsBy(it.data),
-        });
-      }
-      return buildLobbySections({
+      return CL.buildClassicLobbySections({
         football: footballItems,
         tennis: tennisItems,
         saved: watchSaved,
         fullSportLists: view === "football" || view === "tennis",
+        differsBy: (it) => CL.differsBy(it.data),
       });
     },
     [footballItems, tennisItems, watchSaved, view],
@@ -8604,147 +7351,9 @@ function HomeLobby({
           trackEvent("card_open", { meta: { surface: "lobby", section: sectionId, sport: d.sport } });
           onOpenMatch(item.key);
         }}
-        extra={d.confidence != null && !locked
-          ? <ConfidenceIndicator score={d.confidence} />
-          : undefined}
       />
     );
   };
-
-  // ── #RESTYLING-0921 round 8: il titolo che apre la Home ─────────────────
-  //
-  // Il riferimento apre con una sezione tipografica a sé — occhiello, una
-  // riga enorme in Anton con l'ultima parola in lime, la nota di spalla a
-  // destra — e SOLO SOTTO arriva il rail hero+card. Da noi quella sezione non
-  // esisteva: si partiva dal rail, cioè dallo stesso impianto di prima, ed è
-  // la ragione per cui qa-andrea ha letto la Home come «non ancora un clone»
-  // pur avendo font e colori giusti. Il font nuovo non si vedeva mai a una
-  // misura in cui si legge come scelta.
-  //
-  // LA NOTA DI SPALLA NON È QUELLA DEL RIFERIMENTO. Lì dice «Anteprima
-  // grafica · dati dimostrativi» perché quel sito è un mockup. Da noi i dati
-  // sono veri, quindi la riga piccola dice la cosa vera che va detta: la
-  // stessa nota di rischio del footer e della landing, in corto.
-  const homeHeadline = view !== "home" ? null : (
-    <PageHeadline
-      eyebrow={pick5(lang, {
-        it: "CALCIO. TENNIS. IL TUO EDGE.", en: "FOOTBALL. TENNIS. YOUR EDGE.",
-        es: "FÚTBOL. TENIS. TU EDGE.", fr: "FOOTBALL. TENNIS. VOTRE EDGE.",
-        ru: "ФУТБОЛ. ТЕННИС. ТВОЙ EDGE.",
-      })}
-      lead={pick5(lang, { it: "Il tuo", en: "Your", es: "Tu", fr: "Votre", ru: "Твой" })}
-      accent={pick5(lang, {
-        it: "matchday.", en: "matchday.", es: "matchday.", fr: "matchday.", ru: "матчдей.",
-      })}
-      /* Round 13 — la spalla non è più la tripletta di frammenti («Le partite.
-         Le probabilità. Il contesto per leggerle.»): era la cadenza che fa
-         suonare una pagina scritta a macchina, ed è così che Andrea l'ha letta
-         il 23/09. Dice la stessa identica cosa nominando ciò che sulla pagina
-         c'è davvero — le partite del board, il numero, e il perché di quel
-         numero — invece di tre sostantivi in fila. */
-      note={pick5<string[]>(lang, {
-        it: ["Ogni partita sul board,", "il numero e il perché."],
-        en: ["Every match on the board,", "the number and the why."],
-        es: ["Cada partido del board,", "el número y el porqué."],
-        fr: ["Chaque match du board,", "le chiffre et le pourquoi."],
-        ru: ["Каждый матч на борде,", "число и почему именно оно."],
-      })}
-      hint={pick5(lang, {
-        it: "Analisi probabilistica · nessuna garanzia di profitto · 18+",
-        en: "Probabilistic analysis · no guaranteed returns · 18+",
-        es: "Análisis probabilístico · sin garantía de beneficios · 18+",
-        fr: "Analyse probabiliste · aucun gain garanti · 18+",
-        ru: "Вероятностный анализ · без гарантии прибыли · 18+",
-      })}
-    />
-  );
-
-  // ── #RESTYLING-0921 round 7: l'hero è una CARD VERTICALE ────────────────
-  //
-  // Il round 4 aveva un quadratino, il round 3 un banner largo: il riferimento
-  // di Codex non ha né l'uno né l'altro. Ha una card 3:4 nel rail sinistro
-  // (26% della riga), con le card vere del board nella colonna accanto —
-  // misurata 359×610 sul suo CSS computato. Dentro: la label in alto, il
-  // titolo su tre righe con l'ultima in gradiente lime, una riga di testo e
-  // una barra CTA lime a tutta larghezza.
-  //
-  // La foto è quella di art-director (round 6): 705×941, atleta d'azione in
-  // luce da stadio, nessun testo cotto dentro. La `-420` è la versione per
-  // telefono, la sceglie il browser via srcset.
-  const hero = view !== "home" ? null : (
-    <HeroPortrait
-      label={pick5(lang, {
-        it: "BETREDGE CALCIO", en: "BETREDGE FOOTBALL", es: "BETREDGE FÚTBOL",
-        fr: "BETREDGE FOOTBALL", ru: "BETREDGE ФУТБОЛ",
-      })}
-      lines={pick5<string[]>(lang, {
-        it: ["Leggi", "il", "gioco."],
-        en: ["Read", "the", "game."],
-        es: ["Lee", "el", "juego."],
-        fr: ["Lisez", "le", "jeu."],
-        ru: ["Читай", "игру."],
-      })}
-      /* Round 13 — «La tua prossima lettura parte da qui» era la formula
-         «il tuo X parte da qui»: non dice niente, e su un prodotto di
-         scommesse è a una parola di distanza da una promessa che non
-         possiamo fare. Al suo posto ciò che la card apre davvero. */
-      sub={pick5(lang, {
-        it: "Tutto il calcio sul board di oggi.",
-        en: "Every football match on today’s board.",
-        es: "Todo el fútbol del board de hoy.",
-        fr: "Tout le football du board du jour.",
-        ru: "Весь футбол на сегодняшнем борде.",
-      })}
-      cta={pick5(lang, {
-        it: "Esplora il calcio", en: "Explore football", es: "Explora el fútbol",
-        fr: "Explorer le football", ru: "Открыть футбол",
-      })}
-      href={`${TAB_PATHS.bets}?sport=football`}
-      onClick={(ev) => {
-        ev.preventDefault();
-        trackEvent("card_open", { meta: { surface: "hero", section: "cta" } });
-        onSeeAll("football");
-      }}
-      image={{ src: "/images/hero/hero-football-portrait.jpg", srcSm: "/images/hero/hero-football-portrait-420.jpg", alt: "" }}
-    />
-  );
-
-  // Sotto l'hero, nel rail: il secondo richiamo al Pro del riferimento. Non è
-  // un doppione della fascia Pro — quella parla a tutta la pagina, questo sta
-  // nella colonna e nomina UNA cosa sola, la Deep Analysis.
-  const railDeep = view !== "home" || isPro ? null : (
-    <RailDeep
-      label="DEEP ANALYSIS"
-      lines={pick5<string[]>(lang, {
-        it: ["Il perché.", "Oltre il numero."],
-        en: ["The why.", "Beyond the number."],
-        es: ["El porqué.", "Más allá del número."],
-        fr: ["Le pourquoi.", "Au-delà du chiffre."],
-        ru: ["Почему.", "За пределами числа."],
-      })}
-      cta={pick5(lang, { it: "Scopri Pro", en: "Discover Pro", es: "Descubre Pro", fr: "Découvrir Pro", ru: "Узнать о Pro" })}
-      href={TAB_PATHS.plans}
-      onClick={(ev) => {
-        ev.preventDefault();
-        trackEvent("tab_click", { meta: { tab: "plans", src: "raildeep-home" } });
-        onGoPro();
-      }}
-    />
-  );
-
-  // ── #HOOK-A-LITE-0928: «Ecco come ha letto il modello», solo Home anonima ─
-  //
-  // DOVE STA. Subito sotto il rail hero+card e PRIMA della fascia Pro: per chi
-  // non ha un account la prima domanda non è «Pro?», è «ma queste letture
-  // valgono qualcosa?» — e la risposta onesta è una lettura intera, già
-  // conclusa, con l'esito accanto. Non sopra il rail: la prima schermata
-  // deve mostrare le card di oggi (round 5, «deve vederne di più»), e questo
-  // blocco è la prova, non il prodotto. Il componente fa il suo fetch e non
-  // rende nulla finché non ha una lettura: la Home di chi è loggato, e la
-  // Home senza letture concluse, restano identiche a prima.
-  const yesterdayRead = view !== "home" || isLoggedIn ? null : (
-    <YesterdayRead lang={lang} tz={tz} onRegister={onRegister} />
-  );
 
   // ── #RESTYLING-0921 round 6: hero di sezione e fascia Pro ───────────────
   //
@@ -8755,8 +7364,7 @@ function HomeLobby({
   //
   // IL TESTO DELLA FASCIA CAMBIA CON IL POSTO. Una sola frase buona per
   // tutte e tre sarebbe un banner, e un banner si impara a saltare. Ogni
-  // riga nomina qualcosa che il piano Pro dà DAVVERO (la lista è quella di
-  // PlansTab: Deep Analysis con forma/campo, Live V4 research,
+  // riga nomina qualcosa che il piano Pro dà DAVVERO (Deep Analysis con forma/campo, Live V4 research,
   // prediction illimitate, edge su tutto): nessuna promessa che non trovi
   // scritta anche nella pagina dei piani.
   const proBand = (
@@ -8883,189 +7491,6 @@ function HomeLobby({
     </>
   ) : null;
 
-  // ── #RESTYLING-0921 round 7: «Scegli il tuo campo» ──────────────────────
-  //
-  // La riga di iconcine del round 2-4 diventa quattro TILE FOTOGRAFICHE
-  // grandi, quattro su una riga (333×245 nel riferimento). Una foto d'azione
-  // dice «qui si gioca a questo» in un colpo d'occhio; un'icona da 48px no.
-  // Le foto sono quelle di art-director (round 6, derivate in
-  // public/images/tiles/), senza testo cotto dentro.
-  //
-  // Il conteggio resta un DATO: `count: null` → la tile dice «In arrivo» e
-  // smette di essere un link. Mai uno zero finto per far numero.
-  const sportTiles = view !== "home" ? null : (
-    <LobbySection
-      title={pick5(lang, {
-        it: "Scegli il tuo campo.", en: "Choose your field.", es: "Elige tu campo.",
-        fr: "Choisissez votre terrain.", ru: "Выберите своё поле.",
-      })}
-      eyebrow={pick5(lang, {
-        it: "LE DISCIPLINE", en: "THE SPORTS", es: "LAS DISCIPLINAS",
-        fr: "LES DISCIPLINES", ru: "ВИДЫ СПОРТА",
-      })}
-      plain
-    >
-      <FieldTileGrid label={pick5(lang, { it: "Sfoglia per sport", en: "Browse by sport", es: "Explorar por deporte", fr: "Parcourir par sport", ru: "По виду спорта" })}>
-        {([
-          { sport: "football", index: "01", kicker: "FOOTBALL", label: pick5(lang, { it: "Calcio", en: "Football", es: "Fútbol", fr: "Football", ru: "Футбол" }), count: footballItems.length, img: "field-football", accent: false, icon: "sport-football" },
-          { sport: "tennis", index: "02", kicker: "TENNIS", label: "Tennis", count: tennisItems.length, img: "field-tennis", accent: true, icon: "sport-tennis" },
-          { sport: "basketball", index: "03", kicker: "BASKETBALL", label: pick5(lang, { it: "Basket", en: "Basketball", es: "Baloncesto", fr: "Basket", ru: "Баскетбол" }), count: null, img: "field-basketball", accent: false, icon: "sport-basketball" },
-          { sport: "more", index: "04", kicker: "NEXT UP", label: pick5(lang, { it: "Altri sport", en: "More sports", es: "Más deportes", fr: "Autres sports", ru: "Другие виды" }), count: null, img: "field-nextup", accent: false, icon: "sport-more" },
-        ] as const).map((t) => (
-          <FieldTile
-            key={t.sport}
-            sport={t.sport}
-            index={t.index}
-            kicker={t.kicker}
-            label={t.label}
-            count={t.count}
-            accent={t.accent}
-            image={{ src: `/images/tiles/${t.img}.jpg`, srcSm: `/images/tiles/${t.img}-420.jpg` }}
-            /* `alt=""`: il nome dello sport è già scritto nella tile, sotto. */
-            icon={<img src={`/banners/${t.icon}-sm.png`} alt="" width={31} height={31} loading="lazy" decoding="async" />}
-            exploreLabel={pick5(lang, { it: "Esplora", en: "Explore", es: "Explorar", fr: "Explorer", ru: "Открыть" })}
-            comingSoonLabel={pick5(lang, { it: "In arrivo", en: "Coming soon", es: "Pronto", fr: "Bientôt", ru: "Скоро" })}
-            href={t.count == null ? undefined : `${TAB_PATHS.bets}?sport=${t.sport}`}
-            onClick={t.count == null ? undefined : (ev: React.MouseEvent<HTMLElement>) => {
-              ev.preventDefault();
-              onSeeAll(t.sport as "football" | "tennis");
-            }}
-          />
-        ))}
-      </FieldTileGrid>
-    </LobbySection>
-  );
-
-  // ── #RESTYLING-0921 round 7: «Da approfondire» ──────────────────────────
-  //
-  // I creativi della casa messi GRANDI e affiancati, col testo SOTTO la foto e
-  // non cotto dentro — così il titolo è testo vero, tradotto, indicizzabile e
-  // leggibile da uno screen reader. È il trattamento del riferimento.
-  //
-  // Andrea, 22/09: «anche i banner vanno usati gli stessi, deve essere tutto
-  // nuovo». Quindi non ne girano due fissi: girano TUTTE le campagne valide
-  // per chi sta guardando (`campaignsFor`), che è la stessa fonte del board e
-  // delle pagine tool. A chi ha il Pro, Deep Analysis non compare: sarebbe la
-  // pubblicità di ciò che ha già comprato — lo dice già `audiences`.
-  const deepDives = view !== "home" ? null : (() => {
-    const campaigns = campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan });
-    // Round 8: DUE, come il riferimento — non quattro. Quattro creativi da
-    // 1120×630 uno dietro l'altro erano mezza Home di pubblicità della casa
-    // dopo il board, e alla terza card nessuno le guarda più. Gli altri
-    // banner restano in circolo altrove (board, tool, feed): la precisazione
-    // di Andrea era «usarli tutti nel SITO», non tutti qui.
-    const cards = campaigns.filter((c) => c.creative).slice(0, 2);
-    if (cards.length === 0) return null;
-    return (
-      <LobbySection
-        title={pick5(lang, {
-          it: "Da approfondire.", en: "Worth a closer look.", es: "Para profundizar.",
-          fr: "À creuser.", ru: "Стоит изучить.",
-        })}
-        eyebrow={pick5(lang, {
-          it: "LE CAMPAGNE", en: "THE CAMPAIGNS", es: "LAS CAMPAÑAS",
-          fr: "LES CAMPAGNES", ru: "КАМПАНИИ",
-        })}
-        plain
-      >
-        <DeepDiveGrid>
-          {cards.map((c) => {
-            const copy = copyFor(c, lang);
-            return (
-              <DeepDiveCard
-                key={c.id}
-                eyebrow={copy.eyebrow}
-                title={copy.eyebrow}
-                sub={copy.sub}
-                cta={ctaLabelFor(c, lang)}
-                href={c.cta.href}
-                image={{ src: c.creative!.src, srcSm: c.creative!.sm }}
-                onClick={() => trackEvent("card_open", { meta: { surface: "deepdive", section: c.id } })}
-              />
-            );
-          })}
-        </DeepDiveGrid>
-      </LobbySection>
-    );
-  })();
-
-  // ── #RESTYLING-0921 round 7: «Prossimi match» ───────────────────────────
-  //
-  // Le stesse partite, in RIGHE compatte invece che in card. È la vista con
-  // cui il riferimento fa scorrere il calendario: chi vuole vedere venti
-  // partite invece di sei non deve scrollare sei schermate di card.
-  // Non sostituisce le fasce: è una vista in più, e sta in fondo.
-  const upcoming = view !== "home" ? null : (() => {
-    const rows: UpcomingRow[] = [...footballItems, ...tennisItems]
-      .filter((i) => !i.data.isLive)
-      .sort((a, b) => new Date(a.data.startsAt).getTime() - new Date(b.data.startsAt).getTime())
-      .slice(0, 10)
-      .map((i) => {
-        // Il desk scrive «mer 23 set, 13:37»: la virgola separa il giorno
-        // dall'ora, e nel riferimento sono due righe. Se il formato cambia
-        // (o la lingua non usa la virgola) resta tutto sulla prima riga:
-        // meglio una riga lunga che una data tagliata a metà parola.
-        const label = i.data.kickoffLabel ?? "";
-        const cut = label.lastIndexOf(", ");
-        const day = cut > 0 ? label.slice(0, cut) : label;
-        const time = cut > 0 ? label.slice(cut + 2) : null;
-        return {
-          key: i.key,
-          day: day || "—",
-          time,
-          home: i.data.home,
-          away: i.data.away,
-          league: i.data.league ?? "",
-          modelPct: i.data.modelPct,
-          href: TAB_PATHS.bets,
-          onClick: (ev: React.MouseEvent<HTMLAnchorElement>) => {
-            ev.preventDefault();
-            // Stessa guardia delle card: una riga chiusa porta al gate, non a
-            // una scheda che non si aprirebbe.
-            if (i.data.locked === true) { onGate?.(); return; }
-            onOpenMatch(i.key);
-          },
-        };
-      });
-    if (rows.length === 0) return null;
-    return (
-      <LobbySection
-        title={pick5(lang, {
-          it: "Prossimi match.", en: "Upcoming matches.", es: "Próximos partidos.",
-          fr: "Prochains matchs.", ru: "Ближайшие матчи.",
-        })}
-        eyebrow={pick5(lang, {
-          it: "IL CALENDARIO", en: "THE SCHEDULE", es: "EL CALENDARIO",
-          fr: "LE CALENDRIER", ru: "КАЛЕНДАРЬ",
-        })}
-        plain
-      >
-        <UpcomingList
-          rows={rows}
-          vsLabel="vs"
-          modelLabel={pick5(lang, { it: "modello", en: "model", es: "modelo", fr: "modèle", ru: "модель" })}
-        />
-      </LobbySection>
-    );
-  })();
-
-  // ── #RESTYLING-0921 round 4: la prima fascia sale accanto all'hero ──────
-  //
-  // Il quadrato occupa meno di un terzo della riga: lo spazio che libera non
-  // resta vuoto, ci vanno le prime card vere della lobby — «il primo schermo
-  // deve mostrare prodotto, non solo un banner». La fascia che sale è la PRIMA
-  // che esiste: di norma «Top opportunities», ma se oggi nessuna partita ha un
-  // prezzo di mercato (lib/ui/lobby.ts non rende una sezione vuota) sale
-  // «Live now», o quella che c'è. Niente duplicati: la fascia salita non si
-  // ripete sotto, e «Vedi tutte» resta il modo di aprire il resto.
-  // Round 5: da 2 a 6. Con la colonna minima a 248px (design-system.css) la
-  // fascia accanto all'hero rende 3 card per riga su 1280 — due righe, sei
-  // card sopra la piega invece di due. Era la richiesta esplicita: «nella
-  // primissima schermata deve vederne di più».
-  const HERO_SIDE_CAP = 6;
-  const sideSection = view === "home" ? shown[0] : undefined;
-  const belowSections = sideSection ? shown.slice(1) : shown;
-
   // ── #RESTYLING-0921 round 12: I BANNER DI CASA DENTRO LE GRIGLIE ────────
   //
   // La cadenza «uno ogni sei card» esiste dal round 5, ma vive dentro
@@ -9088,35 +7513,19 @@ function HomeLobby({
       : all.filter((c) => campaignSport(c) !== "tennis");
     return mine.reverse();
   }, [view, isPro, promoNow, plan]);
-  // «Senza abbondare» (Andrea, 22/09): due per fascia, uno ogni sei card.
-  const GRID_TILES_MAX = 2;
-  const GRID_EVERY = 6;
 
-  const renderSection = (sec: LobbySectionData, cap?: number) => {
+  const renderSection = (sec: LobbySectionData) => {
     const copy = LOBBY_COPY[sec.id];
     const total = totalFor(sec.id);
     const isSport = sec.id === "football" || sec.id === "tennis";
-    const items = cap == null ? sec.items : sec.items.slice(0, cap);
-    // Round 10: «Vedi tutte» porta a una VISTA che esiste — Live, Football,
-    // Tennis. I tagli curati (Top opportunities, Starting soon, High edge) non
-    // hanno più un board generico dove mandare, e non ne aprono uno: le loro
-    // righe stanno per intero dentro Football, Tennis e Live, che è
-    // esattamente la divisione chiesta da Andrea.
-    const seeAllView = sec.id === "football" || sec.id === "tennis" || sec.id === "live" ? sec.id : null;
-    // …e compare solo se c'è davvero altro da vedere: righe tagliate dal cap,
-    // righe oltre l'assaggio, o un totale più grande di ciò che si vede.
-    const more = view === "home" && seeAllView != null && (
-      items.length < sec.items.length
-      || (isSport ? (total ?? 0) > items.length : sec.items.length >= LOBBY_ROW_CAP)
-    );
+    const items = sec.items;
     // #LOBBY-FILTERS-0924 — la barra vale solo sull'elenco intero (Calcio o
     // Tennis come VISTA, non come fascia curata della Home: lì `sec.id` può
     // valere "football"/"tennis" ma è l'assaggio da sei, non ha filtri).
     const showFilters = isSport && view === sec.id;
-    // #CLASSIC-PAGES-1014 — a flag acceso l'elenco intero dello sport non è una
-    // griglia di tutte le schede ma GRUPPI per lega (ClassicLeagueGroups): la
-    // stessa scheda, lo stesso gating, la stessa barra dei filtri qui sopra.
-    const classicGrouped = process.env.NEXT_PUBLIC_CLASSIC === "1" && showFilters;
+    // #CLASSIC-PAGES-1014 — l'elenco intero dello sport non è una griglia di
+    // tutte le schede ma GRUPPI per lega (ClassicLeagueGroups): la stessa
+    // scheda, lo stesso gating, la stessa barra dei filtri qui sopra.
     // #INCLUDED-TODAY-0928 — la riga della quota: solo sull'elenco intero
     // (Calcio/Tennis come vista), dove #UNLOCKED-FIRST-0831 garantisce
     // che le aperte stiano davanti e quindi il confine è UNO. Sulle
@@ -9170,21 +7579,12 @@ function HomeLobby({
         </div>
       )}
       <LobbySection
-        title={process.env.NEXT_PUBLIC_CLASSIC === "1" && sec.id === "top" ? CL.classicCopy(lang).whereDiffers : it ? copy.it : copy.en}
-        hint={(process.env.NEXT_PUBLIC_CLASSIC === "1" && sec.id === "top" ? CL.classicCopy(lang).whereDiffersHint : it ? copy.hintIt : copy.hintEn) || null}
+        title={sec.id === "top" ? CL.classicCopy(lang).whereDiffers : it ? copy.it : copy.en}
+        hint={(sec.id === "top" ? CL.classicCopy(lang).whereDiffersHint : it ? copy.hintIt : copy.hintEn) || null}
         count={isSport ? total : null}
-        action={more && seeAllView ? (
-          <button
-            type="button"
-            className="br-sec__link"
-            onClick={() => onSeeAll(seeAllView)}
-          >
-            {pick5(lang, { it: "Vedi tutte", en: "See all", es: "Ver todas", fr: "Tout voir", ru: "Показать все" })} →
-          </button>
-        ) : null}
-        plain={classicGrouped || undefined}
+        plain={showFilters || undefined}
       >
-        {classicGrouped ? (
+        {showFilters ? (
           // Nei gruppi il confine aperte/chiuse non è più uno solo: la riga
           // della quota sta UNA volta, sopra le leghe. Il banner di casa è UNO
           // (Andrea 14/10): il primo creativo della griglia piatta (gridFeed,
@@ -9204,45 +7604,11 @@ function HomeLobby({
             ) : undefined}
             adBackdrop={lang === "en" ? gridFeed[0]?.creative?.sm : undefined}
           />
-        ) : (() => {
-          // La griglia si richiude da sé: i banner sono INSERITI nel flatMap,
-          // non nascosti con `display:none`, quindi senza di loro non resta
-          // nessun posto vuoto da colmare.
-          const pool = isSport ? gridFeed : [];
-          const cap2 = Math.min(pool.length, GRID_TILES_MAX);
-          let placed = 0;
-          return items.flatMap((item, i) => {
-            const out: React.ReactNode[] = [];
-            if (quotaRow && item.data.locked === true && i > 0 && items[i - 1].data.locked !== true) {
-              out.push(quotaRow);
-            }
-            out.push(renderCard(item, sec.id));
-            // `i < items.length - 1`: mai come ultimo elemento della fascia —
-            // là sotto c'è già la fine della griglia, e un banner in coda
-            // sembrerebbe il piè di pagina della sezione.
-            if (placed < cap2 && i > 0 && (i + 1) % GRID_EVERY === 0 && i < items.length - 1) {
-              const camp = pool[placed++];
-              out.push(
-                <HouseBanner
-                  key={`house-grid-${sec.id}-${camp.id}`}
-                  campaign={camp}
-                  lang={lang}
-                  inGrid
-                />,
-              );
-            }
-            return out;
-          });
-        })()}
+        ) : items.map((item) => renderCard(item, sec.id))}
       </LobbySection>
       </>
     );
   };
-
-  // Dove entra la riga di tile: subito DOPO «Live now», che è la fascia con cui
-  // la Home apre il presente. Se oggi non c'è nulla in gioco quella fascia non
-  // esiste, e le tile vanno dopo la prima fascia rimasta sotto l'hero.
-  const tilesAfter = belowSections.some((s) => s.id === "live") ? "live" : belowSections[0]?.id;
 
   // La FAQ chiude la Home: è il testo che "/" deve mostrare perché il suo
   // FAQPage JSON-LD sia legittimo (vedi components/lobby/HomeFaq.tsx). Solo
@@ -9260,13 +7626,12 @@ function HomeLobby({
 
   // ── #CLASSIC-LOBBY-1008: la Home «classic» (stile Roobet) ──────────────
   //
-  // Solo con NEXT_PUBLIC_CLASSIC=1 a build time, e solo sulla Home: Live,
-  // Calcio, Tennis e Watchlist restano le viste di oggi. Gli stessi dati
+  // Solo sulla Home: Live, Calcio, Tennis e Watchlist hanno la loro vista. Gli stessi dati
   // (footballItems/tennisItems, già filtrati da finestra di mercato e ricerca
   // della barra alta), la stessa scheda (`renderCard`: gating, watchlist,
   // apertura della scheda partita). Chiude con la fascia Pro (non ai Pro) e
   // la FAQ, che "/" deve rendere perché il suo JSON-LD resti legittimo.
-  if (process.env.NEXT_PUBLIC_CLASSIC === "1" && ClassicLobby && view === "home") {
+  if (view === "home") {
     return (
       <ClassicLobby
         firstBannerCampaign={campaignsFor("desk-feed", isPro ? "premium" : "free", { now: promoNow, plan }).find(c => c.id === "feed-xmas-pro50")}
@@ -9315,20 +7680,6 @@ function HomeLobby({
   }
 
   if (shown.length === 0) {
-    // #RESTYLING-0921 round 12 — IL SALTO DELLA HOME AL CARICAMENTO.
-    //
-    // Misurato sul build di produzione con l'API ritardata di 500ms: a 60ms
-    // `.br-hp` (l'hero della Home) è 1192×590, a 638ms diventa 310×590. Non
-    // c'entrano le foto né gli `aspect-ratio`: è QUESTO ramo. Finché il
-    // fetch del board è in volo `shown` è vuoto, e qui l'hero veniva reso
-    // NUDO — a tutta larghezza — mentre il ramo con i dati lo mette nel rail
-    // a 26%. Due contenitori diversi per lo stesso elemento: mezzo secondo
-    // di banner grande, poi lo scatto alla misura giusta.
-    //
-    // La cura è dare all'hero la STESSA geometria nei due rami: il rail c'è
-    // sempre, e nella colonna di destra — dove poi arriveranno le card — sta
-    // intanto la riga che spiega perché non ce ne sono. Il testo non si
-    // duplica: è `emptyNote`, la stessa `<p>` di prima estratta in una const.
     const emptyNote = (
         <p className="br-empty">
           {q
@@ -9362,14 +7713,10 @@ function HomeLobby({
                 fr: "Rien à afficher pour le moment.",
                 ru: "Пока нечего показать.",
               })}
-          {view !== "home" && (
-            <>
-              {" "}
-              <button type="button" className="br-sec__link" onClick={onGoHome}>
-                {pick5(lang, { it: "Torna alla home", en: "Back to home", es: "Volver al inicio", fr: "Retour à l'accueil", ru: "На главную" })}
-              </button>
-            </>
-          )}
+          {" "}
+          <button type="button" className="br-sec__link" onClick={onGoHome}>
+            {pick5(lang, { it: "Torna alla home", en: "Back to home", es: "Volver al inicio", fr: "Retour à l'accueil", ru: "На главную" })}
+          </button>
         </p>
     );
     return (
@@ -9379,63 +7726,20 @@ function HomeLobby({
             Calcio non gioca nessuno, la pagina deve dire almeno dove sei e
             cosa c'è oltre. Il badge del conteggio si spegne da sé a zero. */}
         {sectionTop}
-        {homeHeadline}
-        {hero ? (
-          <div className="br-homerail">
-            <div>
-              {hero}
-              {railDeep}
-            </div>
-            {emptyNote}
-          </div>
-        ) : emptyNote}
-        {yesterdayRead}
-        {hero && !isPro && proBand}
-        {/* Anche a board vuota: la riga di tile è navigazione, non un dato, e
-            su una giornata senza partite è l'unica cosa che resta da fare
-            (sfogliare uno sport, aprire il builder). */}
-        {sportTiles}
-        {faq}
+        {emptyNote}
       </div>
     );
   }
 
   return (
     <div className="br-lobby">
-      {/* Round 6: su Calcio e Tennis la vista apre con il suo hero e la
-          fascia Pro; sulla Home `sectionTop` è null e non rende nulla. */}
+      {/* Round 6: su Calcio e Tennis la vista apre con il suo hero e la fascia Pro. */}
       {sectionTop}
-      {/* Round 8: il titolo tipografico apre la Home, sopra il rail. */}
-      {/* #CLASSIC-CARD-1008 — il fuso degli orari, una volta per vista. Nello
-          STESSO slot del titolo: a flag spento i figli di .br-lobby restano
-          quelli di main (uno slot in più rimontava la fascia Pro sotto). */}
-      {process.env.NEXT_PUBLIC_CLASSIC === "1" ? <>{homeHeadline}<CL.ClassicTzNote lang={lang} /></> : homeHeadline}
-      {/* Round 7: il rail del riferimento — hero verticale a sinistra (26%),
-          le card vere del board nella colonna accanto. */}
-      {hero && sideSection ? (
-        <div className="br-homerail">
-          <div>
-            {hero}
-            {railDeep}
-          </div>
-          {renderSection(sideSection, HERO_SIDE_CAP)}
-        </div>
-      ) : hero}
-      {yesterdayRead}
-      {/* Round 6: la fascia Pro subito sotto l'hero della Home.
-          Round 7: non a chi il Pro ce l'ha già — era il debito dichiarato. */}
-      {hero && !isPro && proBand}
-      {belowSections.map((sec) => (
-        <Fragment key={sec.id}>
-          {renderSection(sec)}
-          {sec.id === tilesAfter && sportTiles}
-        </Fragment>
+      {/* #CLASSIC-CARD-1008 — il fuso degli orari, una volta per vista. */}
+      <CL.ClassicTzNote lang={lang} />
+      {shown.map((sec) => (
+        <Fragment key={sec.id}>{renderSection(sec)}</Fragment>
       ))}
-      {/* Round 7: la sequenza di chiusura del riferimento — le campagne, poi
-          il calendario in righe compatte, poi le risposte. */}
-      {deepDives}
-      {upcoming}
-      {faq}
     </div>
   );
 }
@@ -9656,8 +7960,6 @@ function UnifiedBetsTab({
           onSeeAll={onSeeAll}
           onGoHome={onGoHome}
           onGoPro={onGoPro}
-          isLoggedIn={isLoggedIn}
-          onRegister={onRegister}
           plan={plan}
         />
         {autoOpenKey && (
@@ -10023,11 +8325,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
   const [tennisBetSummary, setTennisBetSummary] = useState<TennisBetSummary | null>(null);
   const [computedAt, setComputedAt] = useState<string | null>(null);
   // #CLASSIC-FIX1-1008 — l'età che vale per ogni riga (la Slab: «Model only» solo se ≤ 6 h)
-  // #CLASSIC-PARITY-1008 — lo stato esiste solo a flag acceso: la condizione è
-  // una costante di BUILD (sempre lo stesso ramo in ogni render), e a flag
-  // spento il minificatore toglie tutto, così il desk resta quello di main.
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const predOldest = process.env.NEXT_PUBLIC_CLASSIC === "1" ? useState<string | null>(null) : null;
+  const [predOldestAt, setPredOldestAt] = useState<string | null>(null);
   const [historyV2, setHistoryV2] = useState<V2HistoryRow[]>([]);
   const historyRequestId = useRef(0);
   const [historySegments, setHistorySegments] = useState<Segment[]>([]);
@@ -10464,7 +8762,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
         setPredictions(live);
         setPredFallback(isOffSeason);
         setComputedAt(data.computed_at ?? null);
-        if (process.env.NEXT_PUBLIC_CLASSIC === "1") predOldest![1](data.oldest_computed_at ?? null);
+        setPredOldestAt(data.oldest_computed_at ?? null);
         setPredStale(data.is_stale ?? false);
       } else if (resp.status === 401 || resp.status === 403) {
         setPredictions([]);
@@ -10647,20 +8945,6 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
 
   const tUI = TRANSLATIONS[uiLanguage];
 
-  // #RESTYLING-0921 — la voce «Live» si accende solo se c'è davvero qualcosa
-  // in gioco. Un indicatore sempre acceso è un ornamento, e il brief vieta
-  // esplicitamente l'urgenza costruita. Round 3: «acceso» è l'icona che passa
-  // a pieno valore (data-live), non un puntino giallo — niente secondo colore.
-  const liveOnBoardCount = useMemo(() => {
-    const football = liveFootballOnBoard(predictions, (p) =>
-      orientLive(liveScores[p.match_id] ?? findLiveByTeams(liveScores, p.home_team, p.away_team), p.home_team, p.away_team),
-    ).length;
-    const tennisLive = liveTennis.filter(
-      (lm) => !/final|complete|ended|retir|walkover|w\/o/i.test(lm.status_detail || ""),
-    ).length;
-    return football + tennisLive;
-  }, [liveScores, predictions, liveTennis]);
-
   // #RESTYLING-0921 — il titolo della pagina dice quale taglio si sta guardando.
   const deskHeading = pick5(uiLanguage, {
     it: { home: "Oggi", live: "In corso ora", football: "Calcio", tennis: "Tennis", watchlist: "La tua watchlist" }[deskView],
@@ -10795,58 +9079,16 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
               Creator Picks, Weekly e la lingua sono passate nel menu Account:
               erano sette voci di servizio in mezzo a quelle che portano a una
               partita, e occupavano insieme la topnav E la rail laterale. */}
-          {CLASSIC ? <ClassicPrimaryNav lang={uiLanguage} active={tab === "bets" ? deskView : ""}/> : (
-          <nav className="br-nav" aria-label={pick5(uiLanguage, { it: "Navigazione principale", en: "Primary navigation", es: "Navegación principal", fr: "Navigation principale", ru: "Основная навигация" })}>
-            {/* Round 3: icona 18px prima della label. Il Live si dice con il
-                suo segno (IconLive), non con un puntino giallo — un secondo
-                colore nella nav era il primo «tutto evidenziato» della pagina. */}
-            {/* #MOBILE-NAV-0924 — `data-bottombar` marca le voci che su telefono
-                sono GIÀ nella barra in basso (.am-bottomnav: Home · Live ·
-                Watchlist · Tools · Profilo). Sotto i 640px quelle si nascondono
-                e qui restano solo Calcio e Tennis, cioè le due destinazioni che
-                la barra in basso NON ha: cinque voci a 390px non entrano con
-                un'aria decente in nessuna lingua (misurato: 440px di etichette
-                per 358 di riga), e finivano accavallate e tagliate a metà
-                parola. Il markup resta completo per il desktop e per i crawler. */}
-            {([
-              { view: "home" as DeskView, icon: "home" as NavName, dupe: true, label: pick5(uiLanguage, { it: "Home", en: "Home", es: "Inicio", fr: "Accueil", ru: "Главная" }) },
-              { view: "live" as DeskView, icon: "live" as NavName, dupe: true, label: pick5(uiLanguage, { it: "Live", en: "Live", es: "En vivo", fr: "Live", ru: "Лайв" }) },
-              { view: "football" as DeskView, icon: "football" as NavName, dupe: false, label: pick5(uiLanguage, { it: "Calcio", en: "Football", es: "Fútbol", fr: "Football", ru: "Футбол" }) },
-              { view: "tennis" as DeskView, icon: "tennis" as NavName, dupe: false, label: "Tennis" },
-            ]).map((item) => (
-              <button
-                key={item.view}
-                type="button"
-                className="br-nav__item"
-                data-bottombar={item.dupe ? "1" : undefined}
-                data-live={item.view === "live" && liveOnBoardCount > 0 ? "true" : undefined}
-                aria-current={tab === "bets" && deskView === item.view ? "page" : undefined}
-                onClick={() => {
-                  setTab("bets");
-                  setAutoOpenKey(null);
-                  setDeskView(item.view);
-                  trackEvent("nav_click", { meta: { view: item.view } });
-                }}
-              >
-                <NavIcon name={item.icon} size={18} />
-                {item.label}
-              </button>
-            ))}
-            <Link className="br-nav__item" data-bottombar="1" href="/tools">
-              <NavIcon name="tools" size={18} />
-              {pick5(uiLanguage, { it: "Strumenti", en: "Tools", es: "Herramientas", fr: "Outils", ru: "Инструменты" })}
-            </Link>
-          </nav>
-          )}
+          <ClassicPrimaryNav lang={uiLanguage} active={tab === "bets" ? deskView : ""}/>
 
           <div className="am-topright br-navright">
             {/* #RESTYLING-0921 — Search e Watchlist stanno a DESTRA, accanto
                 all'account: sono strumenti dell'utente, non destinazioni. La
                 ricerca filtra la lobby mentre si scrive, su tutte le viste. */}
-            {/* #CLASSIC-INT-1008 — a flag acceso, sulla Home la ricerca è UNA:
+            {/* #CLASSIC-INT-1008 — sulla Home la ricerca è UNA:
                 quella nella barra delle tab della lobby classic, che scrive in
                 questa stessa `lobbyQuery`. Qui sparisce solo sulla Home. */}
-            {!(process.env.NEXT_PUBLIC_CLASSIC === "1" && tab === "bets" && deskView === "home") && (
+            {!(tab === "bets" && deskView === "home") && (
             <label className="br-search">
               <IconSearch size={14} stroke={2} />
               <input
@@ -10859,28 +9101,23 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                   // mentre si cerca un'altra squadra dà zero risultati e sembra
                   // un guasto.
                   if (ev.target.value && tab !== "bets") {
-                    if (CLASSIC) {
-                      // #CLASSIC-COVERAGE-1014 — «Sinner» → «inner» (5 prove su 12, riprodotto).
-                      // Il cambio di tab è un render pesante che smonta QUESTO campo: React
-                      // ripristinava il suo valore controllato prima del commit, la «S» tornava
-                      // vuota e la «i» successiva la sostituiva. Prima si lascia committare la
-                      // lettera (render leggero), poi si cambia vista; la lobby classic
-                      // riprende il focus al mount (ClassicLobby) e con il rAF qui sotto.
-                      setTimeout(() => {
-                        setTab("bets");
-                        setDeskView("home");
-                        let tries = 0;
-                        const refocus = () => {
-                          const el = document.getElementById("brc-search-input") as HTMLInputElement | null;
-                          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-                          else if (++tries < 40) requestAnimationFrame(refocus);
-                        };
-                        requestAnimationFrame(refocus);
-                      }, 0);
-                    } else {
+                    // #CLASSIC-COVERAGE-1014 — «Sinner» → «inner» (5 prove su 12, riprodotto).
+                    // Il cambio di tab è un render pesante che smonta QUESTO campo: React
+                    // ripristinava il suo valore controllato prima del commit, la «S» tornava
+                    // vuota e la «i» successiva la sostituiva. Prima si lascia committare la
+                    // lettera (render leggero), poi si cambia vista; la lobby classic
+                    // riprende il focus al mount (ClassicLobby) e con il rAF qui sotto.
+                    setTimeout(() => {
                       setTab("bets");
                       setDeskView("home");
-                    }
+                      let tries = 0;
+                      const refocus = () => {
+                        const el = document.getElementById("brc-search-input") as HTMLInputElement | null;
+                        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+                        else if (++tries < 40) requestAnimationFrame(refocus);
+                      };
+                      requestAnimationFrame(refocus);
+                    }, 0);
                   }
                 }}
                 /* #MOBILE-NAV-0924 — il suggerimento si accorcia. Era una frase
@@ -11042,7 +9279,7 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                   nessun heading che lo porti, e una pagina senza h1 è una
                   regressione SEO (#SEO-PACK-0810). */}
               {!(tab === "bets" && (deskView === "home" || deskView === "football" || deskView === "tennis")) && (
-                <h1>{tab === "bets" ? deskHeading : navItems.find((n) => n.tab === tab)?.label ?? (CLASSIC && tab === "invita" ? pick5(uiLanguage, { it: "Invita", en: "Invite", es: "Invitar", fr: "Inviter", ru: "Пригласить" }) : tNav.nav_predictions)}</h1>
+                <h1>{tab === "bets" ? deskHeading : navItems.find((n) => n.tab === tab)?.label ?? (tab === "invita" ? pick5(uiLanguage, { it: "Invita", en: "Invite", es: "Invitar", fr: "Inviter", ru: "Пригласить" }) : tNav.nav_predictions)}</h1>
               )}
               {/* #BOARD-HEAD-0910 — Andrea, 10/09: «togli questa parte».
                   Sulla BOARD il sottotitolo non si rende piu': era due righe di
@@ -11052,29 +9289,22 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
                   che e' una dichiarazione di compliance e non si tocca.
                   L'`h1` resta: e' l'unico heading della pagina prodotto
                   (#SEO-PACK-0810) e togliersi un h1 e' una regressione SEO. */}
-              {/* #CLASSIC-PLANS-1014 — a flag acceso la pagina piani porta il suo
+              {/* #CLASSIC-PLANS-1014 — la pagina piani porta il suo
                   messaggio (ClassicPlans): qui niente seconda riga su Base.
                   #CLASSIC-INVITE-1014 — idem per Invita (ClassicInvite). */}
-              {tab !== "bets" && !(process.env.NEXT_PUBLIC_CLASSIC === "1" && (tab === "plans" || tab === "invita")) && (
+              {tab !== "bets" && tab !== "plans" && tab !== "invita" && (
               <p className="am-sub">
-                {tab === "plans" ? (
-                  /* #PLANS-HOOK-C-0928: coerente con l'hero dei piani («quanto a fondo
-                     leggere il board»); «edge e Deep Analysis» tolti — gergo, e nessuna
-                     scheda mostra un numero di edge (#EDGE-COPY-0928). */
-                  uiLanguage === "it"
-                    ? <>Free, Base o Pro: cambia solo quanto del board di oggi leggi.</>
-                    : <>Free, Base or Pro: the only difference is how much of today&rsquo;s board you read.</>
-                /* #QW3: sottotitolo specifico per pagina — non più la stessa riga
-                   "opinioni da bar" ovunque. Ogni destinazione spiega sé stessa. */
-                /* #SETTLE-0909 — «senza filtri» / «unfiltered» era una promessa
+                {/* #QW3: sottotitolo specifico per pagina — non più la stessa riga
+                   "opinioni da bar" ovunque. Ogni destinazione spiega sé stessa. */}
+                {/* #SETTLE-0909 — «senza filtri» / «unfiltered» era una promessa
                    che dal 10/09 non manteniamo più, ed è la classe di frase che
                    un revisore guarda per prima su un track record: da oggi
                    pubblichiamo solo le pick che una fonte con flag di
                    completamento esplicito conferma, e 51 righe restano fuori.
                    Quindi la riga dice cosa facciamo davvero, e la copertura
                    viene dal DATO invece di essere scritta a mano — così non può
-                   diventare falsa quando il numero si muove. */
-                ) : tab === "history" ? (() => {
+                   diventare falsa quando il numero si muove. */}
+                {tab === "history" ? (() => {
                     const cov = typeof historyV2Stats?.coverage === "number"
                       ? `${(historyV2Stats.coverage * 100).toFixed(1)}%` : null;
                     return pick5(uiLanguage, {
@@ -11254,12 +9484,9 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
               onAutoOpenClose={() => setAutoOpenKey(null)}
             />
           )}
-          {/* #UI-ACCOUNT-DROPDOWN-0623: la tab "Plans" rende direttamente PlansTab.
-              L'account (profilo/preferenze/logout) è nel dropdown dal pill. */}
-          {/* #CLASSIC-PLANS-1014 — a flag acceso la pagina piani è ClassicPlans
-              (due piani, Free e Pro); stessi gestori di pagamento e attivazione,
-              nessuna logica nuova. A flag spento resta PlansTab, intera. */}
-          {tab === "plans" && (process.env.NEXT_PUBLIC_CLASSIC === "1" ? (
+          {/* #UI-ACCOUNT-DROPDOWN-0623: l'account (profilo/preferenze/logout) è nel dropdown dal pill. */}
+          {/* #CLASSIC-PLANS-1014 — la pagina piani è ClassicPlans (due piani, Free e Pro). */}
+          {tab === "plans" && (
             <CL.ClassicPlans
               profile={clientProfile}
               lang={uiLanguage}
@@ -11268,27 +9495,15 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
               onActivateFree={activateFreePlan}
               footnote={tNav.plans_footnote}
             />
-          ) : (
-            <PlansTab
-              profile={clientProfile}
-              onOpenDesk={() => setTab("bets")}
-              onPaymentSubmit={submitCryptoPayment}
-              onActivateFree={activateFreePlan}
-            />
-          ))}
-          {/* #REFERRAL-PANEL: la vecchia AccountTab (dove era finita per errore la
-              sezione Invita) non è più montata dopo #UI-ACCOUNT-DROPDOWN-0623 →
-              il pannello referral vive su una tab dedicata, raggiungibile. */}
+          )}
           {/* #INVITE-AFFILIATE-UX-1022: la `key` sulla sessione rimonta il pannello dopo login/logout,
               così /api/affiliate/me viene riletto (il pannello legge una volta sola al mount). */}
           {tab === "invita" && <InvitePage
             key={hasSession ? "session" : "anon"}
-            classic={process.env.NEXT_PUBLIC_CLASSIC === "1"}
             affiliate={process.env.NEXT_PUBLIC_AFFILIATE_V2 === "1"}
             lang={uiLanguage}
             onSignIn={() => openAuth("login")}
             onRegister={() => openAuth("create")}
-            legacy={<ReferralPanel />}
           />}
           {tab === "history" && (
             <TrackRecordView rows={historyV2} loading={historyV2Loading} error={historyV2Error} onRetry={fetchHistoryV2} data={{ stats: historyV2Stats, segments: historySegments }} lang={uiLanguage === "it" ? "it" : "en"} />
@@ -11426,15 +9641,10 @@ export default function Dashboard({ initialTab }: { initialTab?: Tab } = {}) {
     </LanguageCtx.Provider>
   );
   // #CLASSIC-CARD-1008 — quote, geo, fuso per la scheda Slab, e (#CLASSIC-INT-1008)
-  // board in volo + ricerca condivisa per la lobby classic. #CLASSIC-PARITY-1008 —
-  // il provider avvolge il desk SOLO nel ramo del flag: a flag spento resta
-  // `return desk`, che il minificatore riporta al `return (…)` di main.
-  if (process.env.NEXT_PUBLIC_CLASSIC === "1") {
-    return (
-      <CL.ClassicPricesScope enabled freePlan={hasSession && clientProfile?.plan === "free"} fpOdds={fpOdds} booksBlocked={booksBlocked} geoCountry={geoCountry} tz={userTz} tennisComputedAt={tennisComputedAt} footballOldestAt={predOldest![0]} boardLoading={predLoading || tennisLoading} onQueryChange={setLobbyQuery}>
-        {desk}
-      </CL.ClassicPricesScope>
-    );
-  }
-  return desk;
+  // board in volo + ricerca condivisa per la lobby classic.
+  return (
+    <CL.ClassicPricesProvider freePlan={hasSession && clientProfile?.plan === "free"} fpOdds={fpOdds} booksBlocked={booksBlocked} geoCountry={geoCountry} tz={userTz} tennisComputedAt={tennisComputedAt} footballOldestAt={predOldestAt} boardLoading={predLoading || tennisLoading} onQueryChange={setLobbyQuery}>
+      {desk}
+    </CL.ClassicPricesProvider>
+  );
 }

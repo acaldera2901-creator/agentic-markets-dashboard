@@ -12,17 +12,11 @@ import "./machina.css"; // #UI-MACHINA-0802 — agisce SOLO dentro [data-mc]
 import "./mobile.css"; // #UI-MOBILE-0822 — agisce SOLO sotto i 640px
 import "./design-system.css"; // #RESTYLING-0921 — componenti br-*, solo token --am-*
 import { lazy } from "react";
-import { CLASSIC } from "@/lib/classic/flag";
 
-// #CLASSIC-CARD-1008 / #CLASSIC-INT-1008 — i CSS del filone «classic» solo a
-// build con NEXT_PUBLIC_CLASSIC=1. Il confronto va scritto per esteso (non
-// `CLASSIC`): solo così il bundler vede `"" === "1"` e toglie l'import.
-// #CLASSIC-PARITY-1008 — `lazy` di React, non `next/dynamic`: l'import di
-// next/dynamic resta nel bundle anche a flag spento e porta nel chunk del
-// layout di OGNI pagina il suo runtime client (BailoutToCSR, PreloadChunks).
-const ClassicStyles = process.env.NEXT_PUBLIC_CLASSIC === "1"
-  ? lazy(() => import("@/components/classic/ClassicStyles"))
-  : null;
+// #CLASSIC-CARD-1008 / #CLASSIC-INT-1008 — i CSS del design «classic».
+// `lazy` di React, non `next/dynamic`: quello porta nel chunk del layout di
+// OGNI pagina il suo runtime client (BailoutToCSR, PreloadChunks).
+const ClassicStyles = lazy(() => import("@/components/classic/ClassicStyles"));
 
 // #RESTYLING-0921 round 7 — i tre font del riferimento, misurati sul sito di
 // Codex, non scelti a gusto: Manrope per il corpo (era Hanken Grotesk),
@@ -137,7 +131,7 @@ const serviceJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning {...(CLASSIC ? { "data-frames": "off" } : {})} className={`${manrope.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable} ${anton.variable}`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning data-frames="off" className={`${manrope.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable} ${anton.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
         <script
@@ -165,8 +159,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             /app): senza banner sulla landing nessuno accettava, e tutto ciò che è
             gated sul consenso — attribuzione compresa — non si attivava mai lì. */}
         <CookieBanner />
-        {/* a flag spento il ramo è `children` da solo: l'albero resta quello di main */}
-        {ClassicStyles ? <><ClassicStyles /><SiteNavigationFrame>{children}</SiteNavigationFrame></> : children}
+        <ClassicStyles /><SiteNavigationFrame>{children}</SiteNavigationFrame>
       </body>
     </html>
   );

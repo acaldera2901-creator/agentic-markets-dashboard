@@ -1,6 +1,5 @@
-// #CLASSIC-INVITE-1014 — la tab Invita a flag acceso: stato anonimo vero,
-// claim, link, la v1 senza denaro, l'anteprima v2 marcata, il wallet inerte,
-// e la parità del desk a flag spento (ReferralPanel intero).
+// #CLASSIC-INVITE-1014 — la tab Invita: stato anonimo vero,
+// claim, link, la v1 senza denaro, l'anteprima v2 marcata, il wallet inerte.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -143,19 +142,11 @@ describe("ClassicInvite", () => {
   });
 });
 
-describe("desk: parità a flag spento", () => {
+describe("desk", () => {
   const page = readFileSync("app/app/page.tsx", "utf8");
 
-  it("routes invite through the real-account selector, preserving the legacy fallback", () => {
+  it("routes invite through the real-account selector", () => {
     expect(page).toContain('{tab === "invita" && <InvitePage');
-    expect(page).toContain('classic={process.env.NEXT_PUBLIC_CLASSIC === "1"}');
     expect(page).toContain('affiliate={process.env.NEXT_PUBLIC_AFFILIATE_V2 === "1"}');
-    expect(page).toContain('legacy={<ReferralPanel />}');
-  });
-
-  it("ReferralPanel è ancora lì, con le sue API e il suo copy", () => {
-    expect(page).toMatch(/function ReferralPanel\(\)/);
-    expect(page).toMatch(/fetch\("\/api\/referral\/stats"/);
-    expect(page).toMatch(/Stats unavailable right now\./);
   });
 });

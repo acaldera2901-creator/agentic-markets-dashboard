@@ -11,7 +11,8 @@ import { LobbySection } from "./LobbySection";
 import { PredictionCard } from "@/components/ui";
 import { MatchDetailSheet } from "@/components/MatchDetailSheet";
 import { fromDeskFootball, type DeskFootballRow } from "@/lib/ui/desk-card";
-import { buildLobbySections, lobbyKey } from "@/lib/ui/lobby";
+import { lobbyKey } from "@/lib/ui/lobby";
+import { buildClassicLobbySections } from "@/lib/classic/lobby-sections";
 import { footballWhyReasons } from "@/lib/ui/why-reasons";
 
 // #SOLO-NUOVO-1230 — la card è la Slab. La fixture non ha `computed_at`: il
@@ -71,7 +72,9 @@ describe("card della lobby", () => {
 describe("fascia della lobby", () => {
   it("il titolo, il conteggio e le card stanno nella stessa sezione", () => {
     const data = fromDeskFootball(row, { winLabel: "to win" });
-    const secs = buildLobbySections({ football: [{ data, key: lobbyKey(data) }], tennis: [] });
+    const secs = buildClassicLobbySections({
+      football: [{ data, key: lobbyKey(data) }], tennis: [], differsBy: (it) => it.data.edgePct,
+    });
     expect(secs.map((s) => s.id)).toContain("top");
 
     render(

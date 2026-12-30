@@ -188,17 +188,16 @@
    * con lo pseudo-elemento resta solo per le icone davvero piccole, dove
    * ingrandire il disegno sarebbe sbagliato.
    */
-  .tl-langs a,                       /* 11× 69×29 — scelta della lingua su /tools */
-  .cookie-consent-actions button,    /*  2× 68×26 — la PRIMA cosa che si tocca */
-  .cookie-consent p a,               /*      46×13 — link alla privacy nel banner */
-  .am-auth-primary,
-  .am-auth-secondary,
-  .lp-nav-link,
-  .lp-nav-cta,
-  .lp-lang,
-  .wc-topbar-home,
-  .crypto-pay-box button,            /*      268×40 — mancavano 4px */
-  .auth-modal button,                /*      304×42 — mancavano 2px */
+  .tl-langs a,                       
+  .cookie-consent-actions button,                       
+  .cookie-consent p a,                       
+  .am-auth-primary,                       
+  .am-auth-secondary,                       
+  .lp-nav-link,                       
+  .lp-nav-cta,                       
+  .lp-lang,                       
+  .wc-topbar-home,                       
+  .auth-modal button,                       
   .wp-back {
     min-height: 44px;
   }
@@ -230,7 +229,6 @@
   .hv3 .v-scan .v-scan-foot b { font-size: 11px; }     /* era 9.5px · "Edge = model…" */
   p.eyebrow { font-size: 12px; }                   /* era 10.56px — elemento+classe per battere il .eyebrow nudo */
   .plan-card-head span,
-  .crypto-pay-box span,
   .auth-modal label span { font-size: 12px; }      /* erano 10px */
 
   /* ── 9. Il banner cookie, che scrive i suoi stili INLINE ─────────────────
@@ -255,8 +253,6 @@
    * Mancavano quattro o cinque pixel: non è un difetto di disegno, è un
    * bersaglio che non arriva al pollice.
    */
-  .plan-action,                        /* 294×40 */
-  .plans-hero button,                  /* 190×40 */
   li strong a {                        /* 190×35 — "Weekly Pick" nell'elenco */
     min-height: 44px;
   }
@@ -274,9 +270,7 @@
   .pred .top .when { font-size: 12px; }            /* era 9.6px  · scheda: orario */
   .fx .scorebar .stt { font-size: 11px; }          /* era 8.96px · scheda: stato */
   .plan-card-head .eyebrow,
-  .plans-hero .eyebrow,
-  .auth-modal-head .eyebrow { font-size: 12px; }   /* erano 10.56px */
-  .crypto-pay-box div span { font-size: 12px; }    /* era 10px */
+  .auth-modal-head .eyebrow { font-size: 12px; }    /* era 10px */
   .wp-nav .wp-nav-tag { font-size: 12px; }         /* era 10.5px */
 
   /* Il selettore di modalità della modale (Login / Crea profilo): 145×34. */

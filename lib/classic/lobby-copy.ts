@@ -2,9 +2,7 @@
 //
 // Le stringhe NUOVE della lobby classic, nelle 11 lingue del sito (le due di
 // BASE_TRANSLATIONS — en, it — più le nove di lib/i18n/extra-locales.ts).
-// Stanno qui e non in `TRANSLATIONS` del monolite perché la lobby classic
-// vive dietro un flag di build: a flag spento il dizionario del sito resta
-// byte per byte quello di main. Il test di parità (lobby-copy.test.ts) tiene
+// Stanno qui e non in `TRANSLATIONS` del monolite. Il test di parità (lobby-copy.test.ts) tiene
 // le 11 tabelle allineate; una lingua sconosciuta ricade sull'inglese.
 //
 // Lessico: niente bonus, urgenza, scarsità, «tips», «lock», «guaranteed».

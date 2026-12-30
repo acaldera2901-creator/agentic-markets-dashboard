@@ -4,14 +4,13 @@
 // righe. Logica pura, fuori dal JSX, perché la regola che conta è negativa e
 // va testata: UNA SEZIONE SENZA RIGHE NON SI RENDE.
 //
-// Il brief elenca Top Opportunities · Live Now · Starting Soon · High Edge ·
-// Football · Tennis · Watchlist. Le righe sono sempre le STESSE predizioni già
+// Le sezioni le costruisce buildClassicLobbySections (lib/classic/lobby-sections.ts);
+// qui stanno i tipi, la finestra di imminenza e i conteggi. Le righe sono sempre le STESSE predizioni già
 // servite al board: la lobby le ordina e le raggruppa, non ne inventa.
 //
-// Cosa NON c'è qui, e perché: «Why the Model Disagrees» sarebbe High Edge con
-// un altro nome (stesso predicato: model − market grande); «For You» e
+// Cosa NON c'è, e perché: «For You» e
 // «Recently Viewed» richiedono uno storico per utente che il prodotto non
-// raccoglie. Preferisco una lobby corta e vera a una lunga con tre sezioni
+// raccoglie. Preferisco una lobby corta e vera a una lunga con sezioni
 // finte.
 
 import type { PredictionCardData } from "@/lib/ui/prediction-card";
@@ -21,7 +20,6 @@ export type LobbySectionId =
   | "top"
   | "live"
   | "soon"
-  | "edge"
   | "football"
   | "tennis"
   | "watchlist";
@@ -65,28 +63,6 @@ export function startingSoonLabel(startsAt: string, now: number = Date.now()): s
   return m === 0 ? `Starts in ${h}h` : `Starts in ${h}h ${m}m`;
 }
 
-function byEdgeDesc(a: LobbyItem, b: LobbyItem): number {
-  return (b.data.edgePct ?? Number.NEGATIVE_INFINITY) - (a.data.edgePct ?? Number.NEGATIVE_INFINITY);
-}
-
-function byKickoffAsc(a: LobbyItem, b: LobbyItem): number {
-  return new Date(a.data.startsAt).getTime() - new Date(b.data.startsAt).getTime();
-}
-
-/** Una riga entra in «Top Opportunities» / «High Edge» solo se ha un edge
- *  REALE: serve un prezzo di mercato. Senza, è una stima del modello — vera,
- *  ma non un'opportunità contro il mercato.
- *
- *  #RESTYLING-0921 round 2: la clausola `&& !it.data.locked` è CADUTA. Aveva
- *  senso finché una riga chiusa non portava numeri — annunciare «High edge»
- *  nascondendo l'edge era contraddittorio. Ora la riga chiusa porta model,
- *  mercato e quindi edge VERI e nasconde solo la PICK (vedi `lockedHeadline` in
- *  app/api/predictions/route.ts): con quella clausola la Home di un anonimo
- *  perdeva del tutto le due fasce che spiegano il prodotto. */
-function hasRealEdge(it: LobbyItem): boolean {
-  return it.data.marketPct != null && it.data.edgePct != null;
-}
-
 /** I conteggi delle pill dell'hero (#RESTYLING-0921 round 2).
  *
  *  NON sono i conteggi delle fasce: quelle mostrano al massimo LOBBY_ROW_CAP
@@ -94,7 +70,7 @@ function hasRealEdge(it: LobbyItem): boolean {
  *  numero sbagliato. Qui si contano le righe che ESISTONO.
  *
  *  Sta in questo modulo, e non nel componente, per la stessa ragione di
- *  buildLobbySections: `Date.now()` in un `useMemo` è una chiamata impura in
+ *  buildClassicLobbySections: `Date.now()` in un `useMemo` è una chiamata impura in
  *  render (il compilatore React la rifiuta), e perché così le tre regole —
  *  live, imminenza, edge — si testano senza montare il desk. */
 export function lobbyCounts(
@@ -107,7 +83,7 @@ export function lobbyCounts(
   for (const it of items) {
     if (it.data.isLive) live += 1;
     else if (startingSoonLabel(it.data.startsAt, now) != null) soon += 1;
-    // Stessa condizione di `hasRealEdge`: senza prezzo di mercato non c'è un
+    // Senza prezzo di mercato non c'è un
     // edge da contare, e la soglia è l'unica del prodotto (EDGE_HIGH_PP).
     if (it.data.marketPct != null && (it.data.edgePct ?? 0) >= EDGE_HIGH_PP) highEdge += 1;
   }
@@ -124,50 +100,7 @@ export type BuildLobbyInput = {
    *  (LOBBY_ROW_CAP) quando stanno in Home insieme alle altre, ma l'ELENCO
    *  INTERO quando SONO la vista. Prima il resto si trovava in «Esplora
    *  tutto»: da quando quella pagina non esiste più, una riga tagliata qui
-   *  sarebbe una riga irraggiungibile. Le fasce curate (top/soon/edge)
+   *  sarebbe una riga irraggiungibile. Le fasce curate (top/soon)
    *  restano cappate: quelle sono una selezione, non un elenco. */
   fullSportLists?: boolean;
 };
-
-/** Le sezioni della lobby, nell'ordine del brief, GIÀ private di quelle vuote. */
-export function buildLobbySections({ football, tennis, saved, now = Date.now(), fullSportLists = false }: BuildLobbyInput): LobbySection[] {
-  const all = [...football, ...tennis];
-
-  const live = all.filter((it) => it.data.isLive).sort(byKickoffAsc);
-
-  const priced = all.filter(hasRealEdge);
-
-  // Top Opportunities: il meglio per edge, ma solo roba non ancora iniziata —
-  // «opportunità» su una partita al 70° è una promessa che non possiamo tenere.
-  const top = priced
-    .filter((it) => !it.data.isLive && new Date(it.data.startsAt).getTime() > now)
-    .sort(byEdgeDesc)
-    .slice(0, LOBBY_ROW_CAP);
-
-  const soon = all
-    .filter((it) => !it.data.isLive && startingSoonLabel(it.data.startsAt, now) != null)
-    .sort(byKickoffAsc)
-    .slice(0, LOBBY_ROW_CAP);
-
-  // High Edge esclude ciò che è già in cima: due fasce identiche di fila sono
-  // una fascia sola scritta due volte.
-  const topKeys = new Set(top.map((it) => it.key));
-  const edge = priced
-    .filter((it) => !topKeys.has(it.key) && (it.data.edgePct ?? 0) >= EDGE_HIGH_PP)
-    .sort(byEdgeDesc)
-    .slice(0, LOBBY_ROW_CAP);
-
-  const watchlist = saved && saved.size > 0 ? all.filter((it) => saved.has(it.key)).sort(byKickoffAsc) : [];
-
-  const sections: LobbySection[] = [
-    { id: "top", items: top },
-    { id: "live", items: live },
-    { id: "soon", items: soon },
-    { id: "edge", items: edge },
-    { id: "football", items: fullSportLists ? football : football.slice(0, LOBBY_ROW_CAP) },
-    { id: "tennis", items: fullSportLists ? tennis : tennis.slice(0, LOBBY_ROW_CAP) },
-    { id: "watchlist", items: watchlist },
-  ];
-
-  return sections.filter((s) => s.items.length > 0);
-}

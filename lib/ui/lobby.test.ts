@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { buildLobbySections, lobbyCounts, lobbyKey, startingSoonLabel, LOBBY_ROW_CAP } from "./lobby";
+import { lobbyCounts, lobbyKey, startingSoonLabel, LOBBY_ROW_CAP } from "./lobby";
+import { buildClassicLobbySections } from "@/lib/classic/lobby-sections";
 import type { LobbyItem } from "./lobby";
 import type { PredictionCardData } from "./prediction-card";
 
@@ -29,7 +30,13 @@ describe("startingSoonLabel", () => {
   });
 });
 
-describe("buildLobbySections", () => {
+// Il filtro della protezione (lib/classic/card-view.ts) lo passa il desk: qui basta
+// lo scarto della riga, e null senza prezzo di mercato.
+const differsBy = (it: LobbyItem) => (it.data.marketPct != null ? it.data.edgePct : null);
+const buildLobbySections = (input: Omit<Parameters<typeof buildClassicLobbySections>[0], "differsBy">) =>
+  buildClassicLobbySections({ ...input, differsBy });
+
+describe("buildClassicLobbySections", () => {
   it("non rende una sezione vuota: zero dati, zero sezioni", () => {
     expect(buildLobbySections({ football: [], tennis: [], now: NOW })).toEqual([]);
   });
@@ -40,10 +47,10 @@ describe("buildLobbySections", () => {
       tennis: [item({ id: "t1", sport: "tennis", edgePct: 9 })],
       now: NOW,
     });
-    expect(secs.map((s) => s.id)).toEqual(["top", "live", "edge", "football", "tennis"]);
+    expect(secs.map((s) => s.id)).toEqual(["top", "live", "football", "tennis"]);
   });
 
-  it("Top Opportunities ordina per edge e scarta live e partite già iniziate", () => {
+  it("la prima fascia ordina per scarto e scarta live e partite già iniziate", () => {
     const secs = buildLobbySections({
       football: [
         item({ id: "low", edgePct: 2 }),
@@ -58,23 +65,22 @@ describe("buildLobbySections", () => {
     expect(top.items.map((i) => i.data.id)).toEqual(["high", "low"]);
   });
 
-  it("senza prezzo di mercato una riga non entra in Top né in High Edge", () => {
+  it("senza prezzo di mercato una riga non entra nella prima fascia", () => {
     const secs = buildLobbySections({
       football: [item({ id: "nomarket", marketPct: null, edgePct: null })],
       tennis: [],
       now: NOW,
     });
     expect(secs.find((s) => s.id === "top")).toBeUndefined();
-    expect(secs.find((s) => s.id === "edge")).toBeUndefined();
     // resta comunque visibile nella sezione del suo sport
     expect(secs.find((s) => s.id === "football")!.items).toHaveLength(1);
   });
 
   // #RESTYLING-0921 round 2: una riga CHIUSA porta model, mercato ed edge veri
-  // (nasconde solo la pick), quindi ha tutti i requisiti per stare in Top e in
-  // High Edge. Escluderla lasciava la Home di un anonimo senza le due fasce che
-  // spiegano il prodotto — il bug segnalato da QA sul round 1.
-  it("una riga chiusa con un edge reale entra in Top e in High Edge", () => {
+  // (nasconde solo la pick), quindi ha tutti i requisiti per stare nella
+  // prima fascia. Escluderla lasciava la Home di un anonimo senza la fascia che
+  // spiega il prodotto — il bug segnalato da QA sul round 1.
+  it("una riga chiusa con un edge reale entra nella prima fascia", () => {
     const secs = buildLobbySections({
       football: [
         item({ id: "locked", edgePct: 30, locked: true }),
@@ -97,15 +103,13 @@ describe("buildLobbySections", () => {
     expect(full.find((s) => s.id === "football")!.items).toHaveLength(rows.length);
   });
 
-  it("High Edge non ripete ciò che è già in Top", () => {
+  it("la prima fascia è una sola e non supera il cap", () => {
     const rows = Array.from({ length: LOBBY_ROW_CAP + 2 }, (_, i) =>
       item({ id: `f${i}`, edgePct: 30 - i }),
     );
     const secs = buildLobbySections({ football: rows, tennis: [], now: NOW });
-    const topKeys = secs.find((s) => s.id === "top")!.items.map((i) => i.key);
-    const edgeKeys = secs.find((s) => s.id === "edge")!.items.map((i) => i.key);
-    expect(topKeys).toHaveLength(LOBBY_ROW_CAP);
-    expect(edgeKeys.some((k) => topKeys.includes(k))).toBe(false);
+    expect(secs.filter((s) => s.id === "top")).toHaveLength(1);
+    expect(secs.find((s) => s.id === "top")!.items.map((i) => i.key)).toEqual(rows.slice(0, LOBBY_ROW_CAP).map((r) => r.key));
   });
 
   it("Starting Soon prende solo la finestra e ordina per orario", () => {

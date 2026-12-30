@@ -96,28 +96,6 @@
 }
 .br-live__min { font-weight: 500; opacity: 0.85; }
 
-/* ── Badge contestuale della card (High edge / Starting soon / Featured) ──
-   Outline monocromo, per tutti e tre: il significato lo danno la parola e il
-   segno (IconEdge / IconClock / IconStar), non un terzo colore. Il verde
-   della card sta nel numero dell'edge, il giallo nel LIVE: un badge colorato
-   in più era un accento che ne copriva un altro. */
-.br-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 7px;
-  font-family: var(--am-font-num);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
-  border-radius: var(--am-r-chip);
-  border: 1px solid var(--am-line-2);
-  color: var(--am-muted);
-  white-space: nowrap;
-}
-
 /* #RESTYLING-0921 round 14 — qui viveva `.br-edge`, il chip dell'edge accanto
    al pick. Via il componente (components/ui/EdgeBadge.tsx), via le sue regole:
    nella scheda non compare più nessun numero di mercato. `.br-edgeday`, più
@@ -257,21 +235,6 @@
 .br-card:hover { border-color: var(--am-line-2); box-shadow: var(--am-shadow-card-hover); }
 .br-card:focus-within { border-color: var(--am-royal-b); }
 
-/* Round 10 — la card con più edge ora si distingue per FILO, non per fondo.
-   Il fondo blu (round 9, dalla `.card.featured` del riferimento) è passato a
-   tutte le card: se restasse anche qui, la riga che merita l'occhio sarebbe
-   identica alle altre. Il segnale è quindi il bordo acceso del riferimento
-   (#65B3FF) più un anello soffuso dello stesso blu — nessun colore nuovo,
-   nessun dato nuovo: il gancio resta il badge che c'è già. */
-.br-card:has(.br-badge[data-kind="high-edge"]) {
-  border-color: #65b3ff;
-  box-shadow: 0 0 0 1px rgba(101,179,255,0.35), 0 0 24px -8px rgba(101,179,255,0.55), var(--am-shadow-card);
-}
-:root[data-theme="light"] .br-card:has(.br-badge[data-kind="high-edge"]) {
-  border-color: var(--am-line);
-  box-shadow: var(--am-shadow-card);
-}
-
 /* ── #INCLUDED-TODAY-0928 — la card che il piano ha già aperto OGGI ───────
    Andrea, 28/09: per Free e Base «le prediction che l'utente PUÒ vedere oggi
    devono essere evidenziate». Prima si distinguevano per sottrazione (niente
@@ -289,31 +252,6 @@
 .br-card[data-included="true"]:hover {
   border-color: color-mix(in srgb, var(--am-edge) 70%, transparent);
 }
-.br-card[data-included="true"]:has(.br-badge[data-kind="high-edge"]) {
-  border-color: var(--am-edge-b);
-  box-shadow: var(--am-shadow-card);
-}
-.br-card__inc {
-  position: absolute;
-  top: 0;
-  left: var(--am-s-3);
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 6px;
-  font-family: var(--am-font-num);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--am-edge);
-  background: var(--am-bg);
-  border-radius: var(--am-r-chip);
-}
-.br-card__inc svg { flex: none; }
 
 /* La riga che, nell'elenco intero di Calcio/Tennis, separa le card aperte
    oggi da quelle coperte: due numeri veri contati sulla lista (lib/ui/
@@ -371,137 +309,9 @@
 .br-quota__more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .br-quota__more:focus-visible { outline: 2px solid var(--am-royal-t); outline-offset: 2px; }
 
-/* ── #HOOK-A-LITE-0928 — «Ecco come ha letto il modello» (Home anonima) ───
-   Il riquadro con la lettura di ieri, intera, e l'esito. È lo stesso segno di
-   «Inclusa oggi» — filo lime, linguetta sul bordo — applicato a un blocco:
-   il lime sul sito vuol dire «ciò che l'utente HA», e questa è l'unica cosa
-   che l'anonimo ha per intero. Nessun fondo: il filo basta a farne un
-   riquadro, e le card dentro restano le card (blu) del board. Testo a
-   sinistra come il rail dell'hero (stessa proporzione 26/74 del riferimento),
-   le card a destra nella griglia di sempre. */
-.br-yr {
-  display: grid;
-  grid-template-columns: minmax(240px, 26%) minmax(0, 1fr);
-  gap: var(--am-s-5);
-  align-items: start;
-  padding: var(--am-s-5);
-  border: 1px solid var(--am-edge-b);
-  border-radius: var(--am-r-card);
-}
-.br-yr__text { min-width: 0; }
-.br-yr__eyebrow {
-  margin: 0 0 var(--am-s-2);
-  font-family: var(--am-font-num);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
-  color: var(--am-edge);
-}
-.br-yr__title {
-  margin: 0;
-  font-family: var(--am-font-display);
-  font-size: 26px;
-  font-weight: 400;  /* Anton: un peso solo, come .br-sec__title */
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-  line-height: 1;
-  color: var(--am-text);
-  max-width: 14ch;
-}
-.br-yr__body {
-  margin: var(--am-s-3) 0 0;
-  font-family: var(--am-font-ui);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--am-muted);
-  max-width: 40ch;
-}
-.br-yr__actions { margin-top: var(--am-s-4); }
-.br-yr__note {
-  margin: var(--am-s-3) 0 0;
-  font-family: var(--am-font-ui);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--am-muted-2);
-  max-width: 40ch;
-}
-.br-yr__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
-  gap: var(--am-s-3);
-  align-items: stretch;
-}
-/* La card aperta di ieri porta il filo lime di «Inclusa oggi». Il piede è
-   solo il «perché», a tutta larghezza e senza CTA (la partita è finita, non
-   c'è una scheda da aprire) e SENZA il taglio a due righe della card del
-   board: lì il perché è un teaser della scheda, qui è il contenuto — «la
-   lettura intera» promessa dal titolo non può finire in un'ellissi. */
-.br-yr .br-card { border-color: var(--am-edge-b); }
-.br-yr .br-card__foot { display: block; }
-.br-yr .br-card__why { max-width: none; display: block; -webkit-line-clamp: unset; }
-/* L'esito resta un badge monocromo (la parola e il segno lo dicono, come per
-   ogni badge della card): sul blu della card i verdi/rossi semantici non
-   reggono il 4,5:1 a 11px, e un colore in più sarebbe un significato in più. */
-.br-badge[data-kind="result"] { color: var(--am-muted); }
-.br-badge[data-kind="result"] svg { flex: none; }
-@media (max-width: 900px) {
-  .br-yr { grid-template-columns: 1fr; gap: var(--am-s-4); padding: var(--am-s-4); }
-  .br-yr__title { max-width: none; }
-}
-
-/* #CARD-LAYOUT-0925 — l'header è DUE righe assegnate (cos'è / quando), non
-   un flex-wrap che sulle larghezze vere della lobby (275px a 1280, 310 a
-   390) andava a capo tre volte, con badge+watch da soli su una riga. Nessuna
-   delle due righe va a capo: la lega cede con l'ellissi, il resto è nowrap.
-   La watchlist non sta più qui: è nel piede, accanto alla CTA. */
-.br-card__kicker {
-  display: flex;
-  flex-direction: column;
-  gap: var(--am-s-1);
-  min-width: 0;
-}
-.br-card__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--am-s-2);
-  min-width: 0;
-}
-/* La lega tronca fino a 9ch; oltre, cede spazio al chip dello sport. */
-/* #MOBILE-0923: «tronca» era un modo di dire — il chip si accorciava e basta,
-   senza puntini, quindi il taglio cadeva a metà lettera: @390 sul preview si
-   leggeva «DELTA MOTORS TOLENT|» e «TURK TELEKOM ANKAR|» (364px di nome in
-   145 di chip). Un'ellissi dice che il nome continua; una lettera tagliata
-   dice che la pagina è rotta. */
-.br-card__meta > .br-chip[data-kind="league"] {
-  flex: 0 1 auto;
-  min-width: 9ch;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* Riga 2: orario o LIVE a sinistra, il badge a destra. `min-height` = il
-   badge (20px), così una card senza badge è alta quanto una col badge. */
-.br-card__status {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;   /* solo «Fri 25 Sept, 11:00» + «Starts in 9 min» (283px) non entrano in 263: il badge scende da solo, a destra */
-  gap: var(--am-s-1) var(--am-s-2);
-  min-height: 20px;
-  min-width: 0;
-}
-.br-card__status > .br-badge { margin-left: auto; }
 /* #CARD-SCORE-COLOR-0925: stesso --am-pct di .br-card__score sopra — è lo
    stesso dato (il punteggio), solo la forma non nota (es. "HT") che ricade
    qui invece che nella colonna. */
-.br-card__scoreraw {
-  font-family: var(--am-font-num);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--am-pct);
-  white-space: nowrap;
-}
 .br-card__when {
   font-family: var(--am-font-num);
   font-size: 11px;
@@ -518,79 +328,6 @@
   flex: none;
 }
 
-/* #CARD-LAYOUT-0925 — le squadre sono sempre DUE righe impilate (come
-   .br-mh__teams al livello 2): altezza della card deterministica, nessun
-   «vs» appeso a fine riga. Il `margin-top` stacca il blocco dal meta sopra:
-   12px fra gruppi, 8 dentro. */
-.br-card__match {
-  display: flex;
-  align-items: center;
-  gap: var(--am-s-2);
-  min-width: 0;
-  margin-top: var(--am-s-1);
-}
-.br-card__teams {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: var(--am-font-ui);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.25;
-  color: var(--am-text);
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.br-card__team {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.br-card__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Il «vs» è solo per chi ascolta: due righe impilate lo dicono da sole. */
-.br-card__vs {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-/* Il punteggio live in COLONNA, a destra del nome, un valore per riga; nel
-   tennis una cella per set. Mono tabulare così le colonne delle due righe si
-   allineano. 15px: quanto il nome accanto — durante la partita è un dato alla
-   pari, e resta sotto il 30px del numero del modello. Nessun token nuovo.
-   #CARD-SCORE-COLOR-0925 (Andrea, 25/09): non il giallo di .br-live — quello
-   sul sito significa «in corso/attenzione», non un dato. Il punteggio è un
-   NUMERO come la percentuale del modello, quindi lo stesso --am-pct (lo
-   swatch neon lime/verde caratteristico), non un secondo significato preso
-   in prestito dal giallo. Stessa lezione del round 11 su .br-card__model-n,
-   applicata qui: un colore, un significato. */
-.br-card__score {
-  display: inline-flex;
-  gap: 6px;
-  flex: none;
-  margin-left: auto;
-  font-family: var(--am-font-num);
-  font-size: 15px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--am-pct);
-}
-.br-card__score > span { min-width: 1.2ch; text-align: right; }
-
-.br-card__pick {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: var(--am-s-2);
-  min-width: 0;
-}
 .br-card__pick-v {
   font-family: var(--am-font-ui);
   font-size: 14px;
@@ -641,26 +378,6 @@
 .br-card__model[data-size="lg"] .br-card__model-n { font-size: 52px; }
 .br-card__model-pc { font-size: 0.5em; font-weight: 500; opacity: 0.8; margin-left: 1px; }
 
-.br-card__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--am-s-3);
-  padding-top: var(--am-s-1);
-  margin-top: auto;   /* in una griglia le CTA si allineano al fondo della riga */
-  min-width: 0;
-}
-/* #CARD-LAYOUT-0925 — a sinistra della CTA: la watchlist (era nell'header) e,
-   nella Featured, il teaser del «perché». Vuoto, tiene comunque la CTA a
-   destra. */
-.br-card__foot-l {
-  display: flex;
-  align-items: center;
-  gap: var(--am-s-2);
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
 /* Featured: più aria, sfondo un gradino sopra, il teaser del «perché».
    Round 2: crest più grandi (36px, dal TSX) e uno slot `media` opzionale in
    testa — foto/crest della partita che sanguina fino ai bordi della card.
@@ -672,23 +389,6 @@
   background: var(--am-panel-2);
   border-color: var(--am-line-2);
 }
-.br-card__media {
-  position: relative;
-  margin: calc(-1 * var(--am-s-5)) calc(-1 * var(--am-s-5)) calc(-1 * var(--am-s-2));
-  height: 120px;
-  overflow: hidden;
-  border-radius: var(--am-r-card) var(--am-r-card) 0 0;
-  background: var(--am-panel-3);
-}
-.br-card__media > img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); mix-blend-mode: luminosity; }
-.br-card__media::after {
-  content: "";
-  position: absolute; inset: 0;
-  background: color-mix(in srgb, var(--am-panel-2) 45%, transparent);
-  border-bottom: 1px solid var(--am-line);
-}
-.br-card[data-variant="featured"] .br-card__teams { font-size: 22px; font-weight: 700; letter-spacing: -0.012em; gap: 6px; }
-.br-card[data-variant="featured"] .br-card__score { font-size: 20px; }
 .br-card[data-variant="featured"] .br-card__pick-v { font-size: 16px; font-weight: 600; white-space: normal; }
 .br-card__why {
   margin: 0;
@@ -703,7 +403,6 @@
   overflow: hidden;
 }
 .br-card__why strong { color: var(--am-text); font-weight: 600; }
-.br-card[data-variant="featured"] .br-card__foot { flex-wrap: wrap; }
 /* #CARD-LAYOUT-0925 — nella Featured il «perché» prende la riga intera; sotto,
    watchlist a sinistra e CTA a destra. */
 .br-card[data-variant="featured"] .br-card__why { flex: 1 1 100%; }
@@ -842,15 +541,12 @@
 @media (max-width: 640px) {
   .br-card { padding: 14px; }
   .br-card[data-variant="featured"] { padding: var(--am-s-4); }
-  .br-card__teams { font-size: 15px; }
-  .br-card[data-variant="featured"] .br-card__teams { font-size: 18px; }
   /* Il numero della card resta il protagonista anche a 390px, ma 40px accanto
      a un nome squadra da 15px sbilancia la card: 32. */
   .br-card__model-n { font-size: var(--am-num-lg); }
   .br-card__model[data-size="lg"] .br-card__model-n { font-size: 40px; }
   .br-watch { width: 40px; height: 40px; }
   .br-cta { min-height: 40px; }
-  .br-card__foot { flex-wrap: wrap; }
   /* Lo stack delle squadre è ora il default (vedi .br-mh__teams): qui resta
      solo la misura del nome. */
   .br-mh__name { font-size: 22px; }
@@ -2161,7 +1857,6 @@ a.br-tile:hover .br-tile__go, button.br-tile:hover .br-tile__go { transform: tra
 .am-deskhead .am-sub { font-family: var(--am-font-ui); }
 
 /* Le teste di sezione delle stesse viste. */
-.plans-hero h3,
 .plan-card-head h4,
 .am-history .hh h2 {
   font-family: var(--am-font-display);
@@ -2170,13 +1865,11 @@ a.br-tile:hover .br-tile__go, button.br-tile:hover .br-tile__go { transform: tra
   text-transform: uppercase;
   line-height: 1.05;
 }
-.plans-hero h3 { font-size: 26px; }
 .plan-card-head h4 { font-size: 21px; }
 .am-history .hh h2 { font-size: 24px; }
 
 /* L'eyebrow è la label tecnica del design system, non un testo colorato in più:
    stessa misura, stessa tracciatura, stesso grigio di `.br-label`. */
-.plans-hero .eyebrow,
 .plan-card-head .eyebrow {
   font-family: var(--am-font-ui);
   font-size: var(--am-label);
@@ -2193,7 +1886,6 @@ a.br-tile:hover .br-tile__go, button.br-tile:hover .br-tile__go { transform: tra
 @media (max-width: 640px) {
   .book-main-head h1,
   .book-main-head h2 { font-size: 24px; }
-  .plans-hero h3 { font-size: 22px; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2997,132 +2689,7 @@ a.br-tile:hover .br-tile__go, button.br-tile:hover .br-tile__go { transform: tra
  * i blocchi «Pro» hanno un filo azzurro da 4px sul bordo sinistro.
  * ═══════════════════════════════════════════════════════════════════════ */
 
-/* ── Hero portrait ──────────────────────────────────────────────────── */
-.br-hp {
-  position: relative;
-  display: block;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 590px;
-  border: 1px solid var(--am-line);
-  border-radius: 6px;
-  background: #061A35;
-  color: #F4F3EE;
-  text-decoration: none;
-}
-.br-hp__img {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 60% center;
-  transition: transform 0.5s;
-}
-.br-hp:hover .br-hp__img { transform: scale(1.035); }
-.br-hp__scrim {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(rgba(2,11,34,0.25) 0%, transparent 25%, rgba(3,17,37,0.27) 45%, rgba(2,10,24,0.94) 88%);
-}
-.br-hp__label {
-  display: block;
-  padding: 20px;
-  font-family: var(--am-font-ui);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.br-hp__copy { position: absolute; bottom: 25px; left: 24px; right: 24px; }
-.br-hp__title {
-  display: block;
-  font-family: var(--am-font-display);
-  font-size: clamp(40px, 4.6vw, 68px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  text-shadow: 0 2px 15px rgba(0,16,26,0.5);
-}
-.br-hp__line { display: block; }
-/* L'ultima riga è l'accento: gradiente lime→verde ritagliato sul testo. Il
-   fallback è il lime pieno, per i browser senza background-clip: text. */
-.br-hp__line[data-accent="true"] {
-  color: var(--am-lime-fill);
-  background: linear-gradient(100deg, #E5FF00, #68FF13);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.br-hp__sub {
-  display: block;
-  margin: 18px 0;
-  font-family: var(--am-font-ui);
-  font-size: 14px;
-  line-height: 1.4;
-  color: #E3EDFF;
-}
-.br-hp__cta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 13px 15px;
-  border-radius: 3px;
-  background: var(--am-lime-fill);
-  color: var(--am-lime-fill-ink);
-  font-family: var(--am-font-hud);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-
-/* ── Il blocco Pro sotto l'hero ─────────────────────────────────────── */
-.br-raildeep {
-  display: block;
-  width: 100%;
-  margin-top: 16px;
-  padding: 22px;
-  border: 1px solid var(--am-line);
-  border-left: 4px solid var(--am-sky);
-  border-radius: 5px;
-  background: linear-gradient(120deg, #133CAD, #092351);
-  color: #F4F3EE;
-  text-decoration: none;
-}
-.br-raildeep__label,
-.br-raildeep__cta {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--am-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--am-sky);
-}
-.br-raildeep__cta { color: var(--am-lime-fill); }
-.br-raildeep__h {
-  display: block;
-  margin: 14px 0 18px;
-  font-family: var(--am-font-display);
-  font-size: 27px;
-  font-weight: 400;
-  line-height: 1.08;
-  text-transform: uppercase;
-  color: #F3EDDC;
-}
-.br-raildeep__h span { display: block; }
-
 /* ── «Scegli il tuo campo» ──────────────────────────────────────────── */
-.br-fields {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
 .br-field {
   position: relative;
   isolation: isolate;
@@ -3140,186 +2707,12 @@ a.br-tile:hover .br-tile__go, button.br-tile:hover .br-tile__go { transform: tra
   text-decoration: none;
   transition: border-color 0.2s;
 }
-.br-field__img {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s;
-}
 /* Solo la tile «altri sport» è sfocata: è un segnaposto, non uno sport. Il
    basket la sua foto ce l'ha e si vede — «in arrivo» lo dice il chip, non
    servono due segnali per la stessa cosa (ed è quello che fa il riferimento). */
-.br-field[data-sport="more"] .br-field__img { filter: blur(3px); opacity: 0.5; }
-.br-field__scrim {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(rgba(1,14,32,0.19), rgba(2,16,33,0.13) 30%, rgba(2,12,28,0.96) 100%);
-}
 a.br-field:hover, button.br-field:hover { border-color: var(--am-sky); }
-a.br-field:hover .br-field__img, button.br-field:hover .br-field__img { transform: scale(1.055); }
-.br-field__kicker {
-  position: absolute;
-  left: 20px;
-  top: 22px;
-  /* #MOBILE-0923: era `60%`, che è una frazione della tile e non ha idea di
-     dove stia l'icona. Su due colonne @390px la tile scende a 172px: il 60%
-     fa 103px, l'icona (49px, `right: 17px`) comincia a 106 — e «03 /
-     BASKETBALL», che a quella larghezza va su due righe, finiva con la
-     seconda riga SOTTO la pallina. Ora la larghezza è quella che resta
-     davvero: 20 (left) + 49 (icona) + 17 (right) + 6 di respiro. */
-  max-width: calc(100% - 92px);
-  font-family: var(--am-font-ui);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 5px #000;
-}
-/* Il quadratino della pallina è ruotato di −8°, la pallina dentro contro-ruota
-   di 8° e resta dritta: è il taglio obliquo che il riferimento usa dappertutto
-   (il tick della card, il badge edge, la spazzata del live). */
-.br-field__icon {
-  position: absolute;
-  right: 17px;
-  top: 17px;
-  display: grid;
-  place-items: center;
-  width: 49px;
-  height: 49px;
-  border: 1px solid rgba(131,214,255,0.47);
-  border-radius: 10px;
-  background: rgba(7,33,73,0.8);
-  box-shadow: inset 0 0 16px rgba(40,151,255,0.25);
-  transform: rotate(-8deg);
-}
-.br-field__icon > * { transform: rotate(8deg); display: block; }
-.br-field__name {
-  margin-top: auto;
-  padding-top: 70px;
-  font-family: var(--am-font-display);
-  font-size: clamp(30px, 3.2vw, 43px);
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
-  text-shadow: 0 2px 15px rgba(0,0,0,0.67);
-}
-.br-field__name[data-accent="true"] { color: var(--am-lime-fill); }
-.br-field__go {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-  font-family: var(--am-font-ui);
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-.br-field__go b {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(111,186,255,0.31);
-  border-radius: 3px;
-  background: rgba(150,220,255,0.10);
-  font-size: 18px;
-  /* La tile è una foto scura in ENTRAMBI i temi: l'azzurro chiaro è quello del
-     tema scuro, non del tema corrente. In chiaro --am-sky scende a #1F6FB2 e
-     sul fondo della tile faceva 3,02:1. Stesso motivo del crest. */
-  color: #81D9FF;
-}
-.br-field__soon {
-  align-self: flex-start;
-  margin-top: 16px;
-  padding: 5px 8px;
-  border: 1px solid rgba(164,194,230,0.33);
-  background: rgba(9,26,52,0.73);
-  font-family: var(--am-font-ui);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* ── «Da approfondire» ──────────────────────────────────────────────── */
-/* Il riferimento ne affianca due da 679px. Qui ne girano quattro o cinque (le
-   campagne valide per chi guarda), quindi la colonna minima è 400px: su 1400
-   fa tre per riga, larghe abbastanza perché la barra di testo stia su una riga
-   sola — sotto i 400 il titolo andava a capo e il sottotitolo su quattro. */
-.br-dds {
-  display: grid;
-  /* #MOBILE-0923 — `minmax(400px, 1fr)` non ha un massimo: una traccia da 400
-     resta 400 anche dentro una colonna da 310. Misurato @390 sul preview, dove
-     le campagne ci sono davvero (in locale la stagione è ferma e la sezione
-     non monta — ed è per questo che in dodici round non era mai saltato
-     fuori): la card andava da x=40 a x=440, cioè 50px fuori dallo schermo, e
-     con lei il sottotitolo («Compare model and market probabilit…») e la CTA,
-     che si leggeva «OPEN B…» e non si poteva toccare.
-     `min(400px, 100%)` dà alla traccia il massimo che le mancava: sopra i
-     400px di colonna si comporta esattamente come prima. */
-  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
-  gap: 22px;
-}
-.br-dd {
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--am-line);
-  border-radius: 6px;
-  background: var(--am-panel);
-  color: var(--am-text);
-  text-align: left;
-  text-decoration: none;
-  transition: border-color 0.15s;
-}
-.br-dd:hover { border-color: var(--am-sky); }
-.br-dd__shot { display: block; }
-/* Round 8: i creativi sono tutti 1120×630 e l'immagine è `loading="lazy"`.
-   Senza un rapporto dichiarato il posto valeva 0px fino al decode e poi
-   saltava a ~330: le card sotto ballavano a ogni caricamento. L'aspect-ratio
-   riserva lo spazio subito (gli attributi width/height sul tag fanno lo
-   stesso lavoro per chi non supporta la proprietà). */
-.br-dd__img { display: block; width: 100%; height: auto; aspect-ratio: 1120 / 630; }
-.br-dd__body {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 17px 20px;
-  font-family: var(--am-font-ui);
-}
-.br-dd__eyebrow { display: none; } /* l'occhiello è già cotto nel creativo */
-.br-dd__title { flex: 0 0 auto; font-size: 15px; font-weight: 700; white-space: nowrap; }
-.br-dd__sub {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--am-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.br-dd__cta {
-  margin-left: auto;
-  white-space: nowrap;
-  flex: 0 0 auto;
-  font-family: var(--am-font-hud);
-  font-size: 16px;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--am-lime);
-}
 
 /* ── «Prossimi match» ───────────────────────────────────────────────── */
-.br-rows {
-  overflow: hidden;
-  border: 1px solid var(--am-line);
-  border-radius: 5px;
-  background: var(--am-panel);
-}
 .br-row {
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr) 150px 100px 15px;
@@ -3332,167 +2725,12 @@ a.br-field:hover .br-field__img, button.br-field:hover .br-field__img { transfor
 }
 .br-row:first-child { border-top: 0; }
 .br-row:hover { background: var(--am-panel-2); }
-.br-row__when {
-  font-family: var(--am-font-ui);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--am-muted);
-}
-.br-row__when span { display: block; }
-/* #RESTYLING-0921 round 13 — «anche esternamente alle schede prediction
-   enfatizziamo il nome e la percentuale» (Andrea). Questa riga è la vista più
-   dimessa in cui compare una partita: il nome stava a 14/600, cioè meno del
-   nome sulla card (16/600), e la percentuale era la SOLA cosa grande — ma in
-   --am-sky, che in questo design system è il colore del MERCATO. Un numero
-   nostro colorato da mercato dice la cosa sbagliata a chi scorre. */
-.br-row__teams {
-  min-width: 0;
-  font-family: var(--am-font-ui);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.008em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.br-row__vs {
-  margin: 0 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--am-muted-2);
-}
-.br-row__league {
-  font-family: var(--am-font-ui);
-  font-size: 12px;
-  color: var(--am-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.br-row__prob { font-family: var(--am-font-hud); line-height: 1.1; }
-/* La percentuale prende il token della card: è lo stesso dato, quindi lo
-   stesso colore ovunque compaia. */
-.br-row__prob b {
-  display: block;
-  font-size: 30px;
-  font-weight: 700;
-  color: var(--am-pct);
-}
-.br-row__prob small {
-  display: block;
-  font-family: var(--am-font-ui);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--am-muted);
-}
-.br-row__prob-empty { color: var(--am-muted-2); }
-.br-row__go { font-size: 15px; color: var(--am-muted); }
 
 /* Il blocco vive più in basso, DOPO il `@media (max-width: 780px)` che
    ridefinisce `.br-row`: stessa specificità, quindi conta l'ordine nel file.
    Vedi la nota lì. */
 
-/* ── Il titolo tipografico della Home (round 8) ──────────────────────
-   La sezione che apre la pagina nel riferimento: occhiello, una riga in
-   Anton alla misura in cui il font si legge come SCELTA e non come font,
-   e la nota di spalla a destra. Sta sopra il rail, non al posto suo.
-
-   84px è la misura del riferimento (computata a 1512px). Il clamp la tiene
-   lì fin verso i 1500 e la scende a 40px su telefono, dove 84px si mangiava
-   due schermate prima che si vedesse una partita. Niente padding verticale:
-   la spaziatura la dà già il `gap` di .br-lobby, e sommarli faceva un buco. */
-.br-headline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-.br-headline__main { min-width: 0; }
-.br-headline__eyebrow {
-  display: block;
-  margin: 0 0 6px;
-  font-family: var(--am-font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--am-sky);
-}
-.br-headline__title {
-  margin: 0;
-  font-family: var(--am-font-display);
-  font-size: clamp(40px, 5.6vw, 84px);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-  color: var(--am-text);
-}
-/* La parola accento: gradiente lime ritagliato sul testo, come il
-   riferimento e come .br-hp__line[data-accent]. Il `color` resta sotto come
-   fallback per i browser senza background-clip: text. */
-.br-headline__accent {
-  font-style: normal;
-  color: var(--am-lime);
-  background: linear-gradient(100deg, #EAFF19, #7AFF20);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.br-headline__note {
-  flex: 0 0 auto;
-  text-align: right;
-  font-family: var(--am-font-ui);
-}
-.br-headline__lines {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--am-text);
-}
-.br-headline__hint {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--am-muted-2);
-}
-/* In chiaro il neon su carta non esiste (#C8FF00 fa 1,1:1 su bianco):
-   l'accento torna testo pieno al gradino chiaro del token — --am-lime in
-   light è #4C7A00, che il round 7 aveva scelto proprio per «la parola
-   evidenziata dell'hero su carta». Misurato sul fondo vero (#F3EDDC, non
-   bianco): 4,39:1 — sopra il 3:1 che l'AA chiede a 84px, che è testo grande.
-   In scuro resta il gradiente, misurato 11,7:1 per l'occhiello e 16:1 per la
-   nota sullo stesso fondo. */
-:root[data-theme="light"] .br-headline__accent {
-  background: none;
-  color: var(--am-lime);
-  -webkit-text-fill-color: currentColor;
-}
-
-/* ── Il rail: hero a sinistra, prodotto vero a destra ───────────────── */
-.br-homerail {
-  display: grid;
-  grid-template-columns: minmax(260px, 26%) minmax(0, 1fr);
-  gap: 26px;
-  align-items: start;
-}
-
-@media (max-width: 1150px) {
-  .br-fields { gap: 10px; }
-  .br-hp { min-height: 520px; }
-}
-@media (max-width: 900px) {
-  .br-homerail { grid-template-columns: 1fr; }
-  .br-hp { min-height: 420px; }
-  .br-hp__title { font-size: clamp(38px, 9vw, 56px); }
-  /* Sotto i 900 la nota di spalla non ha più colonna: scende sotto il titolo
-     e si allinea a sinistra con lui, invece di restare appesa a destra. */
-  .br-headline { flex-direction: column; align-items: flex-start; gap: 14px; }
-  .br-headline__note { text-align: left; }
-}
 @media (max-width: 780px) {
-  .br-fields { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   /* #MOBILE-0923 — «BASKETBAL». Il nome è `clamp(30px, 3.2vw, 43px)`: sotto i
      ~940px il vw non conta più e il minimo resta fisso a 30px, ma la tile no —
      su due colonne @390px è larga 148px, cioè 112 di testo al netto dei 18 di
@@ -3508,14 +2746,7 @@ a.br-field:hover .br-field__img, button.br-field:hover .br-field__img { transfor
      colonna (a 26,5px ne misurava esattamente 118 e andava a capo sull'ultima
      lettera — «BASKETBAL / L», che è peggio del taglio). Misurato con
      canvas.measureText sul font vero, non a occhio. */
-  .br-field__name { font-size: clamp(20px, 6.2vw, 30px); overflow-wrap: anywhere; }
-  .br-field__kicker { left: 14px; top: 16px; max-width: calc(100% - 75px); }
-  .br-field__icon { right: 13px; top: 13px; width: 42px; height: 42px; }
   .br-row { grid-template-columns: 78px minmax(0, 1fr) 62px 12px; gap: 12px; padding: 13px 14px; }
-  .br-row__league { display: none; }
-  .br-row__teams { font-size: 15px; }
-  .br-row__prob b { font-size: 24px; }
-  .br-dd__body { flex-wrap: wrap; gap: 8px 12px; }
 }
 
 /* #MOBILE-0923 — «Upcoming matches» non diceva contro chi.
@@ -3535,17 +2766,11 @@ a.br-field:hover .br-field__img, button.br-field:hover .br-field__img { transfor
    `grid-template-columns` con la stessa specificità. A parità di specificità
    vince l'ultimo dichiarato nel file — scritto prima, questo fix veniva
    sovrascritto in silenzio e il nome restava a 78px. (Non si vedeva
-   iniettando la regola nel browser: uno <style> aggiunto in coda al documento
+   iniettando la regola nel browser: uno \3c style> aggiunto in coda al documento
    scavalca sempre l'ordine del foglio compilato. Lezione: una media query di
    soglia più bassa va verificata NEL file, non solo in pagina.) */
 @media (max-width: 480px) {
   .br-row { grid-template-columns: minmax(0, 1fr) auto 12px; gap: 2px 10px; padding: 12px 14px; }
-  .br-row__when { grid-column: 1; grid-row: 1; }
-  .br-row__when span { display: inline; }
-  .br-row__when span + span::before { content: " · "; }
-  .br-row__teams { grid-column: 1; grid-row: 2; }
-  .br-row__prob { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
-  .br-row__go { grid-column: 3; grid-row: 1 / span 2; }
 }
 
 /* L'occhiello sopra il titolo di sezione (round 7): il riferimento ne ha uno
@@ -3650,24 +2875,6 @@ a.br-field:hover .br-field__img, button.br-field:hover .br-field__img { transfor
    * `min-width: 9ch` già dichiarati restano: la lega continua a cedere spazio
    * al chip dello sport quando serve, non lo ruba. */
   .br-chip[data-kind="league"] { max-width: 100%; }
-
-  /* ── 5. Anche il pavimento TIPOGRAFICO arriva ai `.br-*` ─────────────────
-   * Stessa storia del §2, sull'altro asse. app/mobile.css §1 fissa a 11px il
-   * minimo per un'etichetta su telefono («sotto gli 11px non si legge: si
-   * indovina»), e per la stessa doppia ragione — classi nuove, foglio
-   * importato prima — non arrivava alla famiglia del restyling. Misurato
-   * @390: l'etichetta sotto la percentuale delle righe partita e i due testi
-   * delle tile sport della Home stavano a 10px.
-   * NON sono in lista, e volutamente:
-   *   · `.br-crest` (7px) — le due iniziali dentro un disco da 22px: alzarle
-   *     le farebbe uscire dal disco, ed è un segno di identità, non un testo
-   *     che si legge;
-   *   · `.lang-dd-caret` (9px) — è il triangolino «▾», decorazione pura. */
-  .br-row__prob small,  /* 10px · «model» sotto l'88% di ogni riga */
-  .br-field__kicker,    /* 10px · «01 FOOTBALL» sulle tile «Scegli il tuo campo» */
-  .br-field__soon {     /* 10px · «In arrivo» sulle tile senza partite */
-    font-size: 11px;
-  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════

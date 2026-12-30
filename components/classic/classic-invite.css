@@ -1,6 +1,5 @@
-/* components/classic/classic-invite.css — #CLASSIC-INVITE-1014 · la tab Invita a flag acceso.
-   Caricato SOLO da ClassicInvite.tsx, che il desk monta solo a build con
-   NEXT_PUBLIC_CLASSIC=1: a flag spento questo foglio non entra nel build.
+/* components/classic/classic-invite.css — #CLASSIC-INVITE-1014 · la tab Invita.
+   Caricato SOLO da ClassicInvite.tsx.
 
    Stesso vocabolario di classic-plans.css: un punto focale (il pannello del
    link, panel-2, l'unica CTA lime), il resto in toni più quieti (panel, poi

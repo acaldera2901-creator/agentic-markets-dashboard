@@ -19,7 +19,6 @@ import LangDropdown from "@/components/LangDropdown";
 import { IconSignIn, IconRegister } from "@/components/ui/icons";
 import { SiteFooter } from "@/components/SiteFooter";
 import ClassicChrome from "@/components/classic/ClassicChrome"; // #CLASSIC-COVERAGE-1014
-import { CLASSIC } from "@/lib/classic/flag";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { LiveChat } from "@/components/LiveChat";
 import { HomeAuthModal, type HomeAuthIntent } from "@/components/auth/HomeAuthModal";
@@ -40,7 +39,7 @@ const TennisMatchCard = dynamic(
 );
 
 type Lang = "it" | "en" | "es" | "fr" | "ru";
-// #CLASSIC-COVERAGE-1014 — etichetta del nastro (a flag acceso, via data-label → CSS attr())
+// #CLASSIC-COVERAGE-1014 — etichetta del nastro (via data-label → CSS attr())
 const TAPE_LABEL: Record<Lang, string> = { it: "Edge · dati d’esempio", en: "Edge · sample data", es: "Edge · datos de ejemplo", fr: "Edge · données d’exemple", ru: "Edge · примеры данных" };
 const LANGS: Lang[] = ["en", "it", "es", "fr", "ru"];
 
@@ -368,9 +367,9 @@ function rowFromPrediction(p: PredApiRow): ScanRow | null {
 // Non sono claim sui risultati: matchup neutri, edge plausibili decrescenti.
 // #CLASSIC-COVERAGE-1014 — il sito classic non scrive in MAIUSCOLO: stringhe come
 // «MOTORE DI PROBABILITÀ · NON UN BOOKMAKER» o «COME SI LEGGE UNA SCHEDA» sono
-// maiuscole nel SORGENTE (text-transform non le toglie). A flag acceso si passano
+// maiuscole nel SORGENTE (text-transform non le toglie). Si passano
 // in «Prima maiuscola, resto minuscolo»; le sigle di 2-3 lettere (PRO, FAQ, 18+)
-// e le stringhe non tutte maiuscole restano com'erano. A flag spento: identità.
+// e le stringhe non tutte maiuscole restano com'erano.
 const soften = (() => {
   const cache = new WeakMap<object, unknown>();
   const one = (s: string) => (s.length > 3 && /[A-ZÀ-Ú]/.test(s) && s === s.toUpperCase()
@@ -386,12 +385,12 @@ const soften = (() => {
     }
     return x; // funzioni e numeri invariati
   };
-  return <T,>(x: T): T => (CLASSIC ? (walk(x) as T) : x);
+  return <T,>(x: T): T => walk(x) as T;
 })();
 
 // #CLASSIC-COVERAGE-1014 — in italiano i prezzi si scrivono «14,99», non «14.99»: il
-// popup della Home già lo faceva, la landing no. Solo nei TESTI della landing a flag
-// acceso (non tocca importi né piani: cambia solo il separatore mostrato).
+// popup della Home già lo faceva, la landing no. Solo nei TESTI della landing
+// (non tocca importi né piani: cambia solo il separatore mostrato).
 const itNums = (() => {
   const cache = new WeakMap<object, unknown>();
   const one = (s: string) => s.replace(/(\d)\.(\d{2})(?!\d)/g, "$1,$2");
@@ -406,11 +405,11 @@ const itNums = (() => {
     }
     return x;
   };
-  return <T,>(x: T, lang: string): T => (CLASSIC && lang === "it" ? (walk(x) as T) : x);
+  return <T,>(x: T, lang: string): T => (lang === "it" ? (walk(x) as T) : x);
 })();
-const priceText = (n: number | string, lang: string) => (CLASSIC && lang === "it" ? String(n).replace(".", ",") : String(n));
+const priceText = (n: number | string, lang: string) => (lang === "it" ? String(n).replace(".", ",") : String(n));
 
-// Etichette dello scanner (a flag acceso, nella lingua della pagina; a flag spento restano quelle inglesi)
+// Etichette dello scanner (nella lingua della pagina)
 const SCAN_L: Record<Lang, { head: string; scanning: (n: number) => string; football: string; tennis: string; wc: string; won: string; lost: string; mdl: string; mkt: string; tm: string; tk: string; foot: [string, string, string] }> = {
   it: { head: "Edge scanner", scanning: (n) => `Analisi di ${n} partite`, football: "Calcio", tennis: "Tennis", wc: "Mondiali", won: "Vinta", lost: "Persa", mdl: "Mod.", mkt: "Mer.", tm: "modello", tk: "mercato", foot: ["Edge = probabilità del modello − probabilità implicita del mercato. Sotto la nostra soglia di confidenza mostriamo", "«nessun favorito chiaro»", "invece di forzare una pick."] },
   en: { head: "Edge scanner", scanning: (n) => `Scanning ${n} fixtures`, football: "Football", tennis: "Tennis", wc: "World Cup", won: "Won", lost: "Lost", mdl: "Mdl", mkt: "Mkt", tm: "model", tk: "mkt", foot: ["Edge = model probability − market-implied probability. Below our confidence floor we show", "“no clear favourite”", "instead of forcing a pick."] },
@@ -801,7 +800,6 @@ export default function LandingPage() {
   // #CLASSIC-COVERAGE-1014 — la lingua scelta nella barra del sito (ClassicChrome)
   // arriva qui come evento: senza, la barra diceva «IT» e la pagina restava in EN.
   useEffect(() => {
-    if (!CLASSIC) return;
     const sync = () => {
       try {
         const sl = localStorage.getItem("agentic-lang");
@@ -843,10 +841,10 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* #CLASSIC-COVERAGE-1014 — a flag acceso la testata è la stessa delle altre
+      {/* #CLASSIC-COVERAGE-1014 — la testata è la stessa delle altre
           pagine fuori dal desk (nav del sito); la propria (.lp-nav) si nasconde
           da CSS. Le CTA della pagina aprono ancora la sua modale di accesso. */}
-      {CLASSIC && <ClassicChrome syncHtmlLang />}
+      <ClassicChrome syncHtmlLang />
 
       {/* ── Topnav ─────────────────────────────────────────────── */}
       <header className="lp-nav">
@@ -918,7 +916,7 @@ export default function LandingPage() {
           </Link>
           <Link href="/predictions?sport=all" className="v-sportbtn v-sportbtn--live">
             <span className="dot" aria-hidden="true" />
-            {CLASSIC ? "Live" : "LIVE"}
+            Live
           </Link>
         </div>
       </nav>
@@ -930,10 +928,10 @@ export default function LandingPage() {
 
       {/* ── Edge tape (marquee decorativo, aria-hidden) — dati esempio (stesso set
            FTC-safe del terminale), mai spacciati per claim reali. ── */}
-      <div className="v-tape" aria-hidden="true" data-label={CLASSIC ? TAPE_LABEL[lang] : undefined}>
+      <div className="v-tape" aria-hidden="true" data-label={TAPE_LABEL[lang]}>
         <div className="v-tape-track">
           {[...SCAN_EXAMPLE_ROWS, ...SCAN_EXAMPLE_ROWS].map((r, i) => (
-            <span key={i}><em>{r.match}</em> · {CLASSIC ? sl.tm : "model"} {r.model} · {CLASSIC ? sl.tk : "mkt"} {r.market} · <span className="up">+{r.edge.toFixed(1)}</span></span>
+            <span key={i}><em>{r.match}</em> · {sl.tm} {r.model} · {sl.tk} {r.market} · <span className="up">+{r.edge.toFixed(1)}</span></span>
           ))}
         </div>
       </div>
@@ -962,16 +960,16 @@ export default function LandingPage() {
         </div>
         <figure className="v-scan" aria-label="Edge Scanner">
           <figcaption className="v-scan-head">
-            <span className="live"><span className="v-pulse" />{CLASSIC ? sl.head : "EDGE SCANNER"}</span>
-            <span>· {CLASSIC ? (scanLive ? t.waScanLive : t.waScanExample) : (scanLive ? t.waScanLive.toUpperCase() : t.waScanExample.toUpperCase())}</span>
-            <span className="tag">{CLASSIC ? (scanLive && scanCounts ? sl.scanning(scanCounts.events) : t.waScanning) : (scanLive && scanCounts ? `SCANNING ${scanCounts.events} FIXTURES` : t.waScanning.toUpperCase())}</span>
+            <span className="live"><span className="v-pulse" />{sl.head}</span>
+            <span>· {scanLive ? t.waScanLive : t.waScanExample}</span>
+            <span className="tag">{scanLive && scanCounts ? sl.scanning(scanCounts.events) : t.waScanning}</span>
           </figcaption>
-          <div className="v-scan-cols"><span>{t.waColMatch}</span><span>{CLASSIC ? sl.mdl : "Mdl"}</span><span>{CLASSIC ? sl.mkt : "Mkt"}</span><span>{t.waReadEdge}</span><span /></div>
+          <div className="v-scan-cols"><span>{t.waColMatch}</span><span>{sl.mdl}</span><span>{sl.mkt}</span><span>{t.waReadEdge}</span><span /></div>
           {scanLive ? (
             <div className="v-scan-row">
               <span className="fx">
                 <SportIcon sport={scanLive.glyph === "trophy" ? "worldcup" : scanLive.glyph === "tball" ? "tennis" : "football"} size={16} variant="sm" />
-                <span className="nm">{scanLive.match}<small>{scanLive.glyph === "trophy" ? (CLASSIC ? sl.wc : "WORLD CUP") : scanLive.glyph === "tball" ? (CLASSIC ? sl.tennis : "TENNIS") : (CLASSIC ? sl.football : "FOOTBALL")}</small></span>
+                <span className="nm">{scanLive.match}<small>{scanLive.glyph === "trophy" ? sl.wc : scanLive.glyph === "tball" ? sl.tennis : sl.football}</small></span>
               </span>
               <span className="md">{scanLive.model}</span>
               <span className="mk">{scanLive.market}</span>
@@ -983,7 +981,7 @@ export default function LandingPage() {
             <div className="v-scan-row" key={r.match}>
               <span className="fx">
                 <SportIcon sport={r.glyph === "trophy" ? "worldcup" : r.glyph === "tball" ? "tennis" : "football"} size={16} variant="sm" />
-                <span className="nm">{r.match}<small>{r.glyph === "trophy" ? (CLASSIC ? sl.wc : "WORLD CUP") : r.glyph === "tball" ? (CLASSIC ? sl.tennis : "TENNIS") : (CLASSIC ? sl.football : "FOOTBALL")}</small></span>
+                <span className="nm">{r.match}<small>{r.glyph === "trophy" ? sl.wc : r.glyph === "tball" ? sl.tennis : sl.football}</small></span>
                 <span className="tag-ex">{t.waTagExample}</span>
               </span>
               <span className="md">{r.model}</span>
@@ -993,7 +991,7 @@ export default function LandingPage() {
             </div>
           ))}
           <div className="v-scan-foot">
-            <b>{scanLive && scanCounts ? t.waFootEvents(scanCounts.events, scanCounts.withEdge) + " · " : ""}{CLASSIC ? sl.foot[0] : "Edge = model probability − market-implied probability. Below our confidence floor we show"}</b> <span style={{ color: "var(--v-muted)" }}>{CLASSIC ? sl.foot[1] : <>&ldquo;no clear favourite&rdquo;</>}</span> <b>{CLASSIC ? sl.foot[2] : "instead of forcing a pick."}</b>
+            <b>{scanLive && scanCounts ? t.waFootEvents(scanCounts.events, scanCounts.withEdge) + " · " : ""}{sl.foot[0]}</b> <span style={{ color: "var(--v-muted)" }}>{sl.foot[1]}</span> <b>{sl.foot[2]}</b>
           </div>
         </figure>
       </div>
@@ -1064,7 +1062,7 @@ export default function LandingPage() {
                 {proofRows.map((r, i) => (
                   <div className="v-wrow" key={i}>
                     <span className="fx">{r.name}{r.comp ? <span className="sp">{r.comp}</span> : null}</span>
-                    <span className={`res ${r.result}`}>{r.result === "won" ? (CLASSIC ? sl.won : "WON") : (CLASSIC ? sl.lost : "LOST")}</span>
+                    <span className={`res ${r.result}`}>{r.result === "won" ? sl.won : sl.lost}</span>
                   </div>
                 ))}
               </>
@@ -1222,9 +1220,9 @@ export default function LandingPage() {
       {(() => {
         const camp = pickCampaign("landing", "anon");
         // #CLASSIC-COVERAGE-1014 — il billboard è un creativo col testo inglese cotto
-        // nei pixel (creativeFor lo risolve anche senza `creative`): fuori dall'inglese,
-        // a flag acceso, la pagina chiude senza (le sue CTA e il footer bastano).
-        if (CLASSIC && lang !== "en") return null;
+        // nei pixel (creativeFor lo risolve anche senza `creative`): fuori dall'inglese
+        // la pagina chiude senza (le sue CTA e il footer bastano).
+        if (lang !== "en") return null;
         return camp ? (
           <section className="lp-house">
             <HouseBanner campaign={camp} lang={lang} />

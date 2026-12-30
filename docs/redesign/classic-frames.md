@@ -1,6 +1,6 @@
 # Classic · via le cornici (Fase A) — #CLASSIC-CARD-1008
 
-Decisione di Andrea (REGOLE-CLASSIC.md, 08/10): **mai cornici da nessuna parte**. La separazione la fanno lo spazio, il tono di sfondo e la lastra blu sul navy. Tutto vive dietro il flag di build `NEXT_PUBLIC_CLASSIC=1`: `app/layout.tsx` scrive `html[data-frames="off"]` solo allora, e ogni regola del filone è scritta sotto quell'attributo. A flag spento nessuna combacia.
+Decisione di Andrea (REGOLE-CLASSIC.md, 08/10): **mai cornici da nessuna parte**. La separazione la fanno lo spazio, il tono di sfondo e la lastra blu sul navy. È l'unico design del sito: `app/layout.tsx` scrive sempre `html[data-frames="off"]`, e ogni regola del filone è scritta sotto quell'attributo.
 
 ## Come è fatto
 

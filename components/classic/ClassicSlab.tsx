@@ -26,9 +26,9 @@
 // prezzo partner. Partita iniziata: nessun prezzo pre-match (card-view
 // `finish`), resta il ripiego. Geo bloccata (fail-closed): nessun link.
 //
-// Rende la STESSA interfaccia di PredictionCard (props identiche): la sceglie
-// PredictionCard quando NEXT_PUBLIC_CLASSIC=1, così ogni chiamante — lobby,
-// elenco calcio/tennis, World Cup — riceve la scheda nuova senza toccarlo.
+// Rende la STESSA interfaccia di PredictionCard (props identiche): la monta
+// PredictionCard, così ogni chiamante — lobby, elenco calcio/tennis, World Cup —
+// riceve questa scheda senza conoscerla.
 import Link from "next/link";
 import { useId, useState } from "react";
 import { Crest } from "@/components/ui/Crest";
