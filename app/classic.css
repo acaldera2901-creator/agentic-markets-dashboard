@@ -1,8 +1,7 @@
 /* app/classic.css — #CLASSIC-CARD-1008 · il redesign «classic» (REGOLE-CLASSIC.md, Andrea 08/10)
    ─────────────────────────────────────────────────────────────────────────────
    Tutto qui dentro vive sotto html[data-frames="off"], che app/layout.tsx scrive
-   SOLO quando il build ha NEXT_PUBLIC_CLASSIC=1. A flag spento nessuna regola di
-   questo file combacia con niente: il sito è quello di main.
+   sempre.
 
    Due metà:
    1. Fase A — via le cornici. Le 547 regole-cornice dei quattro CSS sono spente
@@ -117,7 +116,7 @@ html[data-frames="off"] .book-main { overflow: clip; }
 /* ═══ Fase C · la tipografia del PDF (#CLASSIC-ROOBET-1013, Design Review 12/10, opzione C)
    Fira Sans Condensed per hero e titoli, IBM Plex Sans per navigazione, testo,
    controlli e scheda. I nomi delle famiglie arrivano da ClassicStyles.tsx
-   (next/font, caricato SOLO a flag acceso) nelle variabili --cl-font-head e
+   (next/font) nelle variabili --cl-font-head e
    --cl-font-ui; qui si rimappano i token del sistema, così ogni pagina cliente
    cambia voce in un colpo solo. Il numero grande della
    probabilità usa Mona Sans 900 a larghezza 112 (OFL, --cl-font-prob-face) al

@@ -2,16 +2,14 @@
 // components/classic/ClassicStyles.tsx — #CLASSIC-INT-1008 · #CLASSIC-ROOBET-1013
 //
 // I due CSS del filone «classic» (via le cornici + scheda Slab). Stanno qui e
-// non in app/layout.tsx perché il layout li carica con un import DINAMICO sotto
-// il flag di build: a flag spento il bundler toglie l'import e i ~100 KB non
-// entrano nel build (misurato: con l'import statico ogni pagina di main portava
-// un foglio in più, render-blocking, e l'HTML non era più quello di main).
+// non in app/layout.tsx perché il layout li carica con un import DINAMICO:
+// l'ordine dei fogli rispetto a quelli del layout dipende da questo, non
+// trasformarlo in un import statico senza rimisurare la cascata.
 //
 // #CLASSIC-ROOBET-1013 — I FONT DEL PDF (Design Review 12/10, opzione C):
 // Fira Sans Condensed per hero e titoli, IBM Plex Sans per navigazione, testo,
-// controlli e scheda. Si caricano QUI, non nel layout, per la stessa ragione dei
-// CSS: `next/font` va chiamato a livello di modulo, e un modulo che il layout
-// importa solo a flag acceso tiene i font fuori dal build di main. Il layout non
+// controlli e scheda. Si caricano QUI, non nel layout, accanto ai CSS
+// che li usano: `next/font` va chiamato a livello di modulo. Il layout non
 // può mettere la classe sull'<html> (non conosce questo modulo), quindi il nome
 // della famiglia passa per due variabili scritte su :root — le stesse che
 // app/classic.css legge per sovrascrivere --am-font-ui / --am-font-display.

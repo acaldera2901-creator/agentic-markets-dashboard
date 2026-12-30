@@ -467,8 +467,7 @@ button:disabled {
 
 /* Hero eyebrow → ambra (highlight puntuale, spec §3.3). Scoped ai contesti hero. */
 .portfolio-hero .eyebrow,
-.portfolio-balance .eyebrow,
-.plans-hero .eyebrow {
+.portfolio-balance .eyebrow {
   color: var(--am-amber);
 }
 
@@ -1255,12 +1254,6 @@ button:disabled {
 
 /* ── Plans view ──────────────────────────────────────────────── */
 
-.plans-view {
-  display: grid;
-  gap: 14px;
-}
-
-.plans-hero,
 .plan-card,
 .plan-flow {
   border: 1px solid var(--am-line);
@@ -1269,28 +1262,6 @@ button:disabled {
   box-shadow: inset 0 1px 0 var(--am-hi), 0 1px 1px rgba(0,0,0,0.5), 0 2px 6px -2px rgba(0,0,0,0.4);
 }
 
-.plans-hero {
-  min-height: 128px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  border-left: 2px solid var(--am-coral);
-}
-
-.plans-hero h3 {
-  margin: 4px 0 0;
-  color: var(--text);
-  font-size: clamp(1.45rem, 2.4vw, 2.15rem);
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-}
-
-.plans-hero span,
-.plan-description,
-.plan-core-line em,
 .plan-flow em {
   color: var(--muted);
   font-size: 13px;
@@ -1298,42 +1269,10 @@ button:disabled {
   font-style: normal;
 }
 
-.plans-hero span {
-  display: block;
-  max-width: 760px;
-  margin-top: 10px;
-  text-wrap: balance;
-}
-
-.plans-hero button,
-.plan-action {
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--am-coral-b);
-  border-radius: 8px;
-  background: var(--am-coral-dim);
-  color: var(--am-coral);
-  font-weight: 700;
-  transition: background .15s, color .15s, border-color .15s, opacity .15s;
-}
-.plans-hero button:hover:not(:disabled),
-.plan-action:hover:not(:disabled):not(.is-premium) { background: var(--am-coral); color: var(--am-bg); }
-
-.plans-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
 .plan-card {
   padding: 18px;
   display: grid;
   gap: 16px;
-}
-
-.plan-card.is-premium {
-  border-color: var(--am-coral-b);
-  box-shadow: inset 0 1px 0 var(--am-hi), 0 0 0 1px var(--am-coral-dim), 0 2px 6px -2px rgba(0,0,0,0.4);
 }
 
 .plan-card-head {
@@ -1367,99 +1306,6 @@ button:disabled {
   text-transform: uppercase;
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
-
-.is-premium .plan-card-head > span {
-  border-color: var(--am-coral-b);
-  background: var(--am-coral-dim);
-  color: var(--am-coral);
-}
-
-.plan-description {
-  margin: 0;
-}
-
-.plan-core-line {
-  min-height: 72px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--am-inset);
-}
-
-.plan-core-line strong {
-  display: block;
-  color: var(--text);
-  font-size: 1.25rem;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.plan-core-line em {
-  display: block;
-  margin-top: 8px;
-}
-
-.plan-feature-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-feature-list li {
-  min-height: 40px;
-  padding: 8px 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--am-inset);
-}
-
-.plan-feature-list li span {
-  min-width: 38px;
-  min-height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  background: var(--am-coral-dim);
-  color: var(--am-coral);
-  font-size: 9px;
-  font-weight: 900;
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.plan-feature-list li strong {
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.35;
-  font-weight: 650;
-}
-
-.plan-feature-list li.is-locked {
-  opacity: 0.62;
-}
-
-.plan-feature-list li.is-locked span {
-  background: var(--am-inset);
-  color: var(--am-muted-2);
-}
-
-.plan-action {
-  width: 100%;
-  justify-content: center;
-}
-
-.plan-action.is-premium {
-  border-color: var(--am-coral);
-  background: var(--am-coral);
-  color: var(--am-bg);
-}
-.plan-action.is-premium:hover:not(:disabled) { filter: brightness(1.06); }
 
 .plan-flow {
   padding: 14px;
@@ -2579,8 +2425,7 @@ button:disabled {
   gap: 16px;
 }
 
-.client-area-hero,
-.client-account-summary {
+.client-area-hero {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--am-coral-b);
@@ -2625,71 +2470,6 @@ button:disabled {
 }
 .client-area-hero button:hover,
 .client-area-footer button:hover { background: var(--am-coral); color: var(--am-bg); }
-
-.client-account-summary {
-  display: grid;
-  gap: 14px;
-}
-
-.client-account-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.client-account-main h3 {
-  margin: 2px 0 4px;
-  color: var(--text);
-  font-size: 1.25rem;
-}
-
-.client-account-main span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.client-account-kpis {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.client-account-kpis article {
-  min-height: 76px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--am-inset);
-  display: grid;
-  align-content: space-between;
-  gap: 8px;
-}
-
-.client-account-kpis span {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.client-account-kpis strong {
-  color: var(--text);
-  font-size: 14px;
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.client-account-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--am-line);
-  border-radius: 8px;
-  background: var(--am-inset);
-  color: var(--am-muted);
-  font-size: 12px;
-}
 
 .client-area-footer {
   padding: 0 0 8px;
@@ -2778,14 +2558,11 @@ button:disabled {
 }
 
 .client-dashboard-section .portfolio-hero,
-.client-dashboard-section .plans-hero,
 .client-dashboard-section .client-callout {
   display: none;
 }
 
 .client-dashboard-section .portfolio-view,
-.client-dashboard-section .plans-view,
-.client-dashboard-section .settings-view,
 .client-dashboard-section .client-status {
   gap: 12px;
 }
@@ -2878,40 +2655,13 @@ button:disabled {
 
 /* ── Payments / settings ────────────────────────────────────── */
 
-.crypto-pay-box {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--am-inset);
-}
-
-.crypto-pay-box > div:first-child span,
-.wallet-line span,
-.crypto-pay-box label span,
-.settings-panel label span {
+.wallet-line span {
   color: var(--muted-2);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.crypto-pay-box strong {
-  display: block;
-  margin-top: 5px;
-  color: var(--text);
-  font-size: 1.1rem;
-}
-
-.crypto-pay-box em {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  font-style: normal;
 }
 
 .wallet-line {
@@ -2929,36 +2679,6 @@ button:disabled {
   background: rgba(245,158,11,0.06);
   font-size: 12px;
 }
-
-.crypto-pay-box label,
-.settings-panel label {
-  display: grid;
-  gap: 6px;
-}
-
-.crypto-pay-box input,
-.settings-panel input,
-.settings-panel select {
-  width: 100%;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--am-inset);
-  color: var(--text);
-  padding: 0 10px;
-  outline: none;
-}
-
-.crypto-pay-box button {
-  min-height: 40px;
-  border: 1px solid var(--am-coral-b);
-  border-radius: 8px;
-  background: var(--am-coral-dim);
-  color: var(--am-coral);
-  font-weight: 700;
-  transition: background .15s, color .15s, border-color .15s, opacity .15s;
-}
-.crypto-pay-box button:not(:disabled):hover { background: var(--am-coral); color: var(--am-bg); }
 
 .price-line {
   min-height: 58px;
@@ -2983,68 +2703,11 @@ button:disabled {
   font-size: 12px;
 }
 
-.settings-view {
-  display: grid;
-  gap: 14px;
-}
-
-.settings-panel,
-.settings-empty {
-  padding: 16px;
-  border: 1px solid var(--am-line);
-  border-radius: 12px;
-  background: var(--am-panel);
-  box-shadow: inset 0 1px 0 var(--am-hi), 0 1px 1px rgba(0,0,0,0.5), 0 2px 6px -2px rgba(0,0,0,0.4);
-}
-
-.settings-panel.is-locked {
-  opacity: 0.72;
-}
-
-.settings-panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.settings-panel-head h3,
-.settings-empty h3 {
-  margin: 4px 0 0;
-  color: var(--text);
-  font-size: 1.3rem;
-  line-height: 1;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-}
-
-.settings-panel-head > span {
-  min-height: 26px;
-  padding: 0 9px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--am-line);
-  border-radius: 999px;
-  color: var(--am-muted);
-  background: var(--am-inset);
-  font-size: 10px;
-  font-weight: 900;
-  text-transform: uppercase;
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
 .settings-copy {
   margin: -4px 0 14px;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
-}
-
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
 }
 
 .settings-notification-list {
@@ -3082,36 +2745,6 @@ button:disabled {
 
 .settings-notification-list button.is-on strong {
   color: var(--am-coral);
-}
-
-.settings-save,
-/* #UI-CTA-SIZE-0623: da sloggati il bottone "Crea profilo" dell'empty-state
-   rendeva sovradimensionato (a tutta larghezza). Lo riporto a una CTA normale:
-   larghezza auto, allineato a sinistra, padding/font coerenti con gli altri
-   bottoni primari. */
-.settings-empty button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: flex-start;
-  width: auto;
-  min-height: 38px;
-  margin-top: 12px;
-  padding: 0 18px;
-  font-size: 13px;
-  border: 1px solid var(--am-coral);
-  border-radius: 8px;
-  background: var(--am-coral);
-  color: var(--am-bg);
-  font-weight: 700;
-  transition: filter .15s;
-}
-.settings-save:hover:not(:disabled),
-.settings-empty button:hover:not(:disabled) { filter: brightness(1.06); }
-
-.settings-panel input:disabled,
-.settings-panel select:disabled {
-  opacity: 0.46;
 }
 
 /* ── Market section ──────────────────────────────────────────── */
@@ -3734,11 +3367,9 @@ button:disabled {
 
   .portfolio-balance,
   .portfolio-grid,
-  .plans-grid,
   .plan-flow,
   .why-grid,
-  .profile-panel,
-  .settings-grid {
+  .profile-panel {
     grid-template-columns: 1fr;
   }
 
@@ -3816,7 +3447,6 @@ button:disabled {
   }
 
   .portfolio-hero,
-  .plans-hero,
   .client-area-hero {
     align-items: flex-start;
     flex-direction: column;
@@ -3852,13 +3482,11 @@ button:disabled {
   .odds-grid.tennis,
   .ticket-summary,
   .client-summary-strip,
-  .client-account-kpis,
   .client-dashboard-overview,
   .client-status-grid,
   .client-status-grid.compact,
   .portfolio-stat-strip,
   .portfolio-bet-row,
-  .settings-grid,
   .settings-notification-list,
   .support-form {
     grid-template-columns: 1fr;
@@ -4511,16 +4139,6 @@ button:disabled {
   background: var(--am-coral-dim);
 }
 
-/* Account tab (UI-ACCOUNT-UNIFY-1) — wrapper + segmented sub-nav. */
-.account-tab {
-  display: grid;
-  gap: 16px;
-}
-
-.account-subnav {
-  flex-wrap: wrap;
-}
-
 /* Account redesign (#ACCOUNT-REDESIGN-1): pane = profilo + impostazioni +
    logout + aiuto, impilati con lo stesso ritmo verticale della scheda. */
 .account-pane {
@@ -4528,49 +4146,7 @@ button:disabled {
   gap: 16px;
 }
 
-/* FAQ + Assistenza collassabili in fondo alla scheda Account. */
-.account-help-footer {
-  display: grid;
-  gap: 8px;
-  margin-top: 4px;
-}
-.account-help-acc {
-  border: 1px solid var(--am-line);
-  border-radius: 12px;
-  background: var(--am-panel);
-  overflow: hidden;
-}
-.account-help-acc > summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 14px 16px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--am-text);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.account-help-acc > summary::-webkit-details-marker { display: none; }
-.account-help-acc > summary::after {
-  content: "+";
-  color: var(--am-coral);
-  font-size: 18px;
-  line-height: 1;
-}
-.account-help-acc[open] > summary::after { content: "–"; }
-.account-help-acc > summary:hover { color: var(--am-coral); }
-.account-help-acc > :not(summary) { padding: 0 16px 16px; }
-
 /* ── Client Area & Plans ─────────────────────────────────────── */
-
-.plans-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
 
 /* NOTE: duplicate .plan-card declaration (canonical block ~1066). This later
    rule wins border/background by cascade, so it carries the sleek-coral
@@ -4727,7 +4303,6 @@ button:disabled {
   .portal-ad-col {
     display: none;
   }
-  .plans-grid-3,
   .partner-grid {
     grid-template-columns: 1fr;
   }
@@ -7226,13 +6801,6 @@ button:disabled {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .am-surface:hover { border-color: var(--am-line-2); }
-/* Inset/recessed variant — for nested rows, inputs groups, segmented areas. */
-.am-surface-inset {
-  background: var(--am-inset);
-  border: 1px solid var(--am-line);
-  border-radius: 10px;
-  box-shadow: inset 0 1px 0 var(--am-hi);
-}
 
 /* ==========================================================================
    MATCH BUILDER (.mb-*) — sleek-coral redesign (branch ui/history-settings-mb)
@@ -8751,18 +8319,6 @@ button:disabled {
 }
 
 /* ── Rich cards (#REDESIGN-PA-1) — base "vetro" + glow + watermark, theme-aware via --am-* ── */
-.am-card {
-  position: relative; border: 1px solid var(--am-line); border-radius: 14px; overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 50% -10%, rgba(255,255,255,.035), transparent 60%),
-    linear-gradient(180deg, color-mix(in srgb, var(--am-panel) 92%, #fff 8%), var(--am-panel));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 2px rgba(0,0,0,.35);
-}
-.am-card::after { /* dot-grid sottile sfumato verso il basso */
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-  background-image: radial-gradient(rgba(127,127,127,.10) 1px, transparent 1px); background-size: 13px 13px;
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%);
-}
 .am-card-glow { border-color: var(--am-coral-b);
   background:
     radial-gradient(90% 120% at 0% 0%, var(--am-coral-dim), transparent 55%),
@@ -8773,18 +8329,10 @@ button:disabled {
   content: ""; position: absolute; width: 160px; height: 160px; right: -50px; bottom: -70px; border-radius: 50%;
   background: radial-gradient(closest-side, var(--am-coral-dim), transparent); filter: blur(6px); pointer-events: none;
 }
-.am-card > * { position: relative; z-index: 1; }
 /* NB: RINOMINATE .am-cardwm* — .am-wm è GIÀ il wordmark del logo brand (collisione → logo sparito, fix) */
 .am-cardwm { position: absolute; right: -16px; bottom: -22px; opacity: .13; pointer-events: none; transform: rotate(-6deg); z-index: 0; }
 .am-cardwm-img { width: 128px; height: 128px; background: center / contain no-repeat; }
 .am-cardwm-glyph { font-size: 80px; line-height: 1; font-weight: 800; }
-
-/* Account pane — bento 2-col (piano a sx, impostazioni a dx, logout/help in basso) */
-.account-bento { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
-.account-bento .ab-help { grid-column: 1 / -1; }
-@media (max-width: 760px) {
-  .account-bento { grid-template-columns: 1fr; }
-}
 
 /* ── Mobile bottom tab bar (#MOBILE-1) — solo ≤760px, desktop invariato ── */
 .am-bottomnav { display: none; }
@@ -9569,9 +9117,7 @@ button:disabled {
    ────────────────────────────────────────────────────────────────────────── */
 
 /* -- pannelli grandi: chamfer bordo chiuso -- */
-.plans-hero,
 .plan-flow,
-.plans-grid-3 > .plan-card,
 .mb-slip-col > .am-surface,
 .legal-sheet,
 .reset-card {
@@ -9590,21 +9136,17 @@ button:disabled {
 }
 /* accent coral: Pro (piano consigliato) + slip attiva (inline borderColor presente
    solo con ≥2 gambe → attributo [style] come hook, niente JSX in più) */
-.plans-grid-3 > .plan-card.is-premium,
 .mb-slip-col > .am-surface[style] { --_pe: var(--am-coral-b); }
-/* hero band di conversione: hairline più marcato (legge come cornice deliberata);
-   il banner promo -50% porta uno style inline (borderColor) → hook [style] per
-   accendere l'accent coral, come faceva il border-left coral originale */
-.plans-hero { --_pe: var(--am-chamfer-line-2); }
-.plans-hero[style] { --_pe: var(--am-coral-b); }
 
 /* bar-hairline che CHIUDONO la diagonale (stessa tecnica di .card > .pred) */
-.plans-hero::before, .plans-hero::after,
-.plan-flow::before, .plan-flow::after,
-.plans-grid-3 > .plan-card::before, .plans-grid-3 > .plan-card::after,
-.mb-slip-col > .am-surface::before, .mb-slip-col > .am-surface::after,
-.legal-sheet::before, .legal-sheet::after,
-.reset-card::before, .reset-card::after {
+.plan-flow::before,
+.plan-flow::after,
+.mb-slip-col > .am-surface::before,
+.mb-slip-col > .am-surface::after,
+.legal-sheet::before,
+.legal-sheet::after,
+.reset-card::before,
+.reset-card::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -9612,18 +9154,14 @@ button:disabled {
   height: 1.4px;
   background: var(--_pe);
 }
-.plans-hero::before,
 .plan-flow::before,
-.plans-grid-3 > .plan-card::before,
 .mb-slip-col > .am-surface::before,
 .legal-sheet::before,
 .reset-card::before {
   top: calc(var(--ch) / 2); left: calc(var(--ch) / 2);
   transform: translate(-50%, -50%) rotate(-45deg);
 }
-.plans-hero::after,
 .plan-flow::after,
-.plans-grid-3 > .plan-card::after,
 .mb-slip-col > .am-surface::after,
 .legal-sheet::after,
 .reset-card::after {
@@ -9632,66 +9170,8 @@ button:disabled {
 }
 
 /* -- sub-pannelli interni Plans: spigolo vivo (quiet, coerente coi readout /app) -- */
-.plans-grid-3 .plan-core-line,
-.plans-grid-3 .price-line,
-.plans-grid-3 .plan-feature-list li,
-.plans-grid-3 .plan-feature-list li span,
-.plans-grid-3 .crypto-pay-box,
 .plan-flow > div {
   border-radius: 0;
-}
-
-/* -- pulsanti Plans → tattici (spigolo vivo, mono uppercase, focus-ring + glow) --
-   Non tocco il colore semantico: i :hover di bg/fill originali restano. */
-.plans-hero button,
-.plan-action,
-.plans-grid-3 .crypto-pay-box button {
-  border-radius: var(--am-btn-radius);
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.plans-hero button:focus-visible,
-.plan-action:focus-visible,
-.plans-grid-3 .crypto-pay-box button:focus-visible {
-  outline: 2px solid var(--am-coral);
-  outline-offset: 2px;
-}
-.plans-hero button:active,
-.plan-action:active,
-.plans-grid-3 .crypto-pay-box button:active { transform: translateY(1px); }
-.plans-hero button:hover:not(:disabled),
-.plan-action:hover:not(:disabled),
-.plans-grid-3 .crypto-pay-box button:not(:disabled):hover {
-  box-shadow: 0 6px 22px -8px var(--am-glow);
-}
-
-/* -- #PLANS-HOOK-C-0928: prezzo in unità d'uso + nota legale in coda --
-   .price-unit sta sotto il mensile (che resta il focal: coral, 1.35rem) nello
-   stesso mono, in colore testo e non muted: è la lettura del prezzo, non un
-   meta-dato come la riga «carta o crypto» che segue. Nessun bordo, nessun
-   badge: una riga in più, non un elemento in più. */
-.price-line .price-unit {
-  display: block;
-  margin-top: 7px;
-  color: var(--text);
-  font-size: 12px;
-  line-height: 1.3;
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-}
-/* Il disclaimer è l'unico testo della pagina senza cornice: a sinistra, misura
-   corta, muted. Chiude la pagina senza chiedere attenzione. */
-.plans-footnote {
-  margin: 2px 0 0;
-  padding: 0 4px;
-  max-width: 64ch;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
-  text-wrap: pretty;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

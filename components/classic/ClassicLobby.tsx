@@ -74,7 +74,7 @@ export type ClassicLobbyProps = {
   /** Per i test: l'ora «adesso». */
   now?: number;
   /** #CLASSIC-INT-1008 — la ricerca è controllata dal desk (la stessa query
-   *  della topbar, che sulla Home a flag acceso non c'è): una sola fonte.
+   *  della topbar, che sulla Home non c'è): una sola fonte.
    *  Senza, la lobby tiene la sua (test, uso isolato). */
   query?: string;
   onQueryChange?: (q: string) => void;

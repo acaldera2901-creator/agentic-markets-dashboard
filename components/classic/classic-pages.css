@@ -1,7 +1,6 @@
 /* components/classic/classic-pages.css — #CLASSIC-COVERAGE-1014
-   Le pagine FUORI dal desk (legali, guide, blog, partner, widget, community…)
-   a flag acceso. Caricato da ClassicStyles, quindi solo a build con
-   NEXT_PUBLIC_CLASSIC=1; ogni regola vive sotto html[data-frames="off"].
+   Le pagine FUORI dal desk (legali, guide, blog, partner, widget, community…).
+   Caricato da ClassicStyles; ogni regola vive sotto html[data-frames="off"].
 
    Decisione unica: queste pagine parlano come il desk. Plex per tutto, Fira
    Condensed sui titoli, lastre navy senza filo, lime una volta per schermata.

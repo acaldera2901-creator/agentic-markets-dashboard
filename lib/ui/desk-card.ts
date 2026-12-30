@@ -18,10 +18,6 @@ import { displayTournament, PARTNER_MARKET_MODEL, type ProbabilitySource } from 
 import type { PredictionCardData } from "@/lib/ui/prediction-card";
 import { edgePointsFrom } from "@/lib/ui/prediction-card";
 
-// #CLASSIC-PARITY-1008 — il flag è `__CLASSIC_BUILD__` (lib/classic/build-flag.d.ts),
-// non un import né `process.env`: a flag spento i rami classic spariscono e il
-// modulo resta quello di main.
-
 /** Il sottoinsieme di `Prediction` (calcio) che serve alla card.
  *
  *  #RESTYLING-0921 — la tripla e le quote sono OPZIONALI: su una riga chiusa il
@@ -183,14 +179,10 @@ export function fromDeskFootball(row: DeskFootballRow, opts: DeskCardOptions = {
     locked: opts.locked ?? row.locked ?? false,
     quotaBorrowed: row.quota_borrowed === true,
   };
-  // #CLASSIC-CARD-1008 — i numeri grezzi della riga, per la scheda Slab (solo a flag acceso).
-  // #CLASSIC-PARITY-1008 — un `if`, non uno spread `...(flag ? {} : {})`, che a
-  // flag spento restava nel codice come `...{}`.
-  if (__CLASSIC_BUILD__) {
-    card.classic = hasTriple
-      ? { sport: "football" as const, modelAsOf: row.computed_at ?? null, est: [row.p_home, row.p_draw, row.p_away] as [number | null | undefined, number | null | undefined, number | null | undefined], odds: [row.odds_home, row.odds_draw, row.odds_away] as [number | null | undefined, number | null | undefined, number | null | undefined], leadIdx: (key === "HOME" ? 0 : key === "DRAW" ? 1 : 2) as 0 | 1 | 2 }
-      : { sport: "football" as const, modelAsOf: row.computed_at ?? null, estLead: num(row.model_prob), oddsLead: num(row.market_odds) };
-  }
+  // #CLASSIC-CARD-1008 — i numeri grezzi della riga, per la scheda Slab.
+  card.classic = hasTriple
+    ? { sport: "football" as const, modelAsOf: row.computed_at ?? null, est: [row.p_home, row.p_draw, row.p_away] as [number | null | undefined, number | null | undefined, number | null | undefined], odds: [row.odds_home, row.odds_draw, row.odds_away] as [number | null | undefined, number | null | undefined, number | null | undefined], leadIdx: (key === "HOME" ? 0 : key === "DRAW" ? 1 : 2) as 0 | 1 | 2 }
+    : { sport: "football" as const, modelAsOf: row.computed_at ?? null, estLead: num(row.model_prob), oddsLead: num(row.market_odds) };
   return card;
 }
 
@@ -229,10 +221,8 @@ export function fromDeskTennis(row: DeskTennisRow, opts: DeskCardOptions = {}): 
     probabilitySource: row.probability_source ?? (row.model === PARTNER_MARKET_MODEL ? "market" : "unknown"),
   };
   // #CLASSIC-CARD-1008 — vedi fromDeskFootball.
-  if (__CLASSIC_BUILD__) {
-    card.classic = hasPair
-      ? { sport: "tennis" as const, probabilitySource: card.probabilitySource, modelVersion: row.model ?? null, tournament: row.tournament, p: [row.p1, row.p2] as [number | null | undefined, number | null | undefined], odds: [row.odds_p1, row.odds_p2] as [number | null | undefined, number | null | undefined], leadIdx: (key === "P1" ? 0 : 1) as 0 | 1 }
-      : { sport: "tennis" as const, probabilitySource: card.probabilitySource, modelVersion: row.model ?? null, tournament: row.tournament, pLead: num(row.model_prob), oddsLead: num(row.market_odds) };
-  }
+  card.classic = hasPair
+    ? { sport: "tennis" as const, probabilitySource: card.probabilitySource, modelVersion: row.model ?? null, tournament: row.tournament, p: [row.p1, row.p2] as [number | null | undefined, number | null | undefined], odds: [row.odds_p1, row.odds_p2] as [number | null | undefined, number | null | undefined], leadIdx: (key === "P1" ? 0 : 1) as 0 | 1 }
+    : { sport: "tennis" as const, probabilitySource: card.probabilitySource, modelVersion: row.model ?? null, tournament: row.tournament, pLead: num(row.model_prob), oddsLead: num(row.market_odds) };
   return card;
 }

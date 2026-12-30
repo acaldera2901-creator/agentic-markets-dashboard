@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Plans and Pricing | BetRedge",
   // #CLASSIC-PLANS-1014 — la pagina vende Free e Pro soltanto.
   // #NO-BASE-1207 — il piano Base non esiste più (Andrea, 07/12): una sola
-  // description, anche a flag spento.
+  // description.
   description:
     "BetRedge Free or Pro: Free opens three readings per sport a day, Pro opens the whole board with the full analysis. Monthly or annual, cancel anytime.",
   alternates: { canonical: "/plans" },

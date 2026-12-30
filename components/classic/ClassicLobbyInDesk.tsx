@@ -3,8 +3,7 @@
 //
 // La lobby classic come la monta il desk (app/app/page.tsx → HomeLobby). Il
 // «board in volo» e la ricerca condivisa arrivano dal contesto classic, non
-// dalle props di HomeLobby: due props in più là cambiavano il desk anche a
-// flag spento.
+// dalle props di HomeLobby.
 import { ClassicLobby, type ClassicLobbyProps } from "@/components/classic/ClassicLobby";
 import { useClassicPrices } from "@/components/classic/ClassicContext";
 

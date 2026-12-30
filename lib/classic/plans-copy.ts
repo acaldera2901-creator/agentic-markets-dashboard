@@ -1,4 +1,4 @@
-// lib/classic/plans-copy.ts — #CLASSIC-PLANS-1014 · la pagina piani a flag acceso.
+// lib/classic/plans-copy.ts — #CLASSIC-PLANS-1014 · la pagina piani.
 //
 // Due piani soli, Free e Pro (Andrea, 14/10). Le cinque lingue del desk, le
 // stesse di PlansTab (en it es fr ru). Parità e lessico vietato in

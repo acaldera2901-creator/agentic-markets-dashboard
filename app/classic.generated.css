@@ -174,7 +174,6 @@ html[data-frames="off"] .allocation-bars div {
 }
 
 /* app/globals.css:1263 · FRAME */
-html[data-frames="off"] .plans-hero,
 html[data-frames="off"] .plan-card,
 html[data-frames="off"] .plan-flow {
   border-color: transparent;
@@ -182,46 +181,8 @@ html[data-frames="off"] .plan-flow {
   box-shadow: none;
 }
 
-/* app/globals.css:1308 · FRAME */
-html[data-frames="off"] .plans-hero button,
-html[data-frames="off"] .plan-action {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:1334 · FRAME */
-html[data-frames="off"] .plan-card.is-premium {
-  border-color: transparent;
-  border-width: 0;
-  box-shadow: none;
-}
-
 /* app/globals.css:1355 · FRAME */
 html[data-frames="off"] .plan-card-head > span {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:1371 · FRAME */
-html[data-frames="off"] .is-premium .plan-card-head > span {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:1381 · FRAME */
-html[data-frames="off"] .plan-core-line {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:1411 · FRAME */
-html[data-frames="off"] .plan-feature-list li {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:1457 · FRAME */
-html[data-frames="off"] .plan-action.is-premium {
   border-color: transparent;
   border-width: 0;
 }
@@ -460,8 +421,7 @@ html[data-frames="off"] .upgrade-card button {
 }
 
 /* app/globals.css:2572 · FRAME */
-html[data-frames="off"] .client-area-hero,
-html[data-frames="off"] .client-account-summary {
+html[data-frames="off"] .client-area-hero {
   border-color: transparent;
   border-width: 0;
   box-shadow: none;
@@ -470,18 +430,6 @@ html[data-frames="off"] .client-account-summary {
 /* app/globals.css:2605 · FRAME */
 html[data-frames="off"] .client-area-hero button,
 html[data-frames="off"] .client-area-footer button {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:2647 · FRAME */
-html[data-frames="off"] .client-account-kpis article {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:2672 · FRAME */
-html[data-frames="off"] .client-account-note {
   border-color: transparent;
   border-width: 0;
 }
@@ -510,40 +458,14 @@ html[data-frames="off"] .bets-filter-bar {
   border-width: 0;
 }
 
-/* app/globals.css:2871 · FRAME */
-html[data-frames="off"] .crypto-pay-box {
-  border-color: transparent;
-  border-width: 0;
-}
-
 /* app/globals.css:2912 · FRAME */
 html[data-frames="off"] .wallet-line code {
   border-color: transparent;
   border-width: 0;
 }
 
-/* app/globals.css:2942 · FRAME */
-html[data-frames="off"] .crypto-pay-box button {
-  border-color: transparent;
-  border-width: 0;
-}
-
 /* app/globals.css:2953 · FRAME */
 html[data-frames="off"] .price-line {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:2981 · FRAME */
-html[data-frames="off"] .settings-panel,
-html[data-frames="off"] .settings-empty {
-  border-color: transparent;
-  border-width: 0;
-  box-shadow: none;
-}
-
-/* app/globals.css:3012 · FRAME */
-html[data-frames="off"] .settings-panel-head > span {
   border-color: transparent;
   border-width: 0;
 }
@@ -556,13 +478,6 @@ html[data-frames="off"] .settings-notification-list button {
 
 /* app/globals.css:3060 · FRAME */
 html[data-frames="off"] .settings-notification-list button.is-on {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:3077 · FRAME */
-html[data-frames="off"] .settings-save,
-html[data-frames="off"] .settings-empty button {
   border-color: transparent;
   border-width: 0;
 }
@@ -907,12 +822,6 @@ html[data-frames="off"] .theme-toggle {
 
 /* app/globals.css:4498 · FRAME */
 html[data-frames="off"] .theme-toggle:hover {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/globals.css:4527 · FRAME */
-html[data-frames="off"] .account-help-acc {
   border-color: transparent;
   border-width: 0;
 }
@@ -1652,13 +1561,6 @@ html[data-frames="off"] .am-surface:hover {
   border-width: 0;
 }
 
-/* app/globals.css:7210 · FRAME */
-html[data-frames="off"] .am-surface-inset {
-  border-color: transparent;
-  border-width: 0;
-  box-shadow: none;
-}
-
 /* app/globals.css:7268 · FRAME */
 html[data-frames="off"] .mb-group-head .mb-glyph {
   border-color: transparent;
@@ -2024,13 +1926,6 @@ html[data-frames="off"] .site-footer-partner-logo {
   border-width: 0;
 }
 
-/* app/globals.css:8734 · FRAME */
-html[data-frames="off"] .am-card {
-  border-color: transparent;
-  border-width: 0;
-  box-shadow: none;
-}
-
 /* app/globals.css:8746 · FRAME */
 html[data-frames="off"] .am-card-glow {
   border-color: transparent;
@@ -2338,9 +2233,7 @@ html[data-frames="off"] .wp-hero .lp-kpis {
 }
 
 /* app/globals.css:9545 · FRAME */
-html[data-frames="off"] .plans-hero,
 html[data-frames="off"] .plan-flow,
-html[data-frames="off"] .plans-grid-3 > .plan-card,
 html[data-frames="off"] .mb-slip-col > .am-surface,
 html[data-frames="off"] .legal-sheet,
 html[data-frames="off"] .reset-card {
@@ -2350,26 +2243,8 @@ html[data-frames="off"] .reset-card {
 }
 
 /* app/globals.css:9566 · FRAME */
-html[data-frames="off"] .plans-grid-3 > .plan-card.is-premium,
 html[data-frames="off"] .mb-slip-col > .am-surface[style] {
   --_pe: transparent;
-}
-
-/* app/globals.css:9571 · FRAME */
-html[data-frames="off"] .plans-hero {
-  --_pe: transparent;
-}
-
-/* app/globals.css:9572 · FRAME */
-html[data-frames="off"] .plans-hero[style] {
-  --_pe: transparent;
-}
-
-/* app/globals.css:9637 · FRAME */
-html[data-frames="off"] .plans-hero button:hover:not(:disabled),
-html[data-frames="off"] .plan-action:hover:not(:disabled),
-html[data-frames="off"] .plans-grid-3 .crypto-pay-box button:not(:disabled):hover {
-  box-shadow: none;
 }
 
 /* app/globals.css:9696 · FRAME */
@@ -2916,12 +2791,6 @@ html[data-frames="off"] .br-chip[data-kind="sport"] {
   border-width: 0;
 }
 
-/* app/design-system.css:104 · FRAME */
-html[data-frames="off"] .br-badge {
-  border-color: transparent;
-  border-width: 0;
-}
-
 /* app/design-system.css:155 · FRAME */
 html[data-frames="off"] .br-watch {
   border-color: transparent;
@@ -2966,13 +2835,6 @@ html[data-frames="off"] .br-card:hover {
   box-shadow: none;
 }
 
-/* app/design-system.css:266 · FRAME */
-html[data-frames="off"] .br-card:has(.br-badge[data-kind="high-edge"]) {
-  border-color: transparent;
-  border-width: 0;
-  box-shadow: none;
-}
-
 /* app/design-system.css:286 · FRAME */
 html[data-frames="off"] .br-card[data-included="true"] {
   border-color: transparent;
@@ -2985,35 +2847,10 @@ html[data-frames="off"] .br-card[data-included="true"]:hover {
   border-width: 0;
 }
 
-/* app/design-system.css:292 · FRAME */
-html[data-frames="off"] .br-card[data-included="true"]:has(.br-badge[data-kind="high-edge"]) {
-  border-color: transparent;
-  border-width: 0;
-  box-shadow: none;
-}
-
-/* app/design-system.css:382 · FRAME */
-html[data-frames="off"] .br-yr {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/design-system.css:441 · FRAME */
-html[data-frames="off"] .br-yr .br-card {
-  border-color: transparent;
-  border-width: 0;
-}
-
 /* app/design-system.css:669 · FRAME */
 html[data-frames="off"] .br-card[data-variant="featured"] {
   border-color: transparent;
   border-width: 0;
-}
-
-/* app/design-system.css:684 · FRAME */
-html[data-frames="off"] .br-card__media::after {
-  border-bottom-color: transparent;
-  border-bottom-width: 0;
 }
 
 /* app/design-system.css:715 · FRAME */
@@ -3309,18 +3146,6 @@ html[data-frames="off"] .br-crest {
   box-shadow: none;
 }
 
-/* app/design-system.css:2978 · FRAME */
-html[data-frames="off"] .br-hp {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/design-system.css:3061 · FRAME */
-html[data-frames="off"] .br-raildeep {
-  border-color: transparent;
-  border-width: 0;
-}
-
 /* app/design-system.css:3103 · FRAME */
 html[data-frames="off"] .br-field {
   border-color: transparent;
@@ -3330,43 +3155,6 @@ html[data-frames="off"] .br-field {
 /* app/design-system.css:3139 · FRAME */
 html[data-frames="off"] a.br-field:hover,
 html[data-frames="off"] button.br-field:hover {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/design-system.css:3162 · FRAME */
-html[data-frames="off"] .br-field__icon {
-  border-color: transparent;
-  border-width: 0;
-  box-shadow: none;
-}
-
-/* app/design-system.css:3198 · FRAME */
-html[data-frames="off"] .br-field__go b {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/design-system.css:3212 · FRAME */
-html[data-frames="off"] .br-field__soon {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/design-system.css:3244 · FRAME */
-html[data-frames="off"] .br-dd {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/design-system.css:3255 · FRAME */
-html[data-frames="off"] .br-dd:hover {
-  border-color: transparent;
-  border-width: 0;
-}
-
-/* app/design-system.css:3294 · FRAME */
-html[data-frames="off"] .br-rows {
   border-color: transparent;
   border-width: 0;
 }

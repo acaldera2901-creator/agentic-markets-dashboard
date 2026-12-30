@@ -107,8 +107,8 @@ export type PredictionCardData = {
   /** #COERENZA-1001 — «market» quando la probabilità è la quota de-viggata
    *  del partner e non il nostro modello: la card la etichetta per quello che è. */
   probabilitySource?: ProbabilitySource;
-  /** #CLASSIC-CARD-1008 — i numeri della riga per la scheda Slab. Solo con
-   *  NEXT_PUBLIC_CLASSIC=1 (lib/ui/desk-card.ts): a flag spento non esiste. */
+  /** #CLASSIC-CARD-1008 — i numeri della riga per la scheda Slab
+   *  (lib/ui/desk-card.ts). */
   classic?: ClassicRowInput;
 };
 

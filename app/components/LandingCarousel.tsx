@@ -22,7 +22,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CLASSIC } from "@/lib/classic/flag";
 import { copyFor, ctaLabelFor, HOUSE_CAMPAIGNS, type HouseCampaign, type Lang } from "@/lib/house-banners";
 
 const AUTOPLAY_MS = 3500;
@@ -100,7 +99,7 @@ const SLIDES: Slide[] = SLIDE_DEFS.flatMap((d): Slide[] => {
 
 // #CLASSIC-COVERAGE-1014 — i sei creativi hanno il testo in inglese cotto nei
 // pixel: su una pagina in italiano (es/fr/ru) erano l'unica scritta in un'altra
-// lingua. A flag acceso, fuori dall'inglese il carosello mostra le slide a testo
+// lingua. Fuori dall'inglese il carosello mostra le slide a testo
 // (foto + copy tradotta da lib/house-banners.ts, la stessa dei banner di casa).
 // Non servono asset nuovi: le foto sono già in /public/banners. In inglese
 // resta il carosello dei creativi.
@@ -116,7 +115,7 @@ const TEXT_SLIDES: Slide[] = TEXT_SLIDE_DEFS.flatMap((d): Slide[] => {
 
 export default function LandingCarousel({ lang }: { lang: string }) {
   const L = asLang(lang);
-  const slides: Slide[] = CLASSIC && L !== "en" && TEXT_SLIDES.length ? TEXT_SLIDES : SLIDES;
+  const slides: Slide[] = L !== "en" && TEXT_SLIDES.length ? TEXT_SLIDES : SLIDES;
   const total = slides.length;
   const [perView, setPerView] = useState(1); // SSR-safe: 1; corretto al mount
   const [idx, setIdx] = useState(0);

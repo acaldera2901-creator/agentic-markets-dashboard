@@ -1,9 +1,8 @@
 // components/classic/desk.ts — #CLASSIC-PARITY-1008
 //
 // Tutto ciò che il desk (app/app/page.tsx) usa del filone classic, in un modulo
-// solo: il desk lo carica con UN `require` dentro il ramo del flag di build, e
-// a flag spento questo file (e quello che importa) non entra nel build.
-export { ClassicPricesScope } from "@/components/classic/ClassicContext";
+// solo.
+export { ClassicPricesProvider } from "@/components/classic/ClassicContext";
 export { ClassicTzNote } from "@/components/classic/ClassicTzNote";
 export { ClassicPlans } from "@/components/classic/ClassicPlans"; // #CLASSIC-PLANS-1014
 export { ClassicInvite } from "@/components/classic/ClassicInvite"; // #CLASSIC-INVITE-1014

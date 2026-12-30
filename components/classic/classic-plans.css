@@ -1,6 +1,5 @@
-/* components/classic/classic-plans.css — #CLASSIC-PLANS-1014 · la pagina piani a flag acceso.
-   Caricato SOLO da ClassicPlans.tsx, che il desk monta solo a build con
-   NEXT_PUBLIC_CLASSIC=1: a flag spento questo foglio non entra nel build.
+/* components/classic/classic-plans.css — #CLASSIC-PLANS-1014 · la pagina piani.
+   Caricato SOLO da ClassicPlans.tsx.
 
    Decisioni: un punto focale (il pannello Pro, l'unico con la CTA lime), il Free
    come colonna quieta a destra (sotto, sul telefono); nessuna cornice, la

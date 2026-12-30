@@ -1,6 +1,6 @@
 "use client";
 // components/classic/ClassicNotFound.tsx — #CLASSIC-COVERAGE-1014
-// La 404 a flag acceso: la pagina bianca di default di Next era l'unica
+// La 404: la pagina bianca di default di Next era l'unica
 // schermata del sito senza barra, senza fondo e senza voce. Stessa testata delle
 // altre pagine fuori dal desk, un messaggio, due strade (la home e le previsioni).
 import { useEffect, useState } from "react";

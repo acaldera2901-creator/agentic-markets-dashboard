@@ -14,12 +14,11 @@
 import Link from "next/link";
 import {useSiteNavigation} from "@/components/classic/SiteNavigationContext";
 import {ClassicPrimaryNav} from "@/components/classic/ClassicPrimaryNav";
-import {CLASSIC} from "@/lib/classic/flag";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import LangDropdown from "@/components/LangDropdown";
-import { Icon, IconSignIn, IconRegister } from "@/components/ui/icons";
+import { IconSignIn, IconRegister } from "@/components/ui/icons";
 
 type AuthState =
   | { status: "loading" }
@@ -165,21 +164,7 @@ function SiteTopbarContent({
           {!globalNavigation && !nav && <Link href={backHref} className="wc-topbar-back" onClick={onBack}>← {backLabel}</Link>}
         </div>
 
-        {CLASSIC ? <ClassicPrimaryNav lang={lang} active={pathname.startsWith("/tools")?"tools":""}/> : nav && (
-          <nav className="br-nav" aria-label={lang === "it" ? "Navigazione principale" : "Primary"}>
-            {nav.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className="br-nav__item"
-                aria-current={pathname === n.href || pathname.startsWith(n.href + "/") ? "page" : undefined}
-              >
-                <Icon name={n.icon} size={18} />
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-        )}
+        <ClassicPrimaryNav lang={lang} active={pathname.startsWith("/tools")?"tools":""}/>
 
         <div className="am-topright">
           {auth.status === "authed" ? (
