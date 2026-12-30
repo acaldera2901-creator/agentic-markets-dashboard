@@ -25,15 +25,17 @@ describe("etichetta partner-market", () => {
     expect(displayTournament("ATP Tokyo")).toBe("ATP Tokyo");
   });
 
-  it("card del desk: stesso numero, etichetta «quota di mercato», niente torneo finto", () => {
+  it("card del desk: stesso numero, etichetta «solo mercato», niente torneo finto", () => {
     const d = fromDeskTennis(partnerRow);
     const model = fromDeskTennis({ ...partnerRow, model: "elo_surface_v2", tournament: "ATP Tokyo" });
     expect(d.modelPct).toBe(model.modelPct); // il numero non cambia
     expect(d.probabilitySource).toBe("market");
     expect(d.league).toBeNull();
     render(<PredictionCard data={d} href="/x" lang="it" />);
-    expect(screen.getByText("Quota di mercato, senza margine")).toBeInTheDocument();
-    expect(screen.queryByText("Our model")).toBeNull();
+    expect(screen.getByText("80")).toBeInTheDocument();
+    expect(screen.getByText("Solo mercato")).toBeInTheDocument();
+    expect(screen.getByTestId("classic-info")).toHaveTextContent("Quota del partner, senza margine.");
+    expect(screen.queryByText("La nostra stima")).toBeNull();
     expect(screen.queryByText("Partner feed")).toBeNull();
   });
 

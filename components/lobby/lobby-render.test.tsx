@@ -13,22 +13,13 @@ import { MatchDetailSheet } from "@/components/MatchDetailSheet";
 import { fromDeskFootball, type DeskFootballRow } from "@/lib/ui/desk-card";
 import { buildLobbySections, lobbyKey } from "@/lib/ui/lobby";
 import { footballWhyReasons } from "@/lib/ui/why-reasons";
-import { CLASSIC } from "@/lib/classic/flag";
 
-// #CLASSIC-FIX1-1008 — a flag acceso la card è la Slab: 1.92/3.60/5.00 non è un
-// mercato possibile (margine −0,1%, N10), e fuori dal desk l'età del numero non
-// si conosce → nessun numero (lib/classic/card-view.ts). #CLASSIC-ASSET-1013
-// round 3: nessun «—» e nessun «No price yet» — resta solo la «i».
-const expectOurNumberOrNoPrice = () => {
-  if (CLASSIC) {
-    const none = screen.getByTestId("classic-noprice");
-    expect(none).not.toHaveTextContent("No price yet");
-    expect(none).not.toHaveTextContent("—");
-    expect(none.querySelector(".cl-info")).not.toBeNull();
-    expect(screen.queryByText("64")).not.toBeInTheDocument();
-  } else {
-    expect(screen.getByText("64")).toBeInTheDocument();
-  }
+// #SOLO-NUOVO-1230 — la card è la Slab. La fixture non ha `computed_at`: il
+// numero resta (stima salvata), ma nessuno scarto dal mercato si può dire.
+const expectOurNumber = () => {
+  expect(screen.getByText("64")).toBeInTheDocument();
+  expect(screen.getByText("Our estimate")).toBeInTheDocument();
+  expect(screen.getByTestId("classic-info")).not.toHaveAttribute("data-gap");
 };
 
 const row: DeskFootballRow = {
@@ -51,17 +42,10 @@ describe("card della lobby", () => {
     const data = fromDeskFootball(row, { winLabel: "to win", kickoffLabel: "Today · 20:45" });
     render(<PredictionCard data={data} href="/predictions?match=football:m1" />);
 
-    // a flag acceso la fixture 1.92/3.60/5.00 è no_price (vedi sopra): la Slab
-    // non mostra «64» né l'etichetta — vale la stessa guardia degli altri test
-    if (CLASSIC) {
-      expectOurNumberOrNoPrice();
-    } else {
-      expect(screen.getByText("64")).toBeInTheDocument();
-      expect(screen.getByText("Our model")).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /View analysis/i })).toHaveAttribute(
-        "href", "/predictions?match=football:m1",
-      );
-    }
+    expectOurNumber();
+    expect(screen.getByRole("link", { name: /View analysis/i })).toHaveAttribute(
+      "href", "/predictions?match=football:m1",
+    );
     expect(screen.queryByText("52")).not.toBeInTheDocument();
     expect(screen.queryByText("+11.9")).not.toBeInTheDocument();
     expect(screen.getByText("Arsenal to win")).toBeInTheDocument();
@@ -70,17 +54,16 @@ describe("card della lobby", () => {
   it("una card chiusa mostra la nostra percentuale ma non il pick", () => {
     const data = fromDeskFootball({ ...row, locked: true }, { winLabel: "to win" });
     render(<PredictionCard data={data} variant="premiumLocked" href="/x" />);
-    expectOurNumberOrNoPrice();
+    expectOurNumber();
     expect(screen.queryByText("Arsenal to win")).not.toBeInTheDocument();
     expect(screen.getByText("Pro pick")).toBeInTheDocument();
-    // classic: «Unlock analysis» (lib/classic/copy.ts); main: «Unlock full analysis»
-    expect(screen.getByRole("link", { name: /Unlock (full )?analysis/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Unlock analysis/i })).toBeInTheDocument();
   });
 
   it("senza quota di mercato la card non promette un edge che non ha", () => {
     const data = fromDeskFootball({ ...row, odds_home: null }, { winLabel: "to win" });
     render(<PredictionCard data={data} href="/x" />);
-    expectOurNumberOrNoPrice();
+    expectOurNumber();
     expect(screen.queryByText("High edge")).not.toBeInTheDocument();
   });
 });

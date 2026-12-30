@@ -57,15 +57,10 @@ function mockFetch() {
 const wallIsUp = () => document.querySelector(".auth-modal-backdrop") !== null;
 const checkoutIsOpen = () => document.querySelector(".checkout-wallet-block") !== null;
 
-/** Il bottone di pagamento dentro la scheda del piano indicato. */
-function payButton(card: "is-premium" | "base"): HTMLButtonElement {
-  const cards = [...document.querySelectorAll("article.plan-card")];
-  const el = card === "is-premium"
-    ? cards.find((c) => c.classList.contains("is-premium"))
-    : cards.find((c) => !c.classList.contains("is-premium") && c.querySelector(".crypto-pay-box"));
-  if (!el) throw new Error(`scheda del piano ${card} non trovata`);
-  const btn = el.querySelector<HTMLButtonElement>(".crypto-pay-box button");
-  if (!btn) throw new Error(`bottone di pagamento del piano ${card} non trovato`);
+/** La CTA di pagamento della pagina piani (ClassicPlans): si vende solo il Pro. */
+function payButton(): HTMLButtonElement {
+  const btn = document.querySelector<HTMLButtonElement>(".clp-pro .clp-buy button.clp-cta");
+  if (!btn) throw new Error("bottone di pagamento del piano Pro non trovato");
   return btn;
 }
 
@@ -154,11 +149,11 @@ describe("#FUNNEL-INTENT-0908 — dall'anonimo al checkout", () => {
     mount("/plans", "plans");
 
     // Il listino e' aperto: nessun muro sopra il prezzo.
-    await waitFor(() => expect(payButton("is-premium")).toBeTruthy());
+    await waitFor(() => expect(payButton()).toBeTruthy());
     expect(wallIsUp(), "il listino non deve essere coperto dal muro di login").toBe(false);
 
     // 1. L'utente sceglie di pagare il piano Pro.
-    const pay = payButton("is-premium");
+    const pay = payButton();
     expect(pay.disabled, "il CTA di un piano a pagamento non puo' essere un vicolo cieco per l'anonimo").toBe(false);
     await user.click(pay);
 
@@ -183,7 +178,7 @@ describe("#FUNNEL-INTENT-0908 — dall'anonimo al checkout", () => {
     mount("/plans", "plans");
 
     const freeBtn = await waitFor(() => {
-      const b = document.querySelector<HTMLButtonElement>("article.plan-card button.plan-action");
+      const b = document.querySelector<HTMLButtonElement>(".clp-free button.clp-cta");
       if (!b) throw new Error("bottone del piano Free non trovato");
       return b;
     });
@@ -213,8 +208,8 @@ describe("#FUNNEL-INTENT-0908 — dall'anonimo al checkout", () => {
     emailGateOn = true;
     mount("/plans", "plans");
 
-    await waitFor(() => expect(payButton("base")).toBeTruthy());
-    await user.click(payButton("base"));
+    await waitFor(() => expect(payButton()).toBeTruthy());
+    await user.click(payButton());
     await waitFor(() => expect(wallIsUp()).toBe(true));
     await register(user);
 
@@ -222,7 +217,7 @@ describe("#FUNNEL-INTENT-0908 — dall'anonimo al checkout", () => {
       const reg = authPosts.find((b) => b.action === "register");
       expect(reg, "nessuna registrazione inviata").toBeTruthy();
       expect(reg?.signup_intent, "il piano scelto deve partire col signup: e' l'unica cosa che sopravvive al giro via email")
-        .toBe("plans:base");
+        .toBe("plans:premium");
     });
     // E il gate ha fatto il suo: nessuna sessione, quindi nessun checkout ancora.
     expect(checkoutIsOpen()).toBe(false);

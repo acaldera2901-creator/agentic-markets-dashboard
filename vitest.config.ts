@@ -2,6 +2,10 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
+// #SOLO-NUOVO-1230 — same default as next.config.ts: tests exercise the design
+// that ships. Set on process.env because the workers inherit it.
+process.env.NEXT_PUBLIC_CLASSIC ||= "1";
+
 export default defineConfig({
   plugins: [
     react(),
