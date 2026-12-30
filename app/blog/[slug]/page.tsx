@@ -14,6 +14,7 @@ import { getPublishedPost, listPublishedPosts, sanitizeBlogHtml, metaTitleOf, fo
 // footer è ciò che collega ogni guida a tutte le altre.
 import { SiteFooter } from "@/components/SiteFooter";
 import ClassicChrome from "@/components/classic/ClassicChrome";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/og-image";
 
 export const revalidate = 600;
 export const dynamicParams = true;
@@ -35,12 +36,22 @@ export async function generateMetadata(
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
       type: "article",
+      url: `/blog/${slug}`,
+      siteName: "BetRedge",
       title: metaTitleOf(post.title),
       description: post.description ?? undefined,
-      ...(post.featured_image_url ? { images: [post.featured_image_url] } : {}),
+      images: post.featured_image_url ? [post.featured_image_url] : [DEFAULT_OG_IMAGE],
       ...(post.pub_date || post.published_at
         ? { publishedTime: (post.pub_date ?? post.published_at)! }
         : {}),
+    },
+    // #SEO-AEO-1216: titolo e descrizione propri anche sulle card X/Twitter.
+    twitter: {
+      card: "summary_large_image",
+      site: "@BetrEdge",
+      title: metaTitleOf(post.title),
+      description: post.description ?? undefined,
+      images: post.featured_image_url ? [post.featured_image_url] : [DEFAULT_OG_IMAGE],
     },
   };
 }
