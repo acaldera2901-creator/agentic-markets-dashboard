@@ -92,3 +92,85 @@ async def test_auto_disable_after_consecutive_fails():
         await a.scrape_once()
         assert a._fail_counts["roobet"] >= 2
         assert a._enabled("roobet") is False  # auto-disabled
+
+
+# ── #DB-CRASHLOOP-1230: scrittura solo al cambio prezzo ──────────────────────
+import time as _time
+from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+
+import agents.sportsbook_scraper as _mod
+
+
+def _far(**kw):
+    """Evento lontano dal via (10 giorni): fuori dalla finestra 'imminente'."""
+    start = int((_dt.now(_tz.utc) + _td(days=10)).timestamp())
+    base = dict(source="roobet", sport="soccer", competitors=["A", "B"],
+                scheduled=start, odds_home=2.0, odds_draw=3.0, odds_away=3.5)
+    base.update(kw)
+    return OddsEvent(**base)
+
+
+async def _cycle(agent, events):
+    c1, c2, c3, c4, c5 = _ctx()
+    with c1 as s, c2 as rb, c3 as st, c4 as fp, c5 as snap:
+        _patched(s, {"roobet": rb, "stake": st, "fortuneplay": fp}, enabled=("roobet",))
+        rb.fetch_events = AsyncMock(return_value=events)
+        n = await agent.scrape_once()
+        return n, snap
+
+
+@pytest.mark.asyncio
+async def test_unchanged_price_is_written_once():
+    a = _agent()
+    n1, snap1 = await _cycle(a, [_far()])
+    n2, snap2 = await _cycle(a, [_far()])
+    assert (n1, n2) == (1, 0)
+    snap1.assert_awaited_once()
+    snap2.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_changed_price_is_written_again():
+    a = _agent()
+    await _cycle(a, [_far()])
+    n, snap = await _cycle(a, [_far(odds_home=2.1)])
+    assert n == 1
+    assert snap.await_args.args[0][0]["odds_home"] == 2.1
+
+
+@pytest.mark.asyncio
+async def test_only_changed_series_in_a_mixed_cycle():
+    a = _agent()
+    await _cycle(a, [_far(), _far(competitors=["C", "D"])])
+    n, snap = await _cycle(a, [_far(), _far(competitors=["C", "D"], odds_away=4.0)])
+    assert n == 1
+    assert "c|d" in snap.await_args.args[0][0]["team_pair_key"]
+
+
+@pytest.mark.asyncio
+async def test_keepalive_rewrites_after_the_interval(monkeypatch):
+    a = _agent()
+    await _cycle(a, [_far()])
+    real = _time.monotonic
+    monkeypatch.setattr(_mod.time, "monotonic", lambda: real() + _mod.KEEPALIVE_SECONDS + 1)
+    n, _ = await _cycle(a, [_far()])
+    assert n == 1
+
+
+@pytest.mark.asyncio
+async def test_imminent_kickoff_always_written():
+    """Entro la finestra pre-partita ogni giro scrive: la closing line e' l'ultimo batch."""
+    a = _agent()
+    soon = int((_dt.now(_tz.utc) + _td(minutes=30)).timestamp())
+    n1, _ = await _cycle(a, [_far(scheduled=soon)])
+    n2, _ = await _cycle(a, [_far(scheduled=soon)])
+    assert (n1, n2) == (1, 1)
+
+
+@pytest.mark.asyncio
+async def test_kill_switch_restores_write_every_cycle(monkeypatch):
+    monkeypatch.setattr(_mod, "WRITE_ON_CHANGE", False)
+    a = _agent()
+    n1, _ = await _cycle(a, [_far()])
+    n2, _ = await _cycle(a, [_far()])
+    assert (n1, n2) == (1, 1)
