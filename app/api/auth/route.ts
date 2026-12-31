@@ -1,3 +1,4 @@
+import { billingKindOf } from "@/lib/billing-kind";
 import {analyticsWriteAllowed} from '@/lib/events-write-gate';
 import { scheduleGa4Signup } from "@/lib/ga4-signup";
 import {scheduleBusinessEvent} from '@/lib/business-events';
@@ -124,7 +125,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "not authenticated" }, { status: 401 });
   }
   const response=NextResponse.json(
-    { identifier: ctx.identifier, plan: ctx.plan, name: ctx.name, plan_expires_at: ctx.plan_expires_at },
+    { identifier: ctx.identifier, plan: ctx.plan, name: ctx.name, plan_expires_at: ctx.plan_expires_at, billing: billingKindOf(ctx.plan, ctx.plan_source) },
     { headers: { "cache-control": "no-store" } }
   );
   if(ctx.plan!=='admin_full')await attachAnalyticsIdentity(req,response,ctx.identifier,'login');

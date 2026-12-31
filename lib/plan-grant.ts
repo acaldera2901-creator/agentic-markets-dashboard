@@ -2,6 +2,7 @@ import { dbQuery, dbQueryStrict, dbExecute } from "./db";
 import { planActivatedEmail, receiptEmail } from "./email";
 import { sendTransactional } from "./notify";
 import { checkReferralTiers } from "./referral-rewards";
+import { SHOPIFY_RENEWAL_GRACE_DAYS } from "./shopify-renewal";
 
 export type GrantablePlan = "base" | "premium";
 
@@ -353,6 +354,43 @@ export function hasActiveShopifySubscription(
   return new Date(currentExpiryISO).getTime() > Date.now();
 }
 
+// #DISDETTA-1230 — expiry of a RECURRING Shopify payment. Shopify bills on the
+// calendar (28-31 days), some hours after the exact minute, so a flat "+30 days"
+// left a paying subscriber on Free between day 30 and the renewal order. Access
+// now covers the billed calendar period plus a grace. A renewal inside the grace
+// restarts from now instead of stacking, otherwise the grace would pile up monthly.
+// 4 days: covers month-end clamping (31 Jan → 28 Feb → 31 Mar) and late billing.
+const DAY_MS = 86_400_000;
+
+function addCalendarMonths(from: Date, months: number): Date {
+  const d = new Date(from);
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, lastDay));
+  return d;
+}
+
+export function computeShopifySubscriptionGrant(opts: {
+  currentPlan: string;
+  currentSource: string | null;
+  currentExpiryISO: string | null;
+  purchasedPlan: GrantablePlan;
+  period: "monthly" | "annual";
+  nowISO: string;
+}): { plan: GrantablePlan; expiryISO: string } {
+  const now = new Date(opts.nowISO);
+  const covered =
+    addCalendarMonths(now, opts.period === "annual" ? 12 : 1).getTime() + SHOPIFY_RENEWAL_GRACE_DAYS * DAY_MS;
+  // Same stacking and anti-downgrade rules as the other rails.
+  const stacked = computePaygateGrant({ ...opts, days: opts.period === "annual" ? 365 : 30 });
+  const residual = opts.currentExpiryISO ? new Date(opts.currentExpiryISO).getTime() - now.getTime() : 0;
+  const isRenewal = opts.currentSource === "shopify" && residual <= (SHOPIFY_RENEWAL_GRACE_DAYS + 1) * DAY_MS;
+  const expiry = isRenewal ? covered : Math.max(covered, new Date(stacked.expiryISO).getTime());
+  return { plan: stacked.plan, expiryISO: new Date(expiry).toISOString() };
+}
+
 // Grant Shopify: stesso modello one-shot di PayGate/PayPal (riusa
 // computePaygateGrant → stack del residuo + anti-downgrade). Ritorna null se
 // l'identifier non esiste (→ riconciliazione) o se bloccato dalla guardia.
@@ -362,7 +400,6 @@ export async function activateShopifyPlan(
   period: "monthly" | "annual",
   oneOff = false
 ): Promise<ActivatedRow | null> {
-  const days = period === "annual" ? 365 : 30;
   // 'shopify' = dietro c'è un subscription contract che si rinnova da solo.
   // 'shopify_oneoff' = 30 giorni comprati una volta (rail crypto): nessun
   // contratto, quindi l'utente DEVE poter ricomprare senza incontrare la
@@ -388,13 +425,16 @@ export async function activateShopifyPlan(
     return null;
   }
 
-  const { plan: newPlan, expiryISO } = computePaygateGrant({
+  const grant = {
     currentPlan: before.plan,
+    currentSource: before.plan_source,
     currentExpiryISO: before.plan_expires_at,
     purchasedPlan: plan,
-    days,
     nowISO: new Date().toISOString(),
-  });
+  };
+  const { plan: newPlan, expiryISO } = oneOff
+    ? computePaygateGrant({ ...grant, days: period === "annual" ? 365 : 30 })
+    : computeShopifySubscriptionGrant({ ...grant, period });
 
   await dbExecute(
     `UPDATE profiles

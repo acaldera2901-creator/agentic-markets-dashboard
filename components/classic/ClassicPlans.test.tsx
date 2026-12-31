@@ -42,6 +42,16 @@ describe("ClassicPlans", () => {
     expect(h.onOpenDesk).toHaveBeenCalledTimes(1);
   });
 
+  it("#DISDETTA-1230: card subscriber gets the cancel link, crypto buyer reads there is no renewal", () => {
+    mount({ plan: "premium", planExpiresAt: "2027-02-04T00:00:00Z", billing: "card_subscription" });
+    const a = screen.getByRole("link", { name: "Manage or cancel" });
+    expect(a.getAttribute("href")).toBe("https://shopify.com/106467524945/account");
+    cleanupAll();
+    mount({ plan: "premium", planExpiresAt: "2027-02-04T00:00:00Z", billing: "one_time" });
+    expect(screen.getByText("One-time payment: no automatic renewal.")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Manage or cancel" })).toBeNull();
+  });
+
   it("free user: Pro CTA says Activate, Free CTA is disabled and says it's active", () => {
     mount({ plan: "free" });
     expect(screen.getByRole("button", { name: /Activate Pro/ })).toBeTruthy();

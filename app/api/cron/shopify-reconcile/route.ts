@@ -55,7 +55,7 @@ export async function GET(req: Request) {
         stillUnresolved++;
         continue;
       }
-      const g = await activateShopifyPlan(ev.identifier, resolved.plan, resolved.period);
+      const g = await activateShopifyPlan(ev.identifier, resolved.plan, resolved.period, !resolved.recurring);
       if (g) {
         await dbExecute(
           `UPDATE shopify_events SET status = 'granted', last_error = NULL WHERE event_id = $1`,

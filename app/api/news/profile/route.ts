@@ -1,5 +1,6 @@
 import {NextResponse} from 'next/server';
 import {getSessionPlan} from '@/lib/auth';
+import {billingKindOf} from '@/lib/billing-kind';
 import {dbExecute,dbQueryStrict} from '@/lib/db';
 import {fallbackDisplayName,ProfileError,readLimitedBody,validateProfile} from '@/lib/news/profile';
 export const dynamic='force-dynamic';
@@ -16,7 +17,7 @@ export async function GET(req:Request){
   ]);
   if(!rows.length)return json({error:'login_required'},401);
   const row=rows[0];
-  return json({profile:{displayName:row.display_name??fallbackDisplayName(user.name),username:row.username??'',bio:row.bio??'',avatarUrl:row.avatar_url??null},account:{identifier:user.identifier,plan:user.plan,createdAt:row.created_at,planExpiresAt:user.plan_expires_at},activity:{comments,likes,commentCount:Number(counts[0]?.comments??0),likeCount:Number(counts[0]?.likes??0)}});
+  return json({profile:{displayName:row.display_name??fallbackDisplayName(user.name),username:row.username??'',bio:row.bio??'',avatarUrl:row.avatar_url??null},account:{identifier:user.identifier,plan:user.plan,createdAt:row.created_at,planExpiresAt:user.plan_expires_at,billing:billingKindOf(user.plan,user.plan_source)},activity:{comments,likes,commentCount:Number(counts[0]?.comments??0),likeCount:Number(counts[0]?.likes??0)}});
  }catch{return json({error:'unavailable'},503)}
 }
 export async function PUT(req:Request){

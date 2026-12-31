@@ -177,8 +177,8 @@ export function shopifyCanCarryLaunchDiscount(
 // L'app resta la fonte del piano: passiamo l'email (prefill) e l'identifier
 // come cart attribute → Shopify lo riporta in order.note_attributes, che il
 // webhook legge con extractOrder per mappare il grant all'utente.
-// Ritorna null se lo store non è configurato → il chiamante fa fallback al
-// flusso attuale (PayGate), così è safe da deployare "dark".
+// Ritorna null se lo store non è configurato → il chiamante mostra un errore
+// (#DISDETTA-1230: nessun ripiego su PayGate, che non si rinnova).
 export function buildShopifyCheckoutUrl(
   sku: ShopifySku,
   email: string,
@@ -212,7 +212,7 @@ export function buildShopifyCheckoutUrl(
     const sellingPlan = sellingPlanFor(sku, period, discounted);
     // Senza selling plan l'ordine sarebbe un addebito UNICO travestito da
     // abbonamento: il cliente paga una volta e non rinnova mai, e nessuno se ne
-    // accorge. Meglio non offrire affatto il rail (→ 503 → fallback PayGate)
+    // accorge. Meglio non offrire affatto il rail (→ 503 → errore al cliente)
     // che vendere un abbonamento che non è un abbonamento.
     if (!sellingPlan) return null;
     add.set("selling_plan", sellingPlan);
@@ -236,6 +236,7 @@ type OrderShape = {
   payment_gateway_names?: unknown;
   gateway?: unknown;
   note_attributes?: Array<{ name?: string; value?: string }>;
+  customer?: { id?: unknown } | null;
   line_items?: Array<{ variant_id?: unknown; quantity?: unknown }>;
 };
 
@@ -303,6 +304,9 @@ export function extractOrder(
   orderId: string;
   email: string | null;
   identifier: string | null;
+  /** true = our checkout attribute; false = guessed from the order email */
+  identifierFromCheckout: boolean;
+  customerId: string | null;
   variantId: string | null;
   lineItems: ShopifyLineItem[];
   totalPrice: number | null;
@@ -332,6 +336,8 @@ export function extractOrder(
     orderId: String(o.id),
     email,
     identifier,
+    identifierFromCheckout: attr?.value != null,
+    customerId: o.customer?.id == null ? null : String(o.customer.id),
     variantId,
     lineItems,
     totalPrice: money(o.total_price),

@@ -20,6 +20,8 @@
 // pagamento, annuale, CTA, regola e countdown. Il prezzo scontato è
 // launchPromoPrice() sul listino, lo stesso calcolo del server. A promo spenta
 // (env mancanti, deadline passata, già cliente) la pagina è quella di prima.
+import { BillingNote } from "@/components/account/BillingNote";
+import type { BillingKind } from "@/lib/billing-kind";
 import { ClassicIcon } from "@/components/classic/ClassicIcon";
 import { planAmountUsdt, type PublicPlanKey } from "@/lib/commercial-plan";
 import { PRO_ANNUAL_USD, fillPlans, plansCopy } from "@/lib/classic/plans-copy";
@@ -34,7 +36,7 @@ import {
 import { WEEKLY_FREE_UNTIL, weeklyFreeActive } from "@/lib/weekly-free";
 import "./classic-plans.css";
 
-export type ClassicPlansProfile = { plan: string; planExpiresAt?: string | null } | null;
+export type ClassicPlansProfile = { plan: string; planExpiresAt?: string | null; billing?: BillingKind } | null;
 
 export type ClassicPlansProps = {
   profile: ClassicPlansProfile;
@@ -158,8 +160,8 @@ export function ClassicPlans({ profile, lang, onPaymentSubmit, onActivateFree, o
           {isPro ? (
             <p className="clp-state" role="status">
               <strong>{c.proActive}</strong>
-              {until && <> {fillPlans(c.accessUntil, { d: until })}</>}
-              {" "}{c.manage}
+              {until && profile?.billing !== "card_subscription" && <> {fillPlans(c.accessUntil, { d: until })}</>}
+              {profile?.billing ? <BillingNote billing={profile.billing} lang={lang} /> : <>{" "}{c.manage}</>}
             </p>
           ) : (
             <div className="clp-buy">
